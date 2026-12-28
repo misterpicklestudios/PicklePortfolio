@@ -33,6 +33,7 @@ article { overflow-x: clip; background: var(--band); color: var(--on); border-bo
 .label li { position: relative; padding-left: 1.7rem; } .label li + li { margin-top: .3rem; }
 .label li::before { content: ''; position: absolute; left: 0; top: .5em; width: 1.05rem; height: .55rem; border-radius: 50%; background: #5f9e2f; border: 2.5px solid var(--ink); rotate: -18deg; }
 .links { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .4rem; } .links .btn { border-width: 3px; padding: .65rem 1.05rem; }
+.fan { font-size: .82rem; line-height: 1.45; opacity: .8; }
 .soon { font-weight: 800; border: 3px dashed var(--ink); border-radius: 12px; padding: .6rem 1rem; justify-self: start; }
 /* he peeks over the label; the window hides the part below its edge */
 .buddy { all: unset; cursor: pointer; position: absolute; right: 1.5rem; bottom: 100%; width: 10.5rem; aspect-ratio: 352 / 304; -webkit-tap-highlight-color: transparent; }

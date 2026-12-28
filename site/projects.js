@@ -1,6 +1,7 @@
 // One block per project. Add a block to add a project; the page builds itself.
 // shots: files in img/. With clip: true it is a film: clips/FILE.mp4 plus its first picture clips/FILE.webp. type "phones" shows them side by side, "wide" shows one large photo with small ones below.
 // id picks the peeking Mister Pickle (brand/peek-ID.svg) and the playable sample (toys.js). points: what is in it. says: his line when you tap him.
+// note: small print under the buttons.
 // links: the first one becomes the main button. A project without links shows "soon" instead.
 globalThis.PROJECTS = [
   {
@@ -60,6 +61,7 @@ globalThis.PROJECTS = [
       en: ["Search by name, number or set", "Links to PriceCharting, Cardmarket and TCGplayer under each photo", "Pick the exact version, such as reverse holo", "Short help for people buying their first card", "Your list on every device, without an account"],
       nl: ["Zoek op naam, nummer of set", "Links naar PriceCharting, Cardmarket en TCGplayer onder elke foto", "Kies de juiste versie, zoals reverse holo", "Korte uitleg voor wie zijn eerste kaart koopt", "Je lijst op al je toestellen, zonder account"],
     },
+    note: { nl: 'Een gratis fanproject, niet gemaakt, gesteund of goedgekeurd door Nintendo, Creatures, Game Freak of The Pokémon Company. Pokémon en de kaarten zijn van hun eigenaars. Kaartfoto’s en gegevens komen van TCGdex.', en: 'A free fan project, not made, sponsored or approved by Nintendo, Creatures, Game Freak or The Pokémon Company. Pokémon and the cards belong to their owners. Card photos and data come from TCGdex.' },
     name: 'Chaselist', band: '#24356b', ink: '#ffffff',
     platform: { nl: 'Browser, op pc en telefoon', en: 'Browser, on computer and phone' },
     text: {
@@ -81,6 +83,7 @@ globalThis.PROJECTS = [
       en: ["Set, master set and grandmaster set with stamped promos", "Tick a card and it slides into its own pocket", "Scan cards with your phone camera", "Phone and PC stay in step while you scan", "See what your cards are worth, and what the rest would cost"],
       nl: ["Set, master set en grandmaster set met gestempelde promo’s", "Vink een kaart aan en ze schuift in haar vakje", "Scan kaarten met de camera van je telefoon", "Telefoon en pc lopen gelijk terwijl je scant", "Wat je kaarten waard zijn, en wat de rest zou kosten"],
     },
+    note: { nl: 'Een gratis fanproject, niet gemaakt, gesteund of goedgekeurd door Nintendo, Creatures, Game Freak of The Pokémon Company. Pokémon en de kaarten zijn van hun eigenaars. Kaartfoto’s en gegevens komen van TCGdex.', en: 'A free fan project, not made, sponsored or approved by Nintendo, Creatures, Game Freak or The Pokémon Company. Pokémon and the cards belong to their owners. Card photos and data come from TCGdex.' },
     name: 'Binderful', band: '#0f4a47', ink: '#ffffff',
     platform: { nl: 'App voor telefoon en pc, installeer vanuit je browser', en: 'App for phone and computer, install it from your browser' },
     text: {
@@ -90,10 +93,10 @@ globalThis.PROJECTS = [
     links: [{ nl: 'Open je map', en: 'Open your binder', url: 'https://binderful.misterpicklesstudios.workers.dev/' }],
     type: 'wide',
     shots: [
-      { file: 'binder-clip', clip: true, w: 960, h: 608, nl: 'Vakjes vullen en bladeren, met voorbeeldkaarten', en: 'Filling pockets and turning pages, with sample cards' },
-      { file: 'binder-book', w: 1280, h: 810, nl: 'De master set, met wat je nog mist', en: 'The master set, with what is still missing' },
-      { file: 'binder-phone', w: 1280, h: 810, nl: 'Scannen, bladeren en versies op je telefoon', en: 'Scanning, leafing and versions on your phone' },
-      { file: 'binder-shelf', w: 1280, h: 810, nl: 'Je kast met mappen en de totale waarde', en: 'Your shelf of binders and the total value' },
+      { file: 'binder-clip', clip: true, w: 960, h: 608, nl: 'Vakjes vullen en bladeren, gefilmd in de app', en: 'Filling pockets and turning pages, filmed in the app' },
+      { file: 'binder-book', w: 1440, h: 911, nl: 'De master set, met wat je nog mist', en: 'The master set, with what is still missing' },
+      { file: 'binder-phone', w: 1440, h: 911, nl: 'Scannen, bladeren en versies op je telefoon', en: 'Scanning, leafing and versions on your phone' },
+      { file: 'binder-shelf', w: 1440, h: 911, nl: 'Een kast met vijf mappen en de totale waarde', en: 'A shelf with five binders and the total value' },
     ],
   },
   {
