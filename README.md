@@ -3,6 +3,7 @@
 The studio's website: every project with a playable sample, photos and links. English by default, Dutch by choice. Plain HTML, CSS and JavaScript in `site/`, no build step. Every push to `main` puts it online.
 
 - Add or change a project: `site/projects.js`, photos in `site/img/`
+- The progress board: `site/progress.json` (what is being worked on, every project's list, finished tasks). Open pages look for changes every minute
 - News on the shelf and in the hero, and the Discord and mail buttons in the footer: `site/news.js` (newest first; an empty address hides a button)
 - How each project was made, and the text about the studio: `site/stories.js`
 - Counting visits: `site/visits.js`, dashboard at misterpickle.goatcounter.com

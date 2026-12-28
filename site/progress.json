@@ -1,0 +1,308 @@
+{
+ "now": {
+  "on": "binder",
+  "updated": "2026-12-28T21:48:54+01:00",
+  "en": "A photo for every card, a vault and a big tidy-up",
+  "nl": "Een foto voor elke kaart, een kluis en een grote opruimbeurt",
+  "steps": [
+   {
+    "done": true,
+    "en": "Find photos for cards that had none",
+    "nl": "Foto's zoeken voor kaarten zonder"
+   },
+   {
+    "en": "Show those photos everywhere",
+    "nl": "Die foto's overal tonen"
+   },
+   {
+    "en": "Open the last empty Japanese sets",
+    "nl": "De laatste lege Japanse sets openen"
+   },
+   {
+    "en": "The vault with all your cards",
+    "nl": "De kluis met al je kaarten"
+   },
+   {
+    "en": "Tidy screens and smoother movement",
+    "nl": "Schermen opruimen en vloeiender bewegen"
+   },
+   {
+    "en": "Test it all and put it online",
+    "nl": "Alles testen en online zetten"
+   }
+  ]
+ },
+ "projects": {
+  "earth": [
+   [
+    "A living planet",
+    "Een levende planeet",
+    1
+   ],
+   [
+    "Six kitchens and automation",
+    "Zes keukens en automatisering",
+    1
+   ],
+   [
+    "Orders and boons without an end",
+    "Bestellingen en bonussen zonder einde",
+    1
+   ],
+   [
+    "Seasons, weather and visitors",
+    "Seizoenen, weer en bezoekers",
+    1
+   ],
+   [
+    "Saves you can copy and restore",
+    "Bewaarbestanden kopiëren en terugzetten",
+    1
+   ],
+   [
+    "A page on itch.io",
+    "Een pagina op itch.io",
+    1
+   ],
+   [
+    "The newest version on itch.io",
+    "De nieuwste versie op itch.io",
+    0
+   ],
+   [
+    "A Windows version",
+    "Een Windows-versie",
+    0
+   ]
+  ],
+  "clever": [
+   [
+    "Four games a day",
+    "Vier spelletjes per dag",
+    1
+   ],
+   [
+    "Rankings per day, week and all time",
+    "Ranglijsten per dag, week en altijd",
+    1
+   ],
+   [
+    "Groups with friends",
+    "Groepen met vrienden",
+    1
+   ],
+   [
+    "Infinite mode and badges",
+    "Eindeloze modus en badges",
+    1
+   ],
+   [
+    "Android, iPhone and browser",
+    "Android, iPhone en browser",
+    1
+   ],
+   [
+    "Signing in with Google",
+    "Inloggen met Google",
+    1
+   ],
+   [
+    "Fixes from the first testers",
+    "Verbeteringen van de eerste testers",
+    0
+   ]
+  ],
+  "chase": [
+   [
+    "Search with three prices",
+    "Zoeken met drie prijzen",
+    1
+   ],
+   [
+    "A share link that stays up to date",
+    "Een deellink die bijblijft",
+    1
+   ],
+   [
+    "Your list on every device",
+    "Je lijst op elk toestel",
+    1
+   ],
+   [
+    "Japanese cards",
+    "Japanse kaarten",
+    1
+   ],
+   [
+    "Signing in with Google",
+    "Inloggen met Google",
+    1
+   ],
+   [
+    "Photos for cards that had none",
+    "Foto's voor kaarten zonder",
+    0
+   ]
+  ],
+  "binder": [
+   [
+    "Set, master set and grandmaster set",
+    "Set, master set en grandmaster set",
+    1
+   ],
+   [
+    "Card scanner",
+    "Kaartscanner",
+    1
+   ],
+   [
+    "Phone and PC in step",
+    "Telefoon en pc gelijk",
+    1
+   ],
+   [
+    "What your cards are worth",
+    "Wat je kaarten waard zijn",
+    1
+   ],
+   [
+    "Japanese sets",
+    "Japanse sets",
+    1
+   ],
+   [
+    "Signing in with Google",
+    "Inloggen met Google",
+    1
+   ],
+   [
+    "A photo for nearly every card",
+    "Een foto voor bijna elke kaart",
+    0
+   ],
+   [
+    "The vault",
+    "De kluis",
+    0
+   ],
+   [
+    "Scanner tried on real phones",
+    "Scanner getest op echte telefoons",
+    0
+   ]
+  ],
+  "display": [
+   [
+    "Volume per app",
+    "Volume per app",
+    1
+   ],
+   [
+    "Spotify with queue and lyrics",
+    "Spotify met wachtrij en tekst",
+    1
+   ],
+   [
+    "Soundboard for Discord",
+    "Soundboard voor Discord",
+    1
+   ],
+   [
+    "Lights, temperatures and calendar",
+    "Lampen, temperaturen en agenda",
+    1
+   ],
+   [
+    "Its own website",
+    "Een eigen website",
+    1
+   ],
+   [
+    "Version 1.4 to download",
+    "Versie 1.4 om te downloaden",
+    0
+   ],
+   [
+    "New photos of the real thing",
+    "Nieuwe foto's van het echte scherm",
+    0
+   ]
+  ],
+  "coin": [
+   [
+    "Ten areas",
+    "Tien gebieden",
+    1
+   ],
+   [
+    "Eggs and pets",
+    "Eieren en huisdieren",
+    1
+   ],
+   [
+    "Card packs and secret cards",
+    "Kaartpakjes en geheime kaarten",
+    1
+   ],
+   [
+    "The boss",
+    "De eindbaas",
+    1
+   ],
+   [
+    "A second world",
+    "Een tweede wereld",
+    1
+   ],
+   [
+    "Polish for the Coinverse",
+    "De Coinverse oppoetsen",
+    0
+   ]
+  ]
+ },
+ "done": [
+  {
+   "at": "2026-12-28T21:48:54+01:00",
+   "on": "site",
+   "en": "This progress board",
+   "nl": "Dit voortgangsbord"
+  },
+  {
+   "at": "2026-12-28T21:09:00+01:00",
+   "on": "binder",
+   "en": "Keeps saving on networks that block live connections",
+   "nl": "Blijft bewaren op netwerken die live verbindingen blokkeren"
+  },
+  {
+   "at": "2026-12-28T21:01:00+01:00",
+   "on": "binder",
+   "en": "Japanese sets, with master and grandmaster view",
+   "nl": "Japanse sets, met master en grandmaster"
+  },
+  {
+   "at": "2026-12-28T21:01:00+01:00",
+   "on": "chase",
+   "en": "Sign in with Google and never lose your wishlist",
+   "nl": "Inloggen met Google en je wishlist nooit kwijt"
+  },
+  {
+   "at": "2026-12-28T20:48:00+01:00",
+   "on": "clever",
+   "en": "Version 0.2.8",
+   "nl": "Versie 0.2.8"
+  },
+  {
+   "at": "2026-12-28T17:30:00+01:00",
+   "on": "earth",
+   "en": "Copy your save and put it back",
+   "nl": "Kopieer je bewaarbestand en zet het terug"
+  },
+  {
+   "at": "2026-12-28T16:42:00+01:00",
+   "on": "coin",
+   "en": "A clip and photos from the game",
+   "nl": "Een filmpje en foto's uit het spel"
+  }
+ ]
+}
