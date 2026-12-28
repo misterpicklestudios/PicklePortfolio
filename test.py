@@ -4,11 +4,15 @@ from playwright.sync_api import sync_playwright, expect
 out=sys.argv[1] if len(sys.argv)>1 else '/tmp'
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
+def cards(p):
+    'Stands in for TCGdex, so the test needs no internet'
+    svg='<svg xmlns="http://www.w3.org/2000/svg" width="245" height="337"><rect width="245" height="337" rx="11" fill="#b9c4d6"/></svg>'; a={'access-control-allow-origin':'*'}
+    p.route('https://assets.tcgdex.net/**',lambda r:r.fulfill(content_type='image/svg+xml',body=svg)); p.route('https://api.tcgdex.net/**',lambda r:r.fulfill(json={'pricing':{'cardmarket':{'trend':12.5}}},headers=a)); return p
 s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='site'));threading.Thread(target=s.serve_forever,daemon=True).start()
 with sync_playwright() as p:
     b=p.chromium.launch()
     for w,hh,n in((1280,860,'d'),(390,844,'m')):
-        g=b.new_page(viewport=dict(width=w,height=hh),locale='nl-BE');e=[];g.on('pageerror',lambda x:e.append(str(x)));g.on('response',lambda r:r.status>399 and e.append(r.url));g.goto(f'http://127.0.0.1:{s.server_port}/');g.wait_for_selector('#mascot svg')
+        g=cards(b.new_page(viewport=dict(width=w,height=hh),locale='nl-BE'));e=[];g.on('pageerror',lambda x:e.append(str(x)));g.on('response',lambda r:r.status>399 and e.append(r.url));g.goto(f'http://127.0.0.1:{s.server_port}/');g.wait_for_selector('#mascot svg')
         expect(g.locator('html')).to_have_attribute('lang','en'); expect(g.locator('#contents')).to_have_text('Contents: 6 projects')
         expect(g.locator('#fresh time')).to_contain_text('ago'); assert g.locator('.njar').count()==g.evaluate('NEWS.length') and g.evaluate("[...document.querySelectorAll('.ntag')].every(e=>e.getBoundingClientRect().height+20<e.parentElement.getBoundingClientRect().height)")
         assert g.locator('.way').count()==g.evaluate('CONTACT.filter(c=>c.url).length'); g.locator('#news').scroll_into_view_if_needed(); g.wait_for_timeout(400); g.screenshot(path=f'{out}/v-{n}-news.png'); g.evaluate('scrollTo(0,0)')
@@ -20,15 +24,14 @@ with sync_playwright() as p:
                 expect(t.locator('.result')).to_have_text('I am alive again!'); g.wait_for_timeout(1500)
             if a=='clever':
                 t.locator('input').fill('1990'); t.get_by_label('+1').click(); t.get_by_text('Lock it in').click(); expect(t.locator('.result')).to_have_text('Spot on!')
-            if a=='chase': t.locator('.card').nth(0).click(); t.locator('.card').nth(2).click(); expect(t.locator('.result')).to_contain_text('2 cards on your list, together about €227')
+            if a=='chase': t.locator('.card').nth(0).click(); t.locator('.card').nth(2).click(); expect(t.locator('.price').first).to_contain_text('€'); expect(t.locator('.result')).to_contain_text('2 cards on your list, together about €')
             if a=='binder':
-                for i in (0,2,3,5,7,8): t.locator('.sleeve').nth(i).click()
-                expect(t.locator('.result')).to_have_text('Page complete!')
+                for i in (0,2,4,5,7,8): t.locator('.sleeve').nth(i).click()
+                expect(t.locator('.result')).to_contain_text('Page complete! Worth €')
             if a=='display':
                 seen={t.locator('.eq').evaluate("e=>[...e.children].map(x=>x.style.transform).join()") for _ in range(6) if not g.wait_for_timeout(130)}; print('moments',len(seen)); assert len(seen)>3; t.locator('.fader input').nth(1).fill('100'); expect(t.locator('.mixer output').nth(1)).to_have_text('100')
             if a=='coin':
-                for _ in range(36): t.locator('button.coin').click(no_wait_after=True)
-                t.locator('.buy').nth(1).click(); expect(t.locator('.bank')).to_contain_text('+1 per second'); g.wait_for_timeout(1200)
+                t.get_by_text('First dropper').click(); expect(t.locator('.bank')).to_contain_text('+0.8 per second'); g.wait_for_timeout(6500); t.get_by_text('Dropper Speed').click(); expect(t.locator('.bank')).to_contain_text('+1 per second')
             t.evaluate('e=>scrollTo({top:e.offsetTop-60,behavior:"instant"})'); g.wait_for_timeout(500); g.screenshot(path=f'{out}/v-{n}-{a}.png')
         d=g.locator('#clever .story'); d.locator('summary').click(); expect(d).to_contain_text('500 deals'); assert g.locator('.story').count()==6 and g.locator('.tell a').count()==12; expect(g.locator('#about')).to_contain_text('I am a pickle'); g.locator('#about').scroll_into_view_if_needed(); g.wait_for_timeout(500); g.screenshot(path=f'{out}/v-{n}-about.png'); assert not g.evaluate('VISITS.on')
         g.locator('.clip').first.scroll_into_view_if_needed(); g.wait_for_function("(v=>!v.paused&&v.currentTime>.2)(document.querySelector('.clip video'))"); g.locator('.hold').first.click(); assert g.evaluate("[...document.querySelectorAll('.clip video')].every(v=>v.paused)")
@@ -86,7 +89,7 @@ with sync_playwright() as p:
         box.fill(g.evaluate('code')); expect(g.locator('dialog')).to_contain_text('Found: 100% habitable'); g.screenshot(path=f'{out}/v-{n}-load.png'); g.get_by_text('Load this save').click(); expect(g.locator('dialog')).to_have_count(0); assert g.evaluate(core+'.s.total')>=hearts; menu(); g.get_by_text('Back to your previous Earth').click(); assert g.evaluate(core+'.s.total')<hearts/1e3; menu(); g.get_by_text('Back to your previous Earth').click(); assert g.evaluate(core+'.s.total')>=hearts
         g.reload(); assert g.evaluate(core+'.s.home') and g.evaluate(core+'.s.own[0]')>=1; assert not e,e
     # the visitor counter, with a stand-in for GoatCounter
-    g=b.new_page(); hits=[]; g.expose_function('hit',lambda p:hits.append(p)); g.add_init_script("globalThis.VISITS_CODE='test'"); g.route('https://gc.zgo.at/**',lambda r:r.fulfill(content_type='text/javascript',body='globalThis.goatcounter={count:(o)=>hit(o.path)}')); g.goto(f'http://127.0.0.1:{s.server_port}/'); g.wait_for_timeout(500)
+    g=cards(b.new_page()); hits=[]; g.expose_function('hit',lambda p:hits.append(p)); g.add_init_script("globalThis.VISITS_CODE='test'"); g.route('https://gc.zgo.at/**',lambda r:r.fulfill(content_type='text/javascript',body='globalThis.goatcounter={count:(o)=>hit(o.path)}')); g.goto(f'http://127.0.0.1:{s.server_port}/'); g.wait_for_timeout(500)
     for x in ('earth','coin','about'): g.locator('#'+x).evaluate("e=>scrollTo({top:e.offsetTop,behavior:'instant'})"); g.wait_for_timeout(500)
     g.evaluate("addEventListener('click',e=>e.preventDefault())"); g.locator('#earth .links a').first.click(); g.wait_for_timeout(300); assert {'see/hero','see/earth','see/coin','see/about','open/earth/earth/play'}<=set(hits),hits; assert len(hits)==len(set(hits)); expect(g.locator('#counts')).to_contain_text('without cookies')
     print('all good')

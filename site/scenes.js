@@ -9,6 +9,8 @@ globalThis.SCENES = (function () {
   function drift(list, s, push = 130) { for (const p of list) { if (s.dx !== undefined) { const ax = p.x - s.dx, ay = p.y - s.dy, q = Math.hypot(ax, ay) || 1; if (q < 85) { p.vx += ax / q * 700 * s.dt; p.vy += ay / q * 700 * s.dt; p.spin += s.dt * 6; } } const ex = p.x - s.px, ey = p.y - s.py, d = Math.hypot(ex, ey) || 1; if (s.near && d < push) { const f = (1 - d / push) * 900 * s.dt; p.vx += ex / d * f; p.vy += ey / d * f; p.spin += (ex > 0 ? 1 : -1) * f * .01; } p.vx += (p.hx - p.x) * .5 * s.dt; p.vy += (p.hy - p.y) * .5 * s.dt; const e = Math.exp(-s.dt * 1.3); p.vx *= e; p.vy *= e; p.spin *= Math.exp(-s.dt * .8); p.x += p.vx * s.dt; p.y += p.vy * s.dt; p.a += p.spin * s.dt; } }
   const loose = (n, w, h, f) => Array.from({ length: n }, (_, i) => { const hx = R() * w, hy = i % 2 && h > 1100 ? 80 + R() * 210 : 40 + R() * (h - 80); return { hx, hy, x: hx, y: hy, vx: 0, vy: 0, a: R() * TAU, spin: (R() - .5) * .3, i, ...f(i) }; });
 
+  // Real card photos, asked for when a scene starts
+  const photos = (list) => list.map((n) => { const im = new Image(); im.onload = () => { im.ok = true; }; im.src = `https://assets.tcgdex.net/en/${n}/low.webp`; return im; });
   return {
     hour,
     // The kitchen window: sun or moon where it really is, clouds by day, stars and string lights at night
@@ -65,10 +67,10 @@ globalThis.SCENES = (function () {
 
     // Shiny cards tumbling through the air. Tap: a pack bursts open.
     chase() {
-      let cards = [], sparks = []; const C = [['#7fb2ea', '#4c7fc0'], ['#ff9d5c', '#c96a2f'], ['#b18cff', '#7d57d1'], ['#8fd06a', '#55953a'], ['#ffd34d', '#c99a1a']];
-      const face = (x, p, w) => { const h = w * 1.38, f = Math.cos(p.flip), a = Math.abs(f) < .06 ? .06 : f; x.scale(a, 1); x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, w * .1); if (a > 0) { x.fillStyle = C[p.c][0]; x.fill(); x.save(); x.clip(); x.fillStyle = 'rgb(255 253 242 / .9)'; x.fillRect(-w * .38, -h * .32, w * .76, h * .42); x.fillStyle = C[p.c][1]; star(x, 0, -h * .11, w * .2, .5, 5 + p.c % 3, p.flip * .4); x.fill(); x.fillStyle = 'rgb(255 253 242 / .55)'; x.fillRect(-w * .38, h * .18, w * .76, h * .06); x.fillRect(-w * .38, h * .29, w * .5, h * .06); const g = Math.sin(p.flip) * w * 1.6; x.fillStyle = 'rgb(255 255 255 / .4)'; x.beginPath(); x.moveTo(g - w * .3, -h / 2); x.lineTo(g, -h / 2); x.lineTo(g - w * .35, h / 2); x.lineTo(g - w * .65, h / 2); x.fill(); x.restore(); } else { x.fillStyle = '#d8412f'; x.fill(); x.save(); x.clip(); x.fillStyle = '#fffdf2'; for (let i = 0; i < 24; i++) if ((i + (i >> 2)) % 2) x.fillRect(-w / 2 + (i % 4) * w / 4, -h / 2 + (i >> 2) * h / 6, w / 4, h / 6 + 1); x.restore(); } x.strokeStyle = '#131f45'; x.lineWidth = 5; x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, w * .1); x.stroke(); };
+      let cards = [], sparks = []; const C = photos(['base/base1/4', 'swsh/swsh7/215', 'sv/sv03.5/199', 'base/base1/58', 'sv/sv08/238', 'swsh/swsh7/218', 'sv/sv03.5/205']);
+      const face = (x, p, w) => { const h = w * 1.376, f = Math.max(.06, Math.abs(Math.cos(p.flip))); x.scale(f, 1); x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, w * .05); x.fillStyle = '#33468c'; x.fill(); x.save(); x.clip(); const im = C[p.c]; if (im.ok) x.drawImage(im, -w / 2, -h / 2, w, h); const g = Math.sin(p.flip) * w * 1.6; x.fillStyle = 'rgb(255 255 255 / .28)'; x.beginPath(); x.moveTo(g - w * .3, -h / 2); x.lineTo(g, -h / 2); x.lineTo(g - w * .35, h / 2); x.lineTo(g - w * .65, h / 2); x.fill(); x.restore(); };
       return {
-        init(w, h) { cards = loose(Math.round(clamp(w / 125, 4, 11)), w, h, (i) => ({ c: i % 5, z: 50 + R() * 46, flip: R() * TAU, v: .35 + R() * .5 })); cards.forEach((p) => { p.a = (R() - .5) * .9; }); },
+        init(w, h) { cards = loose(Math.round(clamp(w / 125, 4, 11)), w, h, (i) => ({ c: i % 7, z: 62 + R() * 52, flip: R() * TAU, v: .35 + R() * .5 })); cards.forEach((p) => { p.a = (R() - .5) * .9; }); },
         draw(x, s) { drift(cards, s, 160); for (const p of cards) { const d = s.near ? Math.hypot(p.x - s.px, p.y - s.py) : 999; p.flip += s.dt * p.v * (d < 200 ? 5 : 1); x.save(); x.globalAlpha = .82; x.translate(p.x, p.y + Math.sin(s.t * .6 + p.i) * 14); x.rotate(p.a * .5); face(x, p, p.z); x.restore(); if (d < 200 && R() < s.dt * 9) sparks.push({ x: p.x + (R() - .5) * p.z, y: p.y + (R() - .5) * p.z, vx: 0, vy: -24, l: .8, r: 9 }); }
           if (R() < s.dt * 1.4) sparks.push({ x: R() * s.w, y: R() * s.h, vx: 0, vy: 0, l: 1, r: 7 }); sparks = sparks.filter((p) => { p.l -= s.dt; p.x += p.vx * s.dt; p.y += p.vy * s.dt; p.vy += (p.g || 0) * s.dt; x.globalAlpha = clamp(p.l, 0, 1); x.fillStyle = p.c || '#fff6c9'; star(x, p.x, p.y, p.r * (.5 + .5 * Math.sin(p.l * 9) ** 2), .3, 4); x.fill(); return p.l > 0; }); x.globalAlpha = 1; },
         tap(a, b) { cards.forEach((p, i) => { if (i % 2) return; p.x = a; p.y = b; const q = R() * TAU; p.vx = Math.cos(q) * 560; p.vy = Math.sin(q) * 560; p.spin = (R() - .5) * 10; }); for (let i = 0; i < 26; i++) { const q = R() * TAU, v = 90 + R() * 300; sparks.push({ x: a, y: b, vx: Math.cos(q) * v, vy: Math.sin(q) * v, g: 260, l: .7 + R() * .6, r: 10 + R() * 8, c: pick(['#ffd34d', '#fff6c9', '#7fb2ea', '#ff9d5c']) }); } },
@@ -77,7 +79,7 @@ globalThis.SCENES = (function () {
 
     // Pockets that fill with cards around your pointer. Tap: a wave of cards.
     binder() {
-      let P = [], W = 0; const C = ['#ff9d5c', '#7fb2ea', '#b18cff', '#8fd06a', '#ffd34d', '#7fd8c3'];
+      let P = [], W = 0; const C = photos(['001', '004', '007', '025', '133', '143', '151', '006', '094', '131'].map((n) => 'sv/sv03.5/' + n));
       return {
         init(w, h) { W = clamp(w / 13, 58, 104); const H = W * 1.38, g = 12; P = []; for (let a = -W / 2; a < w; a += W + g) for (let b = -H / 3; b < h; b += H + g) P.push({ a, b, f: 0, to: R() < .16 ? 1 : 0, t: 2 + R() * 9, w: 0, c: pick(C) }); },
         draw(x, s) {
@@ -85,7 +87,7 @@ globalThis.SCENES = (function () {
             if (s.near && Math.hypot(p.a + W / 2 - s.px, p.b + H / 2 - s.py) < 130) { p.to = 1; p.t = 3 + R() * 4; } if (p.w > 0 && (p.w -= s.dt) <= 0) { p.to = 1; p.t = 2 + R() * 3; }
             if ((p.t -= s.dt) < 0) { p.to = R() < .16 ? 1 : 0; p.t = 3 + R() * 9; if (p.to) p.c = pick(C); } p.f += (p.to - p.f) * Math.min(1, s.dt * 6);
             x.fillStyle = 'rgb(0 0 0 / .2)'; x.beginPath(); x.roundRect(p.a, p.b, W, H, 8); x.fill(); if (p.f < .02) continue;
-            x.save(); x.clip(); x.globalAlpha = .62; x.translate(0, (p.f - 1) * H); x.fillStyle = p.c; x.beginPath(); x.roundRect(p.a + 4, p.b + 4, W - 8, H - 8, 6); x.fill(); x.fillStyle = 'rgb(255 253 242 / .8)'; x.fillRect(p.a + 12, p.b + 16, W - 24, H * .38); x.fillStyle = 'rgb(0 0 0 / .25)'; x.fillRect(p.a + 12, p.b + H * .62, W - 28, 5); x.fillRect(p.a + 12, p.b + H * .74, W - 44, 5); x.restore();
+            x.save(); x.clip(); x.globalAlpha = .7; x.translate(0, (p.f - 1) * H); if (p.c.ok) x.drawImage(p.c, p.a + 3, p.b + 3, W - 6, H - 6); x.restore();
           }
         },
         tap(a, b) { P.forEach((p) => { const d = Math.hypot(p.a - a, p.b - b); if (d < 760) p.w = .02 + d / 900; }); },

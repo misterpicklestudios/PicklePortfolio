@@ -9,6 +9,11 @@ globalThis.TOYS = (function () {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const num = (n, l) => Math.floor(n).toLocaleString(l === 'nl' ? 'nl-BE' : 'en');
 
+  const money = (n, l) => new Intl.NumberFormat(l === 'nl' ? 'nl-BE' : 'en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: n >= 1000 ? 0 : 2 }).format(n);
+  // Card photos and prices come live from TCGdex, like in the apps themselves
+  const CARD = (path) => `https://assets.tcgdex.net/en/${path}/low.webp`, asked = new Map();
+  const priceOf = (id) => { if (!asked.has(id)) asked.set(id, fetch('https://api.tcgdex.net/v2/en/cards/' + id).then((r) => r.json()).then((c) => { const p = c.pricing?.cardmarket || {}; return [p.trend, p.avg30, p.avg].find((x) => x > 0) || 0; }).catch(() => 0)); return asked.get(id); };
+
   return {
     // The real planet from the game: every bite heals it a little
     earth(box, l) {
@@ -36,45 +41,39 @@ globalThis.TOYS = (function () {
       tick(); return tick;
     },
 
-    // Invented cards that tilt and shine; tap to put them on the list
+    // Real cards with today's prices, straight from the source Chaselist uses; tap to put them on the list
     chase(box, l) {
-      const t = l === 'nl' ? { hint: 'Tik op de kaarten die je wil.', sum: (n, e) => `${n === 1 ? '1 kaart' : n + ' kaarten'} op je lijst, samen ongeveer € ${e}`, note: 'Verzonnen kaarten met verzonnen prijzen.' } : { hint: 'Tap the cards you want.', sum: (n, e) => `${n === 1 ? '1 card' : n + ' cards'} on your list, together about €${e}`, note: 'Made-up cards with made-up prices.' };
-      const line = h('p', { class: 'result', role: 'status' }, t.hint); let sum = 0, n = 0;
-      const art = {
-        Dillbert: ['#7fb2ea', '<path d="M50 84C30 84 26 64 28 48C30 28 40 20 50 20C62 20 71 30 72 48C73 66 68 84 50 84Z" fill="#5f9e2f"/><path d="M50 20V6M50 12l-9-7M50 12l9-7" fill="none"/>', 12],
-        Gherkane: ['#ff9d5c', '<path d="M22 70C16 46 34 26 54 28C74 30 84 48 80 66C76 82 28 88 22 70Z" fill="#8fc142"/><path d="M34 32L26 14L44 26M66 30L78 14L76 38" fill="#d8412f"/>', 48],
-        Brinewing: ['#b18cff', '<path d="M34 46L8 26L14 60ZM66 46L92 26L86 60Z" fill="#f7b92e"/><path d="M50 84C34 84 30 66 32 50C34 34 42 26 50 26C60 26 67 34 68 50C69 68 66 84 50 84Z" fill="#3f7a20"/>', 215],
-      };
-      box.append(h('div', { class: 'cards' }, ...Object.entries(art).map(([name, [bg, pic, price]]) => {
-        const c = h('button', { type: 'button', class: 'card', 'aria-pressed': 'false', style: `--bg:${bg}` }), v = document.createElement('span');
-        v.className = 'pic'; v.innerHTML = `<svg viewBox="0 0 100 92" aria-hidden="true"><g stroke="#16321c" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">${pic}</g><g fill="#16321c"><circle cx="43" cy="50" r="4.5"/><circle cx="58" cy="50" r="4.5"/></g><path d="M44 62q6 6 13 0" fill="none" stroke="#16321c" stroke-width="4" stroke-linecap="round"/></svg>`;
-        c.append(h('b', {}, name), v, h('span', { class: 'price' }, (l === 'nl' ? '€ ' : '€') + price));
+      const t = l === 'nl' ? { hint: 'Tik op de kaarten die je wil.', sum: (n, e) => `${n === 1 ? '1 kaart' : n + ' kaarten'} op je lijst, samen ongeveer ${e}`, note: 'Echte kaarten met de Cardmarket-prijs van nu.', off: 'De prijzen komen nu niet door.' } : { hint: 'Tap the cards you want.', sum: (n, e) => `${n === 1 ? '1 card' : n + ' cards'} on your list, together about ${e}`, note: 'Real cards with the Cardmarket price of right now.', off: 'The prices are not coming through right now.' };
+      const line = h('p', { class: 'result', role: 'status' }, t.hint), fine = h('p', { class: 'fine' }, t.note), on = new Map();
+      const say = () => { line.textContent = on.size ? t.sum(on.size, money([...on.values()].reduce((a, b) => a + b, 0), l)) : t.hint; };
+      box.append(h('div', { class: 'cards' }, ...[['base1-58', 'Pikachu', 'base/base1/58'], ['sv03.5-199', 'Charizard ex', 'sv/sv03.5/199'], ['swsh7-215', 'Umbreon VMAX', 'swsh/swsh7/215']].map(([id, name, img]) => {
+        const price = h('span', { class: 'price' }, '…'), c = h('button', { type: 'button', class: 'card real', 'aria-pressed': 'false' }, h('b', {}, name), h('span', { class: 'pic' }, h('img', { src: CARD(img), alt: '', loading: 'lazy', width: 245, height: 337 })), price); let eur = 0;
+        priceOf(id).then((x) => { eur = x; price.textContent = x ? money(x, l) : '–'; if (!x) fine.textContent = t.off; if (on.has(id)) { on.set(id, x); say(); } });
         c.addEventListener('pointermove', (e) => { if (still.matches) return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; c.style.setProperty('--ry', (x - .5) * 28 + 'deg'); c.style.setProperty('--rx', (.5 - y) * 22 + 'deg'); c.style.setProperty('--sx', x * 100 + '%'); });
         c.addEventListener('pointerleave', () => ['--rx', '--ry'].forEach((k) => c.style.removeProperty(k)));
-        c.addEventListener('click', () => { const on = c.getAttribute('aria-pressed') !== 'true'; c.setAttribute('aria-pressed', on); n += on ? 1 : -1; sum += on ? price : -price; line.textContent = n ? t.sum(n, sum) : t.hint; });
+        c.addEventListener('click', () => { on.has(id) ? on.delete(id) : on.set(id, eur); c.setAttribute('aria-pressed', on.has(id)); say(); });
         return c;
-      })), line, h('p', { class: 'fine' }, t.note));
+      })), line, fine);
     },
 
-    // One page of a binder: tap an empty pocket and a card slides in
+    // The first page of the real 151 binder: tap an empty pocket and the card slides in
     binder(box, l) {
-      const t = l === 'nl' ? { hint: 'Tik op een leeg vakje.', left: (n) => `Nog ${n} te gaan.`, all: 'Blad compleet!', again: 'Leeg het blad' } : { hint: 'Tap an empty pocket.', left: (n) => `${n} to go.`, all: 'Page complete!', again: 'Empty the page' };
-      const line = h('p', { class: 'result', role: 'status' }, t.hint), C = ['#ff9d5c', '#7fb2ea', '#b18cff', '#8fd06a', '#ffd34d', '#ff8fa8', '#7fd8c3', '#e5b07a', '#c9d7f2'];
-      const page = h('div', { class: 'sleeves' }), again = h('button', { type: 'button', class: 'mute', onclick: () => fill([1, 4, 6]) }, t.again);
+      const t = l === 'nl' ? { hint: 'Tik op een leeg vakje.', left: (n, v, w) => `Nog ${n} te gaan. Waard ${v}, nog nodig ${w}.`, all: (v) => `Blad compleet! Waard ${v}.`, again: 'Leeg het blad' } : { hint: 'Tap an empty pocket.', left: (n, v, w) => `${n} to go. Worth ${v}, still needed ${w}.`, all: (v) => `Page complete! Worth ${v}.`, again: 'Empty the page' };
+      const line = h('p', { class: 'result', role: 'status' }, t.hint), page = h('div', { class: 'sleeves' }), again = h('button', { type: 'button', class: 'mute', onclick: () => fill([1, 3, 6]) }, t.again), eur = Array(9).fill(0);
+      const N = ['Bulbasaur', 'Ivysaur', 'Venusaur ex', 'Charmander', 'Charmeleon', 'Charizard ex', 'Squirtle', 'Wartortle', 'Blastoise ex'], add = (f) => money([...page.children].reduce((a, b, i) => a + ((b.getAttribute('aria-pressed') === 'true') === f ? eur[i] : 0), 0), l);
       function fill(on) {
-        page.replaceChildren(...C.map((c, i) => {
-          const b = h('button', { type: 'button', class: 'sleeve', 'aria-pressed': String(on.includes(i)), 'aria-label': `00${i + 1}`, style: `--bg:${c}` }, h('b', {}, `00${i + 1}`)), pic = document.createElement('span');
-          pic.innerHTML = `<svg viewBox="0 0 60 82" aria-hidden="true"><rect x="8" y="14" width="44" height="34" rx="3" fill="#fffdf2"/><g transform="translate(30 31) rotate(${i * 40 - 160})"><rect x="-6" y="-13" width="12" height="26" rx="6" fill="#5f9e2f" stroke="#16321c" stroke-width="2.500"/><circle cx="-2" cy="-4" r="1.400"/><circle cx="3" cy="-4" r="1.400"/></g><path d="M10 57h34M10 66h26" stroke="#16321c55" stroke-width="4" stroke-linecap="round"/></svg>`; b.append(pic);
-          b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); const n = page.querySelectorAll('[aria-pressed=false]').length; line.textContent = n ? t.left(n) : t.all; line.classList.toggle('won', !n); }); return b;
+        page.replaceChildren(...N.map((name, i) => {
+          const img = CARD(`sv/sv03.5/00${i + 1}`), b = h('button', { type: 'button', class: 'sleeve', 'aria-pressed': String(on.includes(i)), 'aria-label': `00${i + 1} ${name}` }, h('img', { class: 'ghost', src: img, alt: '', loading: 'lazy' }), h('b', {}, `00${i + 1}`), h('span', {}, h('img', { src: img, alt: '', loading: 'lazy' })));
+          b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); const n = page.querySelectorAll('[aria-pressed=false]').length; line.textContent = n ? t.left(n, add(true), add(false)) : t.all(add(true)); line.classList.toggle('won', !n); }); return b;
         })); line.textContent = t.hint; line.classList.remove('won');
       }
-      fill([1, 4, 6]); box.append(page, h('div', { class: 'under' }, line, again));
+      N.forEach((_, i) => priceOf(`sv03.5-00${i + 1}`).then((x) => { eur[i] = x; })); fill([1, 3, 6]); box.append(page, h('div', { class: 'under' }, line, again));
     },
 
     // A mixer: the bars dance as loud as you set them
     display(box, l) {
-      const t = l === 'nl' ? { hint: 'Schuif aan de volumes.', apps: ['Totaal', 'Game', 'Muziek', 'Voice'], mute: 'Dempen', un: 'Geluid aan' } : { hint: 'Drag the volumes.', apps: ['Master', 'Game', 'Music', 'Voice'], mute: 'Mute', un: 'Unmute' };
-      const vol = [70, 85, 55, 40], col = ['#f2f2f5', '#ff5c5c', '#3ddc84', '#5b6cff']; let muted = false;
+      const t = l === 'nl' ? { hint: 'Schuif aan de volumes.', apps: ['Totaal', 'Discord', 'Chrome', 'Roblox'], mute: 'Dempen', un: 'Geluid aan' } : { hint: 'Drag the volumes.', apps: ['Master', 'Discord', 'Chrome', 'Roblox'], mute: 'Mute', un: 'Unmute' };
+      const vol = [70, 85, 55, 40], col = ['#f2f2f5', '#5b6cff', '#3a9d4f', '#d9d9de']; let muted = false;
       const bars = h('div', { class: 'eq', 'aria-hidden': 'true' }, ...Array.from({ length: 32 }, () => h('i', {})));
       const mixer = h('div', { class: 'mixer' }, ...t.apps.map((a, i) => {
         const o = h('output', {}, String(vol[i])), r = h('input', { type: 'range', min: 0, max: 100, value: vol[i], 'aria-label': a }), f = h('span', { class: 'fader', style: `--c:${col[i]};--v:${vol[i]}%` }, r);
@@ -94,25 +93,21 @@ globalThis.TOYS = (function () {
       return still.matches ? null : { frame: paint };
     },
 
-    // A tiny incremental: click, buy, let it run
+    // The Bronze Coin Factory from the game: the same upgrades, prices and sums, only the clock runs faster
     coin(box, l) {
-      const t = l === 'nl' ? { coins: 'munten', click: 'Verdien munten', sec: 'per seconde', up: [['Sterkere klik', 10], ['Muntfabriek', 25], ['Dubbel alles', 150]], done: 'De echte game gaat nog veel verder.', hint: 'Tik op de munt.' } : { coins: 'coins', click: 'Earn coins', sec: 'per second', up: [['Stronger click', 10], ['Coin factory', 25], ['Double everything', 150]], done: 'The real game goes a lot further.', hint: 'Tap the coin.' };
-      let have = 0, per = 1, auto = 0, times = 1; const cost = t.up.map((u) => u[1]), own = [0, 0, 0];
-      const total = h('strong', {}), rate = h('span', {}), line = h('p', { class: 'result', role: 'status' }, t.hint), stage = h('div', { class: 'stage' });
-      const coin = h('button', { type: 'button', class: 'coin', 'aria-label': t.click }); coin.innerHTML = '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="64" r="52" fill="#7a4310"/><circle cx="60" cy="58" r="52" fill="#e39a45" stroke="#2a1405" stroke-width="6"/><circle cx="60" cy="58" r="38" fill="none" stroke="#a9621c" stroke-width="5"/><path d="M60 34l7 15 17 2-13 11 4 17-15-9-15 9 4-17-13-11 17-2z" fill="#ffd79a" stroke="#a9621c" stroke-width="3" stroke-linejoin="round"/><path d="M24 42q8-18 26-24" fill="none" stroke="#ffe9c7" stroke-width="7" stroke-linecap="round"/></svg>';
-      const buys = t.up.map(([name], i) => h('button', { type: 'button', class: 'buy', onclick: () => {
-        if (have < cost[i]) return; have -= cost[i]; own[i]++; cost[i] = Math.ceil(cost[i] * [1.6, 1.5, 4][i]);
-        if (i === 0) per++; else if (i === 1) auto++; else times *= 2; if (own[2]) line.textContent = t.done; show();
-      } }));
-      function show() { total.textContent = num(have, l); rate.textContent = `+${num(auto * times, l)} ${t.sec}`; buys.forEach((b, i) => { b.replaceChildren(h('span', {}, `${t.up[i][0]}${own[i] ? ' ' + own[i] : ''}`), h('b', {}, num(cost[i], l))); b.setAttribute('aria-disabled', have < cost[i]); }); }
-      coin.addEventListener('click', (e) => {
-        have += per * times; show(); if (line.textContent === t.hint) line.textContent = '';
-        const r = stage.getBoundingClientRect(), p = h('span', { class: 'plus', 'aria-hidden': 'true', style: `left:${e.clientX ? e.clientX - r.left : r.width / 2}px;top:${e.clientY ? e.clientY - r.top : r.height / 2}px` }, '+' + num(per * times, l));
-        stage.append(p); setTimeout(() => p.remove(), 800); coin.classList.remove('hit'); void coin.offsetWidth; coin.classList.add('hit');
-      });
-      stage.append(coin); show();
-      box.append(h('p', { class: 'bank' }, total, ' ' + t.coins, rate), stage, h('div', { class: 'buys' }, ...buys), line);
-      return () => { if (auto) { have += auto * times; show(); } };
+      const FAST = 12, t = l === 'nl' ? { coins: 'Bronze Coins', sec: 'per seconde', first: 'Eerste dropper (gratis)', hint: 'Start je Bronze Coin Factory.', done: 'In de game staan er nog vijf machines naast.', note: `Echte prijzen en opbrengst uit de game. Hier loopt de klok ${FAST} keer sneller.` } : { coins: 'Bronze Coins', sec: 'per second', first: 'First dropper (free)', hint: 'Start your Bronze Coin Factory.', done: 'In the game five more machines stand next to it.', note: `Real prices and output from the game. The clock runs ${FAST} times faster here.` };
+      const U = [['Dropper Speed', 10, (n) => Math.floor(40 * 3 ** n + .5)], ['Coin Value', 12, (n) => Math.floor(60 * 3.2 ** n + .5)], ['Extra Droppers', 5, (n) => [300, 6000, 120000, 2500000, 50000000][n]]], own = [0, 0, 0]; let have = 0, on = false, next = 0;
+      const value = () => 2 * 1.35 ** own[1], wait = () => 2.5 / (1 + .2 * own[0]), perSec = () => (on ? (1 + own[2]) * value() / wait() : 0), few = (x) => (x < 10 ? x.toLocaleString(l === 'nl' ? 'nl-BE' : 'en', { maximumFractionDigits: 1 }) : num(x, l));
+      const total = h('strong', {}), rate = h('span', {}), line = h('p', { class: 'result', role: 'status' }, t.hint), stage = h('div', { class: 'stage plant' }), go = h('button', { type: 'button', class: 'buy start', onclick: () => { on = true; go.remove(); line.textContent = ''; show(); } }, t.first);
+      const buys = U.map(([, max, cost], i) => h('button', { type: 'button', class: 'buy', onclick: () => { const c = cost(own[i]); if (own[i] >= max || have < c || !on) return; have -= c; own[i]++; if (i === 2) { line.textContent = t.done; build(); } show(); } }));
+      const build = () => { stage.replaceChildren(...Array.from({ length: 1 + own[2] }, () => h('i', { class: 'dropper' })), h('i', { class: 'belt' })); };
+      function show() { total.textContent = num(have, l); rate.textContent = `+${few(perSec())} ${t.sec}`; buys.forEach((b, i) => { const max = own[i] >= U[i][1], c = max ? 0 : U[i][2](own[i]); if (b._n !== own[i]) { b._n = own[i]; b.replaceChildren(h('span', {}, `${U[i][0]}${own[i] ? ' ' + own[i] : ''}`), h('b', {}, max ? 'MAX' : num(c, l))); } b.setAttribute('aria-disabled', !on || max || have < c); }); }
+      build(); show(); box.append(h('p', { class: 'bank' }, total, ' ' + t.coins, rate), stage, go, h('div', { class: 'buys' }, ...buys), line, h('p', { class: 'fine' }, t.note));
+      let last = 0;
+      return { frame() {
+        const now = performance.now(), dt = Math.min(.25, (now - (last || now)) / 1000); last = now; if (!on) return; have += perSec() * dt * FAST; next -= dt; show();
+        if (next <= 0 && !still.matches) { next = Math.max(.16, wait() / 5); stage.querySelectorAll('.dropper').forEach((d) => { if (d.children.length < 4) { const c = h('i', { class: 'coin' }); d.append(c); setTimeout(() => c.remove(), 900); } }); }
+      } };
     },
   };
 })();
