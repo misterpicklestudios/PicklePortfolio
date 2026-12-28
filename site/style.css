@@ -223,3 +223,4 @@ footer .way { display: flex; align-items: center; gap: .9rem; min-width: 16rem; 
 #counts:empty { display: none; } #counts { margin-top: 0; }
 @media (max-width: 58rem) { .about-in { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding: 7.5rem 1rem 3rem; } .face { width: 11rem; margin: auto; } .tells { padding: 1.5rem 1.3rem 1.7rem; font-size: 1.05rem; } .tells::before { left: calc(50% - 1rem); top: -1.35rem; border-width: 5px 0 0 5px; } }
 .in:has(.story[open]) { align-items: start; }
+.tell { border-top: 3px dashed var(--ink); padding-top: .8rem; font-size: .98rem; } .tell a { color: #b83323; font-weight: 800; }
