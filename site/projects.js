@@ -59,7 +59,7 @@ globalThis.PROJECTS = [
       nl: 'Je oude telefoon wordt het bedieningspaneel van je pc. Regel het volume per app, bedien Spotify en Discord, speel geluiden af en stuur je RGB-verlichting, zonder je spel te verlaten.',
       en: 'Your old phone becomes the control panel of your PC. Set the volume per app, control Spotify and Discord, play sounds and steer your RGB lights, without leaving your game.',
     },
-    links: [],
+    links: [{ nl: 'Bekijk de website', en: 'Visit the website', url: 'pcdisplay/' }],
     type: 'wide',
     shots: [
       { file: 'pc-dashboard', w: 1200, h: 540, nl: 'Eigen dashboard', en: 'Your own dashboard' },

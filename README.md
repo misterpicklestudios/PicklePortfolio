@@ -6,3 +6,4 @@ The studio's website: every project with a playable sample, photos and links. En
 - The playable samples: `site/toys.js`
 - Mister Pickle, the jar and the logos (SVG and PNG): `site/brand/`, drawn by `tools/brand.py`
 - `python3 test.py` opens the site and plays every sample
+- `site/pcdisplay/`: the PC Display website. Its download buttons switch on by themselves once `misterpicklestudios/pcdisplay` has a release with `PCDisplay-Windows.zip`

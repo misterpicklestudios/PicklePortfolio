@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PC Display: your old phone as a control panel for your PC</title>
+<meta name="description" content="Put an old Android phone next to your keyboard and control volume per app, Spotify, Discord, RGB lights and more.">
+<meta property="og:title" content="PC Display"><meta property="og:description" content="Your old phone becomes the control panel of your PC.">
+<meta property="og:image" content="https://misterpicklestudios.github.io/PicklePortfolio/pcdisplay/img/dashboard.webp">
+<meta name="theme-color" content="#060608"><link rel="icon" href="img/icon.png">
+<style>
+  :root { --bg:#08080a; --panel:#111216; --line:#1f2027; --text:#f2f2f5; --sub:#8f929b; --acc:#3ddc84; --acc2:#7c4dff; --blue:#4da3ff; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; overflow-x:hidden; overflow-x:clip; -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow-x:hidden; overflow-x:clip; -webkit-tap-highlight-color:transparent; }
+  a { color:inherit; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 22px; }
+  nav { display:flex; align-items:center; justify-content:space-between; padding:20px 0; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:19px; text-decoration:none; }
+  .logo i { width:30px; height:30px; border-radius:9px; background:linear-gradient(135deg,var(--acc),var(--blue) 55%,var(--acc2)); display:block; }
+  nav .links a { color:var(--sub); text-decoration:none; margin-left:22px; font-size:15px; }
+  nav .links a:hover { color:var(--text); }
+
+  .hero { position:relative; padding:56px 0 30px; text-align:center; }
+  .glow { position:absolute; inset:-120px -30% auto; height:620px; z-index:-1; filter:blur(70px); opacity:.55;
+    background:radial-gradient(closest-side at 30% 45%, #7c4dff66, transparent), radial-gradient(closest-side at 70% 40%, #3ddc8455, transparent), radial-gradient(closest-side at 50% 70%, #4da3ff44, transparent); }
+  .pill { display:inline-flex; gap:8px; align-items:center; font-size:13.5px; color:var(--sub); border:1px solid var(--line); background:#ffffff08; padding:6px 14px; border-radius:999px; }
+  .pill b { color:var(--acc); }
+  h1 { font-size:clamp(36px,6vw,64px); line-height:1.05; letter-spacing:-.03em; margin:18px auto 16px; max-width:900px; }
+  h1 span { background:linear-gradient(90deg,var(--acc),var(--blue),var(--acc2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead { color:#b9bcc4; font-size:clamp(17px,2vw,20px); max-width:680px; margin:0 auto 30px; }
+  .cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; gap:10px; text-decoration:none; font-weight:700; border-radius:14px; padding:15px 26px; font-size:17px; transition:transform .12s, box-shadow .2s; }
+  .btn:hover { transform:translateY(-2px); }
+  .btn.main { background:var(--acc); color:#04150b; box-shadow:0 10px 40px -10px #3ddc84aa; }
+  .btn.alt { background:#ffffff0d; border:1px solid var(--line); color:var(--text); }
+  .btn svg { width:22px; height:22px; }
+  .meta { color:var(--sub); font-size:14px; margin-top:14px; }
+
+  .device { margin:46px auto 0; max-width:900px; padding:14px; border-radius:34px; background:linear-gradient(#1c1d22,#0d0e11); box-shadow:0 40px 120px -30px #000, inset 0 0 0 1px #2a2b31; }
+  .device .screen { border-radius:22px; overflow:hidden; aspect-ratio:20/9; background:#000; position:relative; }
+  .device img { width:100%; height:100%; object-fit:cover; display:block; position:absolute; inset:0; opacity:0; transition:opacity .6s; }
+  .device img.on { opacity:1; }
+  .tabs { display:flex; gap:8px; justify-content:center; margin-top:18px; flex-wrap:wrap; }
+  .tabs button { font:inherit; font-size:14px; border:1px solid var(--line); background:#ffffff08; color:var(--sub); padding:7px 14px; border-radius:999px; cursor:pointer; }
+  .tabs button.on { color:var(--text); border-color:#3ddc8488; background:#3ddc8414; }
+
+  section { padding:80px 0 10px; }
+  h2 { font-size:clamp(28px,4vw,40px); line-height:1.15; letter-spacing:-.02em; margin:0 0 10px; text-align:center; }
+  .sub { color:var(--sub); text-align:center; max-width:640px; margin:0 auto 40px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:20px 20px 18px; }
+  .card .e { font-size:26px; }
+  .card h3 { margin:8px 0 4px; font-size:18px; }
+  .card p { margin:0; color:#a9acb4; font-size:15px; }
+
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; counter-reset:s; }
+  .step { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:22px; position:relative; }
+  .step::before { counter-increment:s; content:counter(s); width:34px; height:34px; border-radius:50%; background:var(--acc); color:#04150b; font-weight:800; display:grid; place-items:center; margin-bottom:10px; }
+  .step h3 { margin:0 0 4px; font-size:18px; }
+  .step p { margin:0; color:#a9acb4; font-size:15px; }
+
+  .faq { max-width:760px; margin:0 auto; }
+  details { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:10px; }
+  summary { cursor:pointer; font-weight:650; }
+  details p { color:#a9acb4; margin:10px 0 2px; font-size:15.5px; }
+
+  .final { text-align:center; padding:90px 0 40px; }
+  footer { color:var(--sub); font-size:14px; text-align:center; padding:30px 0 50px; border-top:1px solid var(--line); margin-top:60px; }
+  nav .mob-dl { display:none; }
+  .device .screen { touch-action:pan-y; }
+  summary { list-style:none; display:flex; justify-content:space-between; gap:12px; align-items:center; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; color:var(--acc); font-size:22px; font-weight:400; line-height:1; flex:none; transition:transform .2s; }
+  details[open] summary::after { transform:rotate(45deg); }
+  .phone-note { display:none; max-width:520px; margin:0 auto 22px; text-align:left; background:#3ddc8412; border:1px solid #3ddc8455; border-radius:16px; padding:14px 16px; font-size:15px; color:#cfd2d8; }
+  .phone-note b { color:var(--text); }
+  .phone-note .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .phone-note button, .phone-note a { font:inherit; font-size:14.5px; font-weight:700; border-radius:11px; padding:10px 14px; border:1px solid var(--line); background:#ffffff10; color:var(--text); text-decoration:none; cursor:pointer; }
+  .phone-note button.main { background:var(--acc); color:#04150b; border-color:transparent; }
+  .is-phone .phone-note { display:block; }
+  .is-phone .cta .btn.main { background:#ffffff10; color:var(--text); box-shadow:none; border:1px solid var(--line); }
+
+  @media (max-width:640px) {
+    body { font-size:16px; }
+    .wrap { padding:0 16px; }
+    nav { padding:14px 0; }
+    nav .links { display:none; }
+    nav .mob-dl { display:inline-block; font-size:14px; font-weight:700; text-decoration:none; padding:8px 14px; border-radius:10px; background:#ffffff10; border:1px solid var(--line); }
+    .glow { inset:-80px 0 auto; height:460px; }
+    .hero { padding:22px 0 10px; }
+    .pill { font-size:12.5px; padding:5px 12px; }
+    h1 { font-size:clamp(31px,9vw,40px); margin:14px auto 12px; }
+    .lead { margin-bottom:22px; }
+    .cta { flex-direction:column; align-items:stretch; gap:10px; }
+    .btn { justify-content:center; padding:15px 20px; }
+    .btn:hover { transform:none; }
+    .device { margin-top:30px; padding:7px; border-radius:20px; }
+    .device .screen { border-radius:14px; }
+    .tabs { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; margin:14px -16px 0; padding:2px 16px 6px; scrollbar-width:none; scroll-snap-type:x proximity; }
+    .tabs::-webkit-scrollbar { display:none; }
+    .tabs button { flex:none; padding:9px 15px; scroll-snap-align:center; }
+    section { padding:56px 0 0; }
+    .sub { margin-bottom:24px; }
+    .grid { grid-template-columns:1fr; gap:10px; }
+    .card { display:grid; grid-template-columns:38px 1fr; column-gap:12px; padding:15px 16px; border-radius:16px; }
+    .card .e { grid-row:span 2; font-size:24px; line-height:1.2; }
+    .card h3 { margin:0 0 2px; font-size:16.5px; }
+    .card p { font-size:14.5px; }
+    .steps { gap:10px; }
+    .step { display:grid; grid-template-columns:34px 1fr; column-gap:14px; padding:16px; border-radius:16px; }
+    .step::before { grid-row:span 2; margin:0; }
+    .step h3 { font-size:16.5px; }
+    .step p { font-size:14.5px; }
+    details { padding:14px 16px; }
+    summary { font-size:15.5px; }
+    .final { padding:64px 0 24px; }
+    .final .btn { display:flex; }
+    footer { margin-top:40px; padding:24px 0 calc(36px + env(safe-area-inset-bottom)); }
+  }
+
+  .btn.soon { border:2px dashed #ffffff66; background:none; cursor:default; } .btn.soon:hover { transform:none; } .btn[hidden], [hidden] { display:none !important; }
+  nav .right { display:flex; gap:12px; align-items:center; } #lang { font:inherit; font-size:14.5px; font-weight:700; color:inherit; background:#ffffff10; border:1px solid var(--line); border-radius:10px; padding:9px 14px; cursor:pointer; }
+  .stage { position:relative; margin-top:150px; } .stage .device { margin-top:0; }
+  .buddy { all:unset; cursor:pointer; position:absolute; right:9%; bottom:calc(100% - 3px); width:158px; } .buddy svg { display:block; width:100%; } .buddy:focus-visible, #lang:focus-visible, .btn:focus-visible, .tabs button:focus-visible, summary:focus-visible { outline:3px solid var(--acc); outline-offset:3px; }
+  .blink { opacity:0; } .bubble { position:absolute; right:96%; top:4px; width:max-content; max-width:170px; background:#fffdf2; color:#16321c; border-radius:16px 16px 4px 16px; padding:8px 14px; font-weight:700; font-size:15px; line-height:1.3; text-align:left; }
+  @media (prefers-reduced-motion:no-preference) { .blink { animation:blink 4.6s infinite; } @keyframes blink { 0%,93%,98.5%,100% { opacity:0; } 94%,97.5% { opacity:1; } } .buddy svg { animation:nod .95s ease-in-out infinite; clip-path:inset(-20% -20% 0); } @keyframes nod { 50% { transform:translateY(7px); } } }
+  @media (max-width:640px) { .stage { margin-top:120px; } .buddy { width:122px; } }
+</style></head><body><div class="wrap">
+  <nav><a class="logo" href="#"><i></i>PC Display</a>
+    <div class="links"><a href="#features" data-nl="Functies">Features</a><a href="#how" data-nl="Hoe werkt het">How it works</a><a href="#faq" data-nl="Vragen">Questions</a></div>
+    <div class="right"><button id="lang" type="button">Nederlands</button></div></nav>
+  <header class="hero"><div class="glow"></div>
+    <span class="pill" data-nl="&lt;b&gt;Gratis&lt;/b&gt; voor Windows 10 en 11 met een Android-telefoon"><b>Free</b> for Windows 10 and 11 with an Android phone</span>
+    <h1 data-nl="Je oude telefoon wordt het &lt;span&gt;bedieningspaneel&lt;/span&gt; van je pc">Your old phone becomes the <span>control panel</span> of your PC</h1>
+    <p class="lead" data-nl="Leg een oude Android-telefoon naast je toetsenbord en bedien alles zonder te alt-tabben: volume per app, Spotify, Discord, RGB-verlichting, prestaties en meer.">Put an old Android phone next to your keyboard and control everything without alt-tabbing: volume per app, Spotify, Discord, RGB lights, performance and more.</p>
+    <div class="cta" id="download"><a class="btn main dl" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13 7.5 1.1v-7H3zm8.3 1.2L21 21v-8.4h-9.7zM11.3 4.3V11.5H21V3z"/></svg><span data-nl="Download voor Windows">Download for Windows</span></a><span class="btn soon" data-nl="Download volgt binnenkort">Download coming soon</span><a class="btn alt" href="#how" data-nl="Hoe werkt het?">How does it work?</a></div>
+    <div class="meta" id="meta" hidden><span data-nl="Versie">Version</span> <span id="ver"></span></div>
+    <div class="stage"><button class="buddy" type="button" aria-label="Mister Pickle"></button>
+    <div class="device"><div class="screen" id="screen"><img src="img/dashboard.webp" alt="Dashboard" data-alt="Dashboard" width="1200" height="540" class=on><img src="img/volume.webp" alt="Volume" data-alt="Volume" width="1200" height="540"><img src="img/visualizer.webp" alt="Visualizer" data-alt="Visualizer" width="1200" height="540"><img src="img/soundboard.webp" alt="Soundboard" data-alt="Soundboard" width="1200" height="540"><img src="img/rgb.webp" alt="RGB" data-alt="RGB" width="1200" height="540"><img src="img/muziek.webp" alt="Music" data-alt="Muziek" width="1200" height="540"><img src="img/kalender.webp" alt="Calendar" data-alt="Kalender" width="1200" height="540"><img src="img/instellingen.webp" alt="Settings" data-alt="Aanpassen" width="1200" height="540"><img src="img/banner.webp" alt="Banner" data-alt="Banner" width="1200" height="540"></div></div></div>
+    <div class="tabs" id="tabs"><button type="button" class="on" data-nl="Dashboard">Dashboard</button><button type="button" data-nl="Volume">Volume</button><button type="button" data-nl="Visualizer">Visualizer</button><button type="button" data-nl="Soundboard">Soundboard</button><button type="button" data-nl="RGB">RGB</button><button type="button" data-nl="Muziek">Music</button><button type="button" data-nl="Kalender">Calendar</button><button type="button" data-nl="Aanpassen">Settings</button><button type="button" data-nl="Banner">Banner</button></div>
+  </header>
+  <section id="features"><h2 data-nl="Alles op één klein scherm">Everything on one small screen</h2><p class="sub" data-nl="Veeg tussen schermen en zet uit wat je niet nodig hebt.">Swipe between screens and switch off what you do not need.</p>
+    <div class="grid"><div class="card"><div class="e" aria-hidden="true">🧩</div><h3 data-nl="Eigen dashboard">Your own dashboard</h3><p data-nl="Zet zelf je widgets klaar: Spotify, klok, afspraken, pc-temperaturen, volume, Discord en meer.">Arrange your own widgets: Spotify, clock, appointments, PC temperatures, volume, Discord and more.</p></div><div class="card"><div class="e" aria-hidden="true">🔊</div><h3 data-nl="Volume per app">Volume per app</h3><p data-nl="Discord stiller, je game luider, zonder je spel te verlaten. Tik op een icoon om te dempen.">Discord quieter, your game louder, without leaving your game. Tap an icon to mute.</p></div><div class="card"><div class="e" aria-hidden="true">🎵</div><h3 data-nl="Spotify en songteksten">Spotify and lyrics</h3><p data-nl="Wachtrij, zoeken en playlists, plus meelopende songteksten.">Queue, search and playlists, plus lyrics that follow along.</p></div><div class="card"><div class="e" aria-hidden="true">🎛️</div><h3 data-nl="Soundboard">Soundboard</h3><p data-nl="Airhorn, vine boom, je eigen geluiden: op je pc én in Discord-voice, samen met je stem.">Airhorn, vine boom, your own sounds: on your PC and in Discord voice, together with your own voice.</p></div><div class="card"><div class="e" aria-hidden="true">🌊</div><h3 data-nl="Muziekvisualizer">Music visualizer</h3><p data-nl="Spectrum, golven en een pulserende hoes op de beat, met je RGB die meeflitst.">Spectrum, waves and a cover that pulses on the beat, with your RGB flashing along.</p></div><div class="card"><div class="e" aria-hidden="true">💬</div><h3 data-nl="Discord">Discord</h3><p data-nl="Mute, deafen en kanalen joinen met één tik.">Mute, deafen and join channels with one tap.</p></div><div class="card"><div class="e" aria-hidden="true">🌈</div><h3 data-nl="RGB-verlichting">RGB lights</h3><p data-nl="Moederbord, fans, RAM, koeler en toetsenbord. Laat je lichten meepulseren op de bass en flitsen bij elk schot.">Motherboard, fans, RAM, cooler and keyboard. Let your lights pulse on the bass and flash with every shot.</p></div><div class="card"><div class="e" aria-hidden="true">📈</div><h3 data-nl="Prestaties en meer">Performance and more</h3><p data-nl="CPU, GPU en temperaturen, een snelheidstest, je pc besturen, Steam, schermtijd en een slaapmodus.">CPU, GPU and temperatures, a speed test, PC controls, Steam, screen time and a sleep mode.</p></div><div class="card"><div class="e" aria-hidden="true">✨</div><h3 data-nl="AI-assistent">AI assistant</h3><p data-nl="Praat met Claude: vragen, apps openen, muziek bedienen. Optioneel, met je eigen abonnement.">Talk to Claude: ask questions, open apps, control music. Optional, with your own subscription.</p></div><div class="card"><div class="e" aria-hidden="true">📅</div><h3 data-nl="Kalender met aftellers">Calendar with countdowns</h3><p data-nl="Examens, verjaardagen, game-releases: live aftellen tot het zover is.">Exams, birthdays, game releases: counting down live until it is time.</p></div><div class="card"><div class="e" aria-hidden="true">🔒</div><h3 data-nl="Weg-detectie en alarm">Away detection and alarm</h3><p data-nl="Gaat je gsm van de wifi, dan vergrendelt je pc. De camera kan op beweging bij je bureau letten, met een sirene.">When your phone leaves the wifi, your PC locks. The camera can watch your desk for movement and sound a siren.</p></div><div class="card"><div class="e" aria-hidden="true">🖥️</div><h3 data-nl="Pc-app">PC app</h3><p data-nl="Een overzicht van alles op je pc, met je telefoonscherm live. Beide apps werken zichzelf bij.">An overview of everything on your PC, with your phone screen live. Both apps update themselves.</p></div><div class="card"><div class="e" aria-hidden="true">📱</div><h3 data-nl="Werkt ook zonder pc">Works without the PC too</h3><p data-nl="Pc uit? De app blijft zelf werken. Is de pc terug, dan gaat alles vanzelf verder.">PC off? The app keeps going on its own. When the PC is back, everything continues by itself.</p></div><div class="card"><div class="e" aria-hidden="true">🛜</div><h3 data-nl="Netwerkoverzicht">Network overview</h3><p data-nl="Alle toestellen in je thuisnetwerk: wie is online en sinds wanneer. Een pc wakker maken kan ook.">Every device in your home network: who is online and since when. It can wake up a PC too.</p></div><div class="card"><div class="e" aria-hidden="true">🔤</div><h3 data-nl="LED-banner">LED banner</h3><p data-nl="Maak van je gsm een lichtkrant met voorbijschuivende tekst. Kies zelf tekst, kleur en snelheid.">Turn your phone into a scrolling sign. Choose the text, colour and speed.</p></div></div></section>
+  <section id="how"><h2 data-nl="In 3 stappen klaar">Ready in 3 steps</h2><p class="sub" data-nl="Je hebt geen account of kabels nodig. Pc en telefoon moeten wel op dezelfde wifi zitten.">You need no account and no cables. Your PC and phone do have to be on the same wifi.</p>
+    <div class="steps"><div class="step"><h3 data-nl="Download en start">Download and start</h3><p data-nl="Pak de zip uit en dubbelklik &lt;b&gt;PCDisplay.exe&lt;/b&gt;. Het venster van PC Display opent.">Unpack the zip and double-click <b>PCDisplay.exe</b>. The PC Display window opens.</p></div><div class="step"><h3 data-nl="Scan de QR-code">Scan the QR code</h3><p data-nl="Ga naar &lt;b&gt;Koppelen&lt;/b&gt; en scan de code met je Android-telefoon. De app installeert en vindt je pc vanzelf.">Go to <b>Koppelen</b> (pair) and scan the code with your Android phone. The app installs and finds your PC by itself.</p></div><div class="step"><h3 data-nl="Leg hem naast je pc">Put it next to your PC</h3><p data-nl="Klaar. Koppel daarna wat je wil: Spotify, Discord, RGB. De app legt elke stap uit.">Done. Connect what you like: Spotify, Discord, RGB. The app explains every step.</p></div></div></section>
+  <section id="faq"><h2 data-nl="Vragen">Questions</h2><div class="faq"><details><summary data-nl="Welke telefoon heb ik nodig?">Which phone do I need?</summary><p data-nl="Een Android-telefoon met Android 7 of nieuwer. Een oude uit de lade is perfect. iPhone wordt niet ondersteund.">An Android phone with Android 7 or newer. An old one from the drawer is perfect. iPhone is not supported.</p></details><details><summary data-nl="In welke taal is de app?">What language is the app in?</summary><p data-nl="De app is voorlopig alleen in het Nederlands.">The app itself is in Dutch for now.</p></details><details><summary data-nl="Kost het iets?">Does it cost anything?</summary><p data-nl="Nee, PC Display is gratis. Voor sommige extra’s heb je je eigen account nodig: Spotify Premium voor de wachtrij, en een Claude-abonnement voor de AI-assistent.">No, PC Display is free. Some extras need an account of your own: Spotify Premium for the queue, and a Claude subscription for the AI assistant.</p></details><details><summary data-nl="Windows zegt “Windows heeft uw pc beschermd”. Is dat erg?">Windows says “Windows protected your PC”. Is that bad?</summary><p data-nl="Windows toont dat bij apps die niet digitaal ondertekend zijn, en PC Display is dat niet. Heb je het van deze pagina gedownload, klik dan op &lt;b&gt;Meer informatie&lt;/b&gt; en daarna &lt;b&gt;Toch uitvoeren&lt;/b&gt;.">Windows shows this for apps that are not digitally signed, and PC Display is not signed. If you downloaded it from this page, click <b>More info</b> and then <b>Run anyway</b>.</p></details><details><summary data-nl="Gaan mijn gegevens naar het internet?">Does my data go to the internet?</summary><p data-nl="Je telefoon en pc praten rechtstreeks via je eigen wifi, en je instellingen blijven op je pc. Alleen wat je zelf aanzet gebruikt een dienst op internet, zoals Spotify, Discord, de AI-assistent of meldingen van het alarm. De app kijkt ook of er updates zijn.">Your phone and PC talk directly over your own wifi, and your settings stay on your PC. Only what you switch on yourself uses an online service, such as Spotify, Discord, the AI assistant or alarm messages. The app also checks for updates.</p></details><details><summary data-nl="Mijn telefoon vindt de pc niet">My phone can’t find the PC</summary><p data-nl="Zitten ze op dezelfde wifi, geen gastnetwerk? Liet je PC Display toe in de Windows Firewall op &lt;b&gt;Privénetwerken&lt;/b&gt;? Je kan het adres ook zelf invullen; het staat in het venster op je pc.">Are both on the same wifi, not a guest network? Did you allow PC Display in the Windows Firewall for <b>private networks</b>? You can also type the address yourself; it is shown in the PC window.</p></details></div></section>
+  <div class="final"><h2 data-nl="Geef je oude telefoon een tweede leven">Give your old phone a second life</h2><p class="sub" data-nl="Gratis voor Windows 10 en 11.">Free for Windows 10 and 11.</p><a class="btn main dl" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zm0 13 7.5 1.1v-7H3zm8.3 1.2L21 21v-8.4h-9.7zM11.3 4.3V11.5H21V3z"/></svg><span data-nl="Download voor Windows">Download for Windows</span></a><span class="btn soon" data-nl="Download volgt binnenkort">Download coming soon</span></div>
+  <footer><span data-nl="PC Display is gemaakt door">PC Display is made by</span> <a href="../">Mister Pickle Studios</a></footer>
+</div>
+<script>
+  // Downloads switch on by themselves as soon as this repository has a release with the file in it
+  const REPO = "misterpicklestudios/pcdisplay", FILE = "PCDisplay-Windows.zip";
+  const $$ = (s) => [...document.querySelectorAll(s)], says = { en: ["Louder!", "Nice beat.", "Not that button."], nl: ["Luider!", "Lekkere beat.", "Niet die knop."] };
+  let lang; try { lang = localStorage.getItem("pickle.lang"); } catch {} if (lang !== "nl") lang = "en";
+  $$("[data-nl]").forEach((e) => (e.en = e.innerHTML)); $$("#screen img").forEach((e) => (e.en = e.alt));
+  const speak = () => { document.documentElement.lang = lang; $$("[data-nl]").forEach((e) => (e.innerHTML = lang === "nl" ? e.dataset.nl : e.en)); $$("#screen img").forEach((e) => (e.alt = lang === "nl" ? e.dataset.alt : e.en));
+    const b = document.getElementById("lang"); b.textContent = lang === "nl" ? "English" : "Nederlands"; b.lang = lang === "nl" ? "en" : "nl"; document.title = lang === "nl" ? "PC Display: je oude telefoon als bedieningspaneel voor je pc" : "PC Display: your old phone as a control panel for your PC"; };
+  document.getElementById("lang").onclick = () => { lang = lang === "nl" ? "en" : "nl"; try { localStorage.setItem("pickle.lang", lang); } catch {} speak(); }; speak();
+  const imgs = $$("#screen img"), tabs = $$("#tabs button"); let i = 0, timer;
+  const show = (n) => { i = n; imgs.forEach((im, j) => im.classList.toggle("on", j === n)); tabs.forEach((x, j) => { x.classList.toggle("on", j === n); x.setAttribute("aria-pressed", j === n); }); };
+  tabs.forEach((x, n) => (x.onclick = () => { show(n); clearInterval(timer); })); show(0);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(() => show((i + 1) % imgs.length), 3500);
+  const scr = document.getElementById("screen"); let sx = null;
+  scr.addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });
+  scr.addEventListener("touchend", (e) => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) < 40) return; clearInterval(timer); show((i + (dx < 0 ? 1 : imgs.length - 1)) % imgs.length); });
+  const buddy = document.querySelector(".buddy"); let said = 0;
+  fetch("../brand/peek-display.svg").then((r) => r.text()).then((s) => { const d = document.createElement("div"); d.innerHTML = s; buddy.append(d.firstElementChild); }).catch(() => {});
+  buddy.onclick = () => { buddy.querySelector(".bubble")?.remove(); const b = document.createElement("span"); b.className = "bubble"; b.setAttribute("role", "status"); b.textContent = says[lang][said++ % 3]; buddy.append(b); setTimeout(() => b.remove(), 2600); };
+  fetch("https://api.github.com/repos/" + REPO + "/releases/latest").then((r) => (r.ok ? r.json() : null)).then((r) => {
+    const a = r?.assets?.find((x) => x.name === FILE); if (!a) return;
+    $$(".dl").forEach((e) => { e.href = a.browser_download_url; e.hidden = false; }); $$(".soon").forEach((e) => (e.hidden = true));
+    document.getElementById("ver").textContent = r.tag_name.replace(/^v/, ""); document.getElementById("meta").hidden = false;
+  }).catch(() => {});
+</script></body></html>
