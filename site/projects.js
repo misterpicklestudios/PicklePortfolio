@@ -44,7 +44,10 @@ globalThis.PROJECTS = [
     },
     links: [{ nl: 'Maak een wishlist', en: 'Make a wishlist', url: 'https://misterpicklestudios.github.io/ChaseList/' }],
     type: 'wide',
-    shots: [{ file: 'chaselist', w: 1184, h: 880, nl: 'Een gedeelde wishlist met drie prijzen per kaart', en: 'A shared wishlist with three prices per card' }],
+    shots: [
+      { file: 'chaselist-home', w: 974, h: 745, nl: 'De startpagina met echte kaarten', en: 'The front page with real cards' },
+      { file: 'chaselist', w: 976, h: 746, nl: 'Een gedeelde wishlist met prijzen per kaart', en: 'A shared wishlist with prices per card' },
+    ],
   },
   {
     id: 'display',
