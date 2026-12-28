@@ -1,39 +1,27 @@
 {
  "now": {
   "on": "binder",
-  "updated": "2026-12-28T22:27:30+01:00",
-  "en": "A photo for every card, a vault and a big tidy-up",
-  "nl": "Een foto voor elke kaart, een kluis en een grote opruimbeurt",
+  "updated": "2026-12-28T22:40:19+01:00",
+  "en": "A real booster pack and box for every Japanese set",
+  "nl": "Een echt boosterpakje en een echte doos voor elke Japanse set",
   "steps": [
    {
-    "en": "Find photos for cards that had none",
-    "nl": "Foto's zoeken voor kaarten zonder",
+    "en": "Find real photos of packs and boxes",
+    "nl": "Echte foto's van pakjes en dozen zoeken",
     "done": true
    },
    {
-    "en": "Show those photos everywhere",
-    "nl": "Die foto's overal tonen",
+    "en": "Show them on the shelf, in the list and in the binder",
+    "nl": "Ze tonen op de plank, in de lijst en in de map",
     "done": true
    },
    {
-    "en": "Open the last empty Japanese sets",
-    "nl": "De laatste lege Japanse sets openen",
-    "done": true
+    "en": "Fill in the older sets",
+    "nl": "De oudere sets aanvullen"
    },
    {
-    "en": "The vault with all your cards",
-    "nl": "De kluis met al je kaarten",
-    "done": true
-   },
-   {
-    "en": "Tidy screens and smoother movement",
-    "nl": "Schermen opruimen en vloeiender bewegen",
-    "done": true
-   },
-   {
-    "en": "Test it all and put it online",
-    "nl": "Alles testen en online zetten",
-    "done": true
+    "en": "Check it all online",
+    "nl": "Alles online nakijken"
    }
   ]
  },
