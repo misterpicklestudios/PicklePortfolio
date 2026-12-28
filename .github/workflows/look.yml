@@ -1,9 +1,0 @@
-name: look
-on: { push: { branches: [pictures] } }
-jobs:
-  look:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - run: pip install playwright && python3 -m playwright install --with-deps chromium && python3 tools/look.py
