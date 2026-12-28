@@ -11,12 +11,12 @@ globalThis.PROJECTS = [
       nl: ["Een levende pixelaarde die geneest terwijl je ze voedt", "Zes keukens in de ruimte die elkaar bevoorraden", "Voormannen, een robotkelner en een bediende doen het werk", "Bestellingen en bonussen zonder einde, en nooit opnieuw beginnen", "Zestien bewoners die thuiskomen"],
     },
     name: 'Earth Is Hungry', band: '#17465a', ink: '#ffffff',
-    platform: { nl: 'Browser, gratis (vroege versie)', en: 'Browser, free (early version)' },
+    platform: { nl: 'Gratis in je browser en op itch.io (vroege versie)', en: 'Free in your browser and on itch.io (early version)' },
     text: {
       nl: 'De aarde is verbrand, chagrijnig en heeft honger. Voed ze tot de zeeën terugkomen, de bossen groeien en de walvissen weer thuis zijn. Een lange incremental met echte automatisering.',
       en: 'The Earth is burnt, grumpy and hungry. Feed it until the seas return, the forests grow and the whales come home. A long incremental with real automation.',
     },
-    links: [{ nl: 'Speel de vroege versie', en: 'Play the early version', url: 'earth/play/' }, { nl: 'Bekijk de pagina', en: 'Visit the page', url: 'earth/' }],
+    links: [{ nl: 'Speel de vroege versie', en: 'Play the early version', url: 'earth/play/' }, { nl: 'Bekijk de pagina', en: 'Visit the page', url: 'earth/' }, { nl: 'Bekijk op itch.io', en: 'See it on itch.io', url: 'https://misterpickle.itch.io/earth-is-hungry' }],
     type: 'wide',
     shots: [
       { file: 'earth-feast', w: 1440, h: 810, nl: 'Een feestmaal: alles telt meer', en: 'A feast: everything counts for more' },

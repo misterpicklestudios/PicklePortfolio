@@ -6,6 +6,6 @@ The studio's website: every project with a playable sample, photos and links. En
 - The playable samples: `site/toys.js`
 - Mister Pickle, the jar and the logos (SVG and PNG): `site/brand/`, drawn by `tools/brand.py`
 - The second tab, the game Out of the Jar: rules and prices in `site/gamecore.js`, drawings and screens in `site/game.js`, all texts in `site/gametext.js`
-- Earth Is Hungry: page in `site/earth/`, game in `site/earth/play/` (`core.js` rules, `world.js` planet, `ui.js` panels, `audio.js` sound). Steam texts and images in `steam/`, images drawn by `tools/earth_art.py`. Windows version: `cd steam/desktop && npm install && npm run windows`
+- Earth Is Hungry: page in `site/earth/`, game in `site/earth/play/` (`core.js` rules, `world.js` planet, `ui.js` panels, `audio.js` sound). Steam texts and images in `steam/`, images drawn by `tools/earth_art.py`. On itch.io: https://misterpickle.itch.io/earth-is-hungry, upload made by `tools/itch.py`. Windows version: `cd steam/desktop && npm install && npm run windows`
 - `python3 test.py` opens the site and plays every sample
 - `site/pcdisplay/`: the PC Display website. Its download buttons switch on by themselves once `misterpicklestudios/pcdisplay` has a release with `PCDisplay-Windows.zip`
