@@ -1,8 +1,15 @@
 // One block per project. Add a block to add a project; the page builds itself.
 // shots: files in img/. type "phones" shows them side by side, "wide" shows one large photo with small ones below.
+// id picks the peeking Mister Pickle (brand/peek-ID.svg) and the playable sample (toys.js). points: what is in it. says: his line when you tap him.
 // links: the first one becomes the main button. A project without links shows "soon" instead.
 globalThis.PROJECTS = [
   {
+    id: 'clever',
+    says: {"en": "I always get the solitaire. I never get the year.", "nl": "De patience lukt altijd. Het jaartal nooit."},
+    points: {
+      en: ["Everyone gets the same set, new at midnight", "Rankings for today, this week and all time", "Groups for you and your friends", "Infinite mode when four games are not enough", "Works offline, no ads"],
+      nl: ["Iedereen krijgt dezelfde set, nieuw om middernacht", "Ranglijsten voor vandaag, deze week en altijd", "Groepen voor jou en je vrienden", "Oneindige modus als vier spelletjes niet genoeg zijn", "Werkt offline, geen reclame"],
+    },
     name: 'Clever Hour', band: '#ffce4f', ink: '#241a10',
     platform: { nl: 'Android, iPhone en browser', en: 'Android, iPhone and browser' },
     text: {
@@ -23,6 +30,12 @@ globalThis.PROJECTS = [
     ],
   },
   {
+    id: 'chase',
+    says: {"en": "If anyone asks: the shiny one, please.", "nl": "Als iemand het vraagt: die glimmende, graag."},
+    points: {
+      en: ["Search by name, number or set", "Links to PriceCharting, Cardmarket and TCGplayer under each photo", "Pick the exact version, such as reverse holo", "Short help for people buying their first card", "No account needed"],
+      nl: ["Zoek op naam, nummer of set", "Links naar PriceCharting, Cardmarket en TCGplayer onder elke foto", "Kies de juiste versie, zoals reverse holo", "Korte uitleg voor wie zijn eerste kaart koopt", "Geen account nodig"],
+    },
     name: 'Chaselist', band: '#24356b', ink: '#ffffff',
     platform: { nl: 'Browser, op pc en telefoon', en: 'Browser, on computer and phone' },
     text: {
@@ -34,6 +47,12 @@ globalThis.PROJECTS = [
     shots: [{ file: 'chaselist', w: 1184, h: 880, nl: 'Een gedeelde wishlist met drie prijzen per kaart', en: 'A shared wishlist with three prices per card' }],
   },
   {
+    id: 'display',
+    says: {"en": "Louder. No, the other one. Louder!", "nl": "Luider. Nee, die andere. Luider!"},
+    points: {
+      en: ["Volume per app: quieter Discord, louder game", "Spotify with queue, search and lyrics", "Soundboard that also plays in Discord voice", "RGB lights that pulse with the music", "Temperatures, calendar, LED banner and more"],
+      nl: ["Volume per app: Discord stiller, je game luider", "Spotify met wachtrij, zoeken en songteksten", "Soundboard dat ook in Discord-voice speelt", "RGB-verlichting die meepulseert met de muziek", "Temperaturen, kalender, LED-banner en meer"],
+    },
     name: 'PC Display', band: '#121318', ink: '#ffffff',
     platform: { nl: 'Windows 10 en 11, met een Android-telefoon', en: 'Windows 10 and 11, with an Android phone' },
     text: {
@@ -52,6 +71,12 @@ globalThis.PROJECTS = [
     ],
   },
   {
+    id: 'coin',
+    says: {"en": "One more upgrade and then I'll stop.", "nl": "Nog één upgrade en dan stop ik."},
+    points: {
+      en: ["Ten areas, from Glyph Sanctum to Forge Foundry", "Hatch eggs and build a team of pets", "Open card packs and hunt for secret cards", "Challenge the boss", "A second world: the Coinverse"],
+      nl: ["Tien gebieden, van Glyph Sanctum tot Forge Foundry", "Broed eieren uit en bouw een team van huisdieren", "Open kaartpakjes en jaag op geheime kaarten", "Daag de baas uit", "Een tweede wereld: de Coinverse"],
+    },
     name: 'Coin Incremental', band: '#3b1d78', ink: '#ffffff',
     platform: { nl: 'Roblox', en: 'Roblox' },
     text: {

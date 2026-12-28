@@ -1,6 +1,8 @@
 # Mister Pickle Studios
 
-The studio's website: every project with photos and links. Plain HTML, CSS and JavaScript in `site/`, no build step. Every push to `main` puts it online.
+The studio's website: every project with a playable sample, photos and links. English by default, Dutch by choice. Plain HTML, CSS and JavaScript in `site/`, no build step. Every push to `main` puts it online.
 
 - Add or change a project: `site/projects.js`, photos in `site/img/`
-- Mascot and logos (SVG and PNG): `site/brand/`, drawn by `tools/brand.py`
+- The playable samples: `site/toys.js`
+- Mister Pickle, the jar and the logos (SVG and PNG): `site/brand/`, drawn by `tools/brand.py`
+- `python3 test.py` opens the site and plays every sample

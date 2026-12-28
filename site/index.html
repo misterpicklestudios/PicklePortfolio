@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mister Pickle Studios</title>
-<meta name="description" content="Kleine games en handige apps van Mister Pickle Studios: Clever Hour, Chaselist, PC Display en Coin Incremental.">
+<title>Mister Pickle Studios: games and handy apps</title>
+<meta name="description" content="Small games and handy apps by Mister Pickle Studios: Clever Hour, Chaselist, PC Display and Coin Incremental. Try a piece of each one on the page.">
 <meta property="og:title" content="Mister Pickle Studios">
-<meta property="og:description" content="Kleine games en handige apps.">
+<meta property="og:description" content="Small games and handy apps, kept fresh in brine.">
 <meta property="og:image" content="https://misterpicklestudios.github.io/PicklePortfolio/brand/avatar.png">
 <meta name="theme-color" content="#dfe88f">
 <link rel="icon" href="brand/icon.svg" type="image/svg+xml">
@@ -14,22 +14,25 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="hero">
-  <button id="lang" type="button" data-t="other">English</button>
+<div class="bar"><a href="#top" class="home"><img src="brand/icon.svg" alt="Mister Pickle Studios" width="48" height="48"></a><nav></nav><button id="lang" type="button" data-t="other">Nederlands</button></div>
+<header class="hero" id="top">
   <div class="say">
     <h1>Mister Pickle Studios</h1>
-    <p data-t="lead">Kleine games en handige apps, ingelegd in België.</p>
-    <a class="btn" href="#projects" data-t="go">Bekijk de projecten</a>
+    <p data-t="lead"></p>
+    <a class="btn" href="#clever" data-t="go"></a>
   </div>
   <button id="mascot" type="button" aria-label="Mister Pickle"></button>
 </header>
 <main id="projects"></main>
 <footer>
   <img src="brand/logo-on-dark.svg" alt="Mister Pickle Studios" width="300" height="80">
-  <p data-t="all"></p>
+  <h2 data-t="endT"></h2>
+  <p data-t="end"></p>
+  <a href="#top" data-t="up"></a>
   <p class="small" data-t="foot"></p>
 </footer>
 <script src="projects.js"></script>
+<script src="toys.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
