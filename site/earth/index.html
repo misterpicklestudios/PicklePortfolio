@@ -49,5 +49,6 @@ img { display: block; max-width: 100%; height: auto; } .heal { background: #0a17
   let last = 0; (function loop(t) { if (!document.hidden && t - last > 30) { last = t; for (const [, a, b, on] of show) if (on) { b.time = t / 1000 * 7; b.live = true; a.draw(t, b); } } requestAnimationFrame(loop); })(0);
 })();
 </script>
+<script src="../visits.js"></script>
 </body>
 </html>

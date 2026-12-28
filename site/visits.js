@@ -2,7 +2,7 @@
 // Empty = nothing is loaded and nothing is counted. In the dashboard: "see/..." is what people scrolled to, "open/..." what they clicked.
 (function () {
   'use strict';
-  const CODE = globalThis.VISITS_CODE || '';
+  const CODE = globalThis.VISITS_CODE ?? (location.hostname.endsWith('github.io') ? 'misterpickle' : ''); // only on the real site, not in tests, on itch.io or on Windows
   const queue = [], done = new Set();
   const send = (path) => { if (globalThis.goatcounter?.count) goatcounter.count({ path, title: path, event: true }); else queue.push(path); };
   globalThis.VISITS = { on: !!CODE, tell(path) { if (!CODE || done.has(path)) return; done.add(path); send(path); } };
