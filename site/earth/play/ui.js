@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const C = EarthCore, KEY = 'earth.save', $ = (q) => document.querySelector(q), F = C.FOODS, url = EarthWorld.url;
-  let g, tab = 'kitchen', bulk = 1, pick = 0, held = null, sig = {}, opts = { sound: true, music: true }, quiet = 0, floats = 0, sayT = 0, busy = F.map(() => 1), shownIn = 0;
+  let g, tab = 'kitchen', bulk = 1, pick = 0, held = null, sig = {}, opts = { sound: true, music: true }, quiet = 0, floats = 0, sayT = 0, busy = F.map(() => 1), shownIn = 0, was = '';
   function h(tag, p, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(p || {})) if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v != null && v !== false) e.setAttribute(k, v); e.append(...kids.filter((x) => x != null && x !== false)); return e; }
   const put = (e, t) => { if (e.textContent !== t) e.textContent = t; }, attr = (e, k, v) => { v = String(v); if (e.getAttribute(k) !== v) e.setAttribute(k, v); };
   const pic = (k, c) => h('img', { src: url(k), alt: '', class: 'px ' + (c || ''), draggable: 'false' });
@@ -17,7 +17,9 @@
   // ---- what the Earth says ----
   const LINES = {
     start: 'Hello? Is someone up there? I could eat.', first: ['Warm. Crumbly. Thank you.', 'Oh. Oceans. I remember oceans.', 'I can smell something. I can smell!', 'There is something green on my knee.', 'Something with feet just walked over me.', 'Someone is singing. Do not stop.'],
-    feast: 'Best day in four hundred years!', home: 'I am full. I am alive. Stay a while?', hungry: ['Is there more?', 'I used to have whales, you know.', 'You are good at this.', 'The moon says hello.', 'A little to the left.', 'My core is rumbling. That was me.', 'Do you smell rain?'],
+    feast: 'Best day in four hundred years!', home: 'I am full. I am alive. Stay a while?', hungry: ['Is there more?', 'I used to have whales, you know.', 'You are good at this.', 'The moon says hello.', 'A little to the left.', 'My core is rumbling. That was me.', 'Do you smell rain?', 'Drag me. I like a good spin.', 'Is that a falling star? Catch it!'],
+    moon: ['The moon says: finally.', 'The moon says: I saw everything.', 'The moon says: do I get a snack too?', 'The moon says: nice hair, Earth.'], ufo: ['Hey! That was my cow!', 'They always want a cow.', 'Bring her back by dinner.'], eye: ['Ow! That is my eye.', 'I need that one.', 'Please feed the mouth. The mouth.'], purr: ['Mmm. Right there.', 'You found my good continent.', 'That tickles in Belgium.'], whee: ['Wheeeee!', 'Two days in one second!', 'Everybody hold on to something!'], dizzy: ['Which way is north?', 'I am going to be seasick. On land.'],
+    season: { Spring: 'Something is blossoming. Achoo.', Summer: 'Warm. The good kind this time.', Autumn: 'I love it when I turn orange.', Winter: 'Snow! Real snow!' },
   };
   function speak(t, s = 4.5) { put($('#speech'), t); $('#speech').classList.add('on'); sayT = s; }
   function toast(img, a, b, cls) { const e = h('div', { class: 'toast ' + (cls || '') }, img && pic(img), h('div', {}, h('b', {}, a), b && h('span', {}, b))); $('#toasts').append(e); while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove(); setTimeout(() => e.remove(), 5200); }
@@ -35,7 +37,7 @@
   function build() {
     U = {}; sig = {};
     U.h = h('strong', {}); U.rate = h('span', {}); U.hab = h('i', {}); U.habT = h('span', {});
-    $('#top').replaceChildren(h('div', { class: 'purse' }, heart(), h('div', {}, U.h, U.rate)), h('div', { class: 'habit' }, U.habT, h('div', { class: 'bar' }, U.hab)), h('button', { type: 'button', class: 'plain', onclick: settings }, 'Menu'));
+    $('#top').replaceChildren(h('div', { class: 'purse' }, heart(), h('div', {}, U.h, U.rate)), h('div', { class: 'habit' }, U.habT, h('div', { class: 'bar' }, U.hab)), h('div', { class: 'right' }, U.year = h('span', { class: 'year' }), h('button', { type: 'button', class: 'plain', onclick: settings }, 'Menu')));
     U.vit = F.map((f, i) => { const bar = h('i', {}), t = h('span', {}); return { row: h('li', {}, pic(f.id), h('b', {}, f.vital), t, h('div', { class: 'bar v' + i }, bar)), bar, t }; });
     U.orders = h('div', { class: 'orders' }); U.ordT = h('h2', {});
     $('#left').replaceChildren(h('h2', {}, 'Vital signs'), h('ul', { class: 'vitals' }, ...U.vit.map((v) => v.row)), U.ordT, U.orders);
@@ -49,7 +51,7 @@
     if (sig.page !== 'k' + k) {
       sig.page = 'k' + k; U.m = open.map((i) => {
         const f = F[i], o = { i }; const eats = Object.keys(f.eats);
-        o.own = h('span', { class: 'own' }); o.out = h('span', {}); o.busy = h('span', { class: 'busy' }); o.step = h('i', {}); o.stepT = h('small', {}); o.buy = h('button', { type: 'button', class: 'buy', onclick: () => { const q = amount(i); if (g.buy(i, q)) { EarthAudio.play('buy'); hear(); paint(); } } }, o.buyT = h('span', {}), o.cost = h('b', {}));
+        o.own = h('span', { class: 'own' }); o.out = h('span', {}); o.busy = h('span', { class: 'busy' }); o.step = h('i', {}); o.stepT = h('small', {}); o.buy = h('button', { type: 'button', class: 'buy', onclick: () => { const q = amount(i); if (g.buy(i, q)) { EarthAudio.play('buy'); world.bump(i); again(o.buy, 'hit'); hear(); paint(); } } }, o.buyT = h('span', {}), o.cost = h('b', {}));
         const used = F.some((x, j) => j > i && f.id in x.eats && g.open(j)); if (used) { o.valveT = h('span', {}); o.valve = h('input', { type: 'range', min: 0, max: 100, step: 5, value: g.s.valve[i] * 100, 'aria-label': `${f.name}: share that goes straight to the Earth`, oninput: () => { g.s.valve[i] = o.valve.value / 100; paint(); } }); }
         if (g.has('foreman' + i)) o.auto = h('button', { type: 'button', class: 'auto', onclick: () => { g.s.auto[i] = !g.s.auto[i]; paint(); } });
         o.el = h('article', { class: 'machine' }, h('div', { class: 'who' }, pic('m_' + f.id), h('div', {}, h('h3', {}, f.machine, ' ', o.own), h('p', {}, o.out, eats.length ? h('span', { class: 'eats' }, ' from ', ...eats.flatMap((e) => [h('em', {}, String(f.eats[e])), pic(e, 'tiny')])) : null), o.busy)), o.buy, h('div', { class: 'step' }, h('div', { class: 'bar' }, o.step), o.stepT), (used || o.auto) && h('div', { class: 'flow' }, used && h('label', {}, o.valveT, o.valve), o.auto)); return o;
@@ -75,6 +77,7 @@
   function boons() {
     const k = 'o' + JSON.stringify(g.s.boon) + g.paradise(); if (sig.page === k) return; sig.page = k; const got = C.BOONS.filter((b) => g.s.boon[b.id]); U.page.replaceChildren(h('p', { class: 'later' }, got.length ? `${g.s.wishes} orders finished. Boons stack forever.` : 'Finish an order on the left to choose your first boon.'), ...got.map((b) => h('div', { class: 'boon' }, h('b', {}, b.name), h('span', { class: 'cost' }, '×' + g.s.boon[b.id]), h('span', { class: 'what' }, b.what))), g.paradise() ? h('div', { class: 'boon gold' }, h('b', {}, 'Overgrowth'), h('span', { class: 'cost' }, '×' + g.paradise()), h('span', { class: 'what' }, 'Everything +5%, for growing past healthy')) : '');
   }
+  const again = (e, c) => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); }, some = (a) => a[Math.floor(Math.random() * a.length)];
   const wants = (o) => o.k === 'feed' ? `Feed ${num(o.n)} ${F[o.i].name.toLowerCase()}` : o.k === 'own' ? `Own ${o.n} ${C.many(o.i)}` : o.k === 'crave' ? `Serve ${o.n} cravings` : o.k === 'burp' ? `Catch ${o.n} golden ${o.n === 1 ? 'burp' : 'burps'}` : `Hold ${o.n} ${o.n === 1 ? 'feast' : 'feasts'}`;
   function orders() {
     const k = g.s.offer ? 'offer' + g.s.offer.join() : g.s.orders.map((o) => o.k + o.i + o.n).join(); if (sig.ord !== k) {
@@ -85,6 +88,7 @@
   function paint() {
     const s = g.s, inc = g.income(); shownIn += (inc - shownIn) * .25; put(U.h, num(s.hearts)); put(U.rate, `${num(shownIn)} per second${s.rush > 0 ? ` · fizz ×2 ${time(s.rush)}` : ''}`); const hab = g.habit(); U.hab.style.transform = `scaleX(${hab})`; put(U.habT, s.home ? `Habitable. Overgrowth ${g.paradise()}` : `Habitable: ${(Math.floor(hab * 1000) / 10).toFixed(1)}%`);
     U.vit.forEach((v, i) => { const on = g.open(i); v.row.classList.toggle('off', !on); const q = g.vital(i); v.bar.style.transform = `scaleX(${q})`; put(v.t, !on ? '' : g.over(i) ? `+${g.over(i)}` : Math.floor(q * 100) + '%'); });
+    const wood = g.vital(3) > .2, t = wood ? `${world.season}, year ${Math.floor(s.time / EarthWorld.YEAR) + 1}` : ''; put(U.year, t); if (wood && world.season !== was) { if (was && sayT <= 0) speak(LINES.season[world.season]); was = world.season; }
     U.joy.style.transform = `scaleX(${s.feast > 0 ? s.feast / (g.has('party') ? 40 : 20) : s.joy / 100})`; put(U.joyT, s.feast > 0 ? `Feast! Everything ×${num(g.boost())}` : s.crave !== null ? `Craving: ${F[s.crave].name}!` : 'Joy'); $('#tray').classList.toggle('feast', s.feast > 0);
     if (pick && !s.own[pick]) pick = 0; U.foods.forEach((b, i) => { b.hidden = i > 0 && !s.own[i]; attr(b, 'aria-pressed', i === pick); b.classList.toggle('want', s.crave === i); }); U.tabs.forEach((b) => attr(b, 'aria-pressed', b.dataset.id === tab)); U.tabs[1].classList.toggle('new', C.BOOK.some((u) => !g.has(u.id) && g.visible(u) && s.hearts >= u.price));
     ({ kitchen, book, back: residents, boon: boons })[tab](); orders();
@@ -95,28 +99,38 @@
     for (const e of g.drain()) {
       const m = world.mouth();
       if (e.t === 'toss') { if (e.auto) world.send(e.i, null, true); if (e.hit) { EarthAudio.play('crave'); float(`♥ ${num(e.h)}`, m.x, m.y - m.r * .5, 'big'); } }
-      if (e.t === 'first') { toast('m_' + F[e.i].id, `${F[e.i].machine} in orbit`, `Feeds ${F[e.i].vital.toLowerCase()}.`); speak(LINES.first[e.i], 6); setTimeout(layout, 60); } if (e.t === 'double') { EarthAudio.play('double'); toast('m_' + F[e.i].id, `${C.many(e.i)} doubled`, `You own ${e.k}.`); }
-      if (e.t === 'feast') { EarthAudio.play('feast'); speak(LINES.feast); } if (e.t === 'burp') { EarthAudio.play('burp'); float(`♥ ${num(e.h)}`, m.x, m.y - m.r, 'big'); }
-      if (e.t === 'back') { const r = C.RESIDENTS.find((x) => x.id === e.id); EarthAudio.play('back'); toast(r.id, `${r.name} came home`, r.note, 'gold'); }
-      if (e.t === 'home') { save(); speak(LINES.home, 12); EarthAudio.play('back'); card('The Earth is habitable again', [h('div', { class: 'row' }, ...['worm', 'whale', 'bee', 'fox', 'child'].map((k) => pic(k, 'huge'))), h('p', {}, `It took you ${time(g.s.time)}. The air is sweet, the seas are full and someone just hung out the laundry.`), h('p', {}, 'The Earth still has an appetite. From here it keeps overgrowing, orders keep coming and nothing ever resets.')], 'Keep feeding'); }
+      if (e.t === 'first') { toast('m_' + F[e.i].id, `${F[e.i].machine} in orbit`, `Feeds ${F[e.i].vital.toLowerCase()}.`); speak(LINES.first[e.i], 6); setTimeout(layout, 60); } if (e.t === 'double') { world.glow(['#8a5a34', '#4aa3df', '#6fbf4b', '#d9a066', '#e8432e', '#8d6bd1'][e.i]); EarthAudio.play('double'); toast('m_' + F[e.i].id, `${C.many(e.i)} doubled`, `You own ${e.k}.`); }
+      if (e.t === 'learn' || e.t === 'boon') world.glow('#fff6e0'); if (e.t === 'feast') { world.glow('#ffd34d'); world.cheer(2.5); EarthAudio.play('feast'); speak(LINES.feast); } if (e.t === 'burp') { EarthAudio.play('burp'); float(`♥ ${num(e.h)}`, m.x, m.y - m.r, 'big'); }
+      if (e.t === 'back') { world.glow('#f2718a'); world.cheer(1.2); const r = C.RESIDENTS.find((x) => x.id === e.id); EarthAudio.play('back'); toast(r.id, `${r.name} came home`, r.note, 'gold'); }
+      if (e.t === 'home') { world.cheer(14); save(); speak(LINES.home, 12); EarthAudio.play('back'); card('The Earth is habitable again', [h('div', { class: 'row' }, ...['worm', 'whale', 'bee', 'fox', 'child'].map((k) => pic(k, 'huge'))), h('p', {}, `It took you ${time(g.s.time)}. The air is sweet, the seas are full and someone just hung out the laundry.`), h('p', {}, 'The Earth still has an appetite. From here it keeps overgrowing, orders keep coming and nothing ever resets.')], 'Keep feeding'); }
     }
   }
-  function toss(cx2, cy2) { EarthAudio.wake(); if (world.hitBurp(cx2, cy2)) { g.burp(); hear(); paint(); return true; } const crave = g.s.crave, i = crave !== null && (g.has('waiter') || pick === crave) ? crave : pick, got = g.toss(i); if (got) { world.send(i, world.at(cx2, cy2), crave === i); setTimeout(() => EarthAudio.play('bite'), 380); if (crave !== i) float('+' + num(got), cx2, cy2 - 14); hear(); paint(); } return false; }
+  function poke(q, a, b) {
+    if (q.k === 'star') { const n = g.star(); EarthAudio.play('star'); float(`♥ ${num(n)}`, a, b - 10, 'big'); hear(); paint(); return; }
+    if (q.k === 'friend') { const r = C.RESIDENTS.find((x) => x.id === q.id); EarthAudio.play('friend'); float(r.name, q.x, q.y - 14); return; }
+    EarthAudio.play(q.k); speak(some(LINES[q.k]), 3);
+  }
+  function toss(cx2, cy2) { EarthAudio.wake(); if (world.hitBurp(cx2, cy2)) { g.burp(); hear(); paint(); return true; } const hit = !held && world.touch(cx2, cy2); if (hit) { poke(hit, cx2, cy2); return true; } const crave = g.s.crave, i = crave !== null && (g.has('waiter') || pick === crave) ? crave : pick, got = g.toss(i); if (got) { world.send(i, world.at(cx2, cy2), crave === i); setTimeout(() => EarthAudio.play('bite'), 380); if (crave !== i) float('+' + num(got), cx2, cy2 - 14); hear(); paint(); } return false; }
   function settings() {
     const flip = (k, t) => { const b = h('button', { type: 'button', class: 'plain', 'aria-pressed': opts[k], onclick: () => { opts[k] = !opts[k]; EarthAudio.wake(); EarthAudio.set(k, opts[k]); attr(b, 'aria-pressed', opts[k]); b.textContent = t + (opts[k] ? ': on' : ': off'); save(); } }, t + (opts[k] ? ': on' : ': off')); return b; };
     let sure = 0; const box = h('textarea', { rows: 3, 'aria-label': 'Save code', spellcheck: 'false' }), msg = h('p', { role: 'status' });
     const d = card('Menu', [h('div', { class: 'row' }, flip('sound', 'Sound'), flip('music', 'Music'), h('button', { type: 'button', class: 'plain', onclick: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.() }, 'Full screen')),
       h('p', {}, `Fed for ${time(g.s.time)}. ${num(g.s.total)} hearts earned, ${num(g.s.count.toss)} tosses. The game saves by itself in this browser.`), box, h('div', { class: 'row' }, h('button', { type: 'button', class: 'plain', onclick: () => { save(); box.value = btoa(JSON.stringify(g.s)); box.select(); msg.textContent = 'This is your save. Copy it somewhere safe.'; } }, 'Show save code'), h('button', { type: 'button', class: 'plain', onclick: () => { try { const s = JSON.parse(atob(box.value.trim())); if (s.v !== 1 || !Array.isArray(s.own) || s.own.length !== F.length) throw 0; g = C.make({ ...s, at: Date.now() }); save(); sig = {}; d.close(); build(); paint(); } catch { msg.textContent = 'That is not a save code from this game.'; } } }, 'Load save code'), h('button', { type: 'button', class: 'plain', onclick: (e) => { if (!sure++) { e.target.textContent = 'Really start over?'; return; } g = C.make(); save(); sig = {}; pick = 0; d.close(); build(); paint(); speak(LINES.start, 8); } }, 'Erase save')), msg,
-      h('p', { class: 'fine' }, 'Early version 0.1 by Mister Pickle Studios. Coastlines: Natural Earth.')], 'Back');
+      h('p', { class: 'fine' }, 'Early version 0.2 by Mister Pickle Studios. Coastlines: Natural Earth.')], 'Back');
   }
 
   // ---- start ----
   const got = load(); world = EarthWorld.make($('#space')); build(); world.jump(F.map((_, i) => g.vital(i))); paint(); hear();
   const feed = $('#feed'); let mouse = [0, 0];
-  addEventListener('pointermove', (e) => { mouse = [e.clientX, e.clientY]; world.look(...mouse); }, { passive: true }); addEventListener('resize', layout); document.fonts?.ready.then(layout);
+  addEventListener('pointermove', (e) => { mouse = [e.clientX, e.clientY]; world.look(...mouse); if (drag) turn(e); else if (e.target === feed && !e.buttons && world.onGlobe(...mouse)) stroke(e); }, { passive: true });
+  // Drag to spin the planet, stroke it to make it purr
+  let drag = null, petted = [0, 0, 0], quiet2 = 0;
+  function turn(e) { const d = e.clientX - drag.x; if (!drag.on) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 9) return; drag.on = true; stop(); feed.classList.add('spin'); } world.turnBy(d); const n = performance.now(), dt = Math.max(1, n - drag.t); drag.v = drag.v * .6 + d / dt * 1000 * .4; drag.x = e.clientX; drag.t = n; }
+  function release() { if (!drag) return; if (drag.on && performance.now() - drag.t < 90) { world.throwIt(drag.v); if (Math.abs(drag.v) > 900 && quiet2 < performance.now()) { quiet2 = performance.now() + 6000; EarthAudio.play('whee'); speak(some(LINES.whee), 2.5); setTimeout(() => { if (world.dizzy > .4) speak(some(LINES.dizzy), 3); }, 2700); } } drag = null; feed.classList.remove('spin'); }
+  function stroke(e) { const d = Math.sign(e.movementX), n = performance.now(); if (!d || Math.abs(e.movementX) < 2) return; if (d !== petted[0]) { petted[1] = n - petted[2] < 700 ? petted[1] + 1 : 0; petted[2] = n; petted[0] = d; } if (petted[1] >= 4) { world.pet(); if (quiet2 < n) { quiet2 = n + 9000; EarthAudio.play('purr'); speak(some(LINES.purr), 3); } } } addEventListener('resize', layout); document.fonts?.ready.then(layout);
   const stop = () => { clearInterval(held); held = null; };
-  feed.addEventListener('pointerdown', (e) => { if (e.button) return; mouse = [e.clientX, e.clientY]; if (toss(...mouse)) return; stop(); if (g.has('hold')) held = setInterval(() => toss(...mouse), 170); });
-  for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, stop);
+  feed.addEventListener('pointerdown', (e) => { if (e.button) return; mouse = [e.clientX, e.clientY]; if (world.onGlobe(...mouse)) { drag = { x: mouse[0], sx: mouse[0], sy: mouse[1], t: performance.now(), v: 0, on: false }; try { feed.setPointerCapture(e.pointerId); } catch { /* gone */ } } if (toss(...mouse)) return; stop(); if (g.has('hold')) held = setInterval(() => toss(...mouse), 170); });
+  for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, () => { stop(); release(); });
   feed.addEventListener('click', (e) => { if (e.detail === 0) { const m = world.mouth(); toss(m.x, m.y + m.r); } }); // keyboard
   addEventListener('keydown', (e) => { if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return; const i = '123456'.indexOf(e.key); if (e.key.length === 1 && i >= 0 && (i === 0 || g.s.own[i])) { pick = i; paint(); } });
   let before = performance.now(), saveT = 0, idle = 25;
@@ -124,7 +138,7 @@
   let clock = setInterval(beat, 100);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); if (clock) { clearInterval(clock); clock = null; save(); } } else if (!clock) { const back = load(); before = performance.now(); sig = {}; paint(); clock = setInterval(beat, 100); if (back) welcome(back); } }); addEventListener('pagehide', save);
   const welcome = ([t, n]) => { if (!document.querySelector('dialog[open]')) card('Welcome back', [h('p', {}, `You were away for ${time(t)}. The kitchens kept cooking.`), h('p', { class: 'sum' }, '♥ ' + num(n))], 'Feed on'); };
-  let frame = 0; (function loop(now) { if (now - frame > 30) { frame = now; if (!document.hidden) world.draw(now, { vital: F.map((_, i) => g.vital(i)), own: g.s.own, busy, back: g.s.back, feast: g.s.feast > 0, burp: g.s.burp }); } requestAnimationFrame(loop); })(0);
+  let frame = 0; (function loop(now) { if (now - frame > 30) { frame = now; if (!document.hidden) world.draw(now, { vital: F.map((_, i) => g.vital(i)), own: g.s.own, busy, back: g.s.back, feast: g.s.feast > 0, burp: g.s.burp, time: g.s.time, live: true }); } requestAnimationFrame(loop); })(0);
   if (got) welcome(got); else if (!g.s.count.toss) speak(LINES.start, 9);
   globalThis.EARTH = { get core() { return g; }, world, paint, speak };
 })();

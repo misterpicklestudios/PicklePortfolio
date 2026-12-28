@@ -64,9 +64,11 @@ with sync_playwright() as p:
         g.locator('.tabs a').first.click(); expect(g.locator('#projects')).to_be_visible(); g.evaluate("()=>{const s=JSON.parse(localStorage['pickle.game']);s.at-=4*3600e3;s.up.snail=2;localStorage['pickle.game']=JSON.stringify(s)}"); g.locator('.tabs a').nth(1).click(); expect(g.locator('.g-card')).to_contain_text('away'); g.locator('.g-card .btn').click(); assert not e,e
         # Earth Is Hungry: its page, and the game from the first toss to a habitable planet
         g.goto(f'http://127.0.0.1:{s.server_port}/earth/'); g.wait_for_timeout(500); g.locator('#toss').click(position=dict(x=w-60,y=200)); assert g.evaluate('document.documentElement.scrollWidth-innerWidth')<=0; g.screenshot(path=f'{out}/v-{n}-earth-page.png')
+        g.locator('#years').fill('100'); expect(g.locator('#stage')).to_have_text('Home'); g.locator('#globe').scroll_into_view_if_needed(); g.wait_for_timeout(1500); g.locator('.heal').screenshot(path=f'{out}/v-{n}-heal.png'); g.evaluate('scrollTo(0,0)')
         g.locator('.btn').first.click(); g.wait_for_selector('.machine'); g.wait_for_timeout(600); core='EARTH.core'; feed=lambda: g.locator('#feed').click(position=dict(x=70,y=60))
         for _ in range(4): feed()
-        assert g.evaluate(core+'.s.total')>=4; g.evaluate(core+'.s.hearts=1e4;'+core+'.s.total=1e4'); g.locator('.buy').first.click(); assert g.evaluate(core+'.s.own[0]')==1; expect(g.locator('.machine')).to_have_count(2)
+        assert g.evaluate(core+'.s.total')>=4; m=g.evaluate('EARTH.world.mouth()'); g.mouse.move(m['x']-60,m['y']); g.mouse.down(); g.mouse.move(m['x']+90,m['y'],steps=4); g.mouse.up()
+        assert g.evaluate("EARTH.core.star()")>=20; g.evaluate(core+'.s.hearts=1e4;'+core+'.s.total=1e4'); g.locator('.buy').first.click(); assert g.evaluate(core+'.s.own[0]')==1; expect(g.locator('.machine')).to_have_count(2)
         g.locator('.tabs button').nth(1).click(); g.locator('.recipe').first.click(); assert g.evaluate(core+'.s.book.length')==1
         g.evaluate("EARTH.core.s.orders=[{k:'own',i:0,n:1}]"); g.locator('.ticket.done').click(); g.locator('.pickme').first.click(); assert g.evaluate("Object.keys(EARTH.core.s.boon).length")==1
         g.evaluate("EARTH.core.s.fed=[1e14,1e14,1e13,1e13,1e13,1e13]"); expect(g.locator('dialog')).to_contain_text('habitable again'); g.locator('dialog .go').click(); g.locator('.tabs button').nth(2).click(); expect(g.locator('.album .got')).to_have_count(16)

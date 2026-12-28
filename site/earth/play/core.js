@@ -52,7 +52,7 @@ globalThis.EarthCore = (function () {
 
   function fresh() {
     return { v: 1, hearts: 0, total: 0, own: FOODS.map(() => 0), stock: FOODS.map(() => 0), fed: FOODS.map(() => 0), valve: FOODS.map(() => .5), auto: FOODS.map(() => true), book: [], boon: {}, back: [], orders: [], wishes: 0, offer: null, crave: null, craveT: 6, joy: 0, feast: 0, burpT: 70, burp: 0, rush: 0,
-      count: { toss: 0, crave: 0, feast: 0, burp: 0 }, hand: 0, time: 0, at: Date.now(), home: false, seen: [] };
+      count: { toss: 0, crave: 0, feast: 0, burp: 0, star: 0 }, hand: 0, time: 0, at: Date.now(), home: false, seen: [] };
   }
   function make(saved) {
     const s = fresh(); if (saved && saved.v === 1) for (const k in s) if (saved[k] !== undefined && saved[k] !== null) s[k] = !Array.isArray(s[k]) && s[k] && typeof s[k] === 'object' ? { ...s[k], ...saved[k] } : saved[k];
@@ -86,6 +86,8 @@ globalThis.EarthCore = (function () {
     }
     function joy(q) { if (s.feast > 0) return; s.joy += q * (1 + .1 * b('joy')); if (s.joy >= 100) { s.joy = 0; s.feast = has('party') ? 40 : 20; s.count.feast++; say('feast', {}); } }
     function burp() { if (!(s.burp > 0)) return 0; s.burp = 0; s.count.burp++; s.rush = Math.max(s.rush, 25); const h = Math.max(30, income() * 60); s.hearts += h; s.total += h; say('burp', { h }); return h; }
+
+    function star() { s.count.star++; const h = Math.max(20, income() * 20); s.hearts += h; s.total += h; joy(6); return h; }
 
     // ---- orders: they never run out ----
     const have = (o) => o.k === 'feed' ? s.fed[o.i] - o.from : o.k === 'own' ? s.own[o.i] : s.count[o.k] - o.from;
@@ -132,7 +134,7 @@ globalThis.EarthCore = (function () {
     function tick(dt) { while (dt > 1e-9) { const d = Math.min(dt, .1); step(d); dt -= d; } }
     function away(sec) { sec = Math.min(sec, 86400); if (sec < 30) { tick(sec); return 0; } const h = s.total, half = has('sleep') ? 1 : .5; sec *= half; s.feast = s.rush = 0; for (let t = 0; t < sec; t += 5) step(Math.min(5, sec - t), true); return s.total - h; }
     const drain = () => { const e = ev; ev = []; return e; };
-    return { s, has, vital, over, habit, paradise, all, boost, perSec, open, price, most, buy, visible, learn, handful, craving, toss, burp, have, ready, deliver, take, income, tick, away, drain, doubles, nextStep, need, busy: (i) => (s.busy && s.busy[i] !== undefined ? s.busy[i] : 1) };
+    return { s, has, vital, over, habit, paradise, all, boost, perSec, open, price, most, buy, visible, learn, handful, craving, toss, burp, star, have, ready, deliver, take, income, tick, away, drain, doubles, nextStep, need, busy: (i) => (s.busy && s.busy[i] !== undefined ? s.busy[i] : 1) };
   }
   return { many, FOODS, IX, BOOK, RESIDENTS, BOONS, BN, make };
 })();

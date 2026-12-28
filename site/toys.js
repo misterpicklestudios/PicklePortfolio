@@ -12,12 +12,12 @@ globalThis.TOYS = (function () {
   return {
     // The real planet from the game: every bite heals it a little
     earth(box, l) {
-      const t = l === 'nl' ? { hint: 'Tik om de aarde te voeden.', go: ['Meer!', 'Mmm, water.', 'Ik voel me al beter.', 'Er groeit iets!', 'Er loopt iets over mij.', 'Ik leef weer!'], a: 'Voed de aarde' } : { hint: 'Tap to feed the Earth.', go: ['More!', 'Mmm, water.', 'I feel better already.', 'Something is growing!', 'Something is walking on me.', 'I am alive again!'], a: 'Feed the Earth' };
+      const t = l === 'nl' ? { hint: 'Tik om de aarde te voeden, sleep om ze te draaien.', go: ['Meer!', 'Mmm, water.', 'Ik voel me al beter.', 'Er groeit iets!', 'Er loopt iets over mij.', 'Ik leef weer!'], a: 'Voed de aarde' } : { hint: 'Tap to feed the Earth, drag to spin it.', go: ['More!', 'Mmm, water.', 'I feel better already.', 'Something is growing!', 'Something is walking on me.', 'I am alive again!'], a: 'Feed the Earth' };
       const c = h('canvas', { 'aria-hidden': 'true' }), b = h('button', { type: 'button', class: 'globe', 'aria-label': t.a }, c), line = h('p', { class: 'result', role: 'status' }, t.hint), w = EarthWorld.make(c), F = EarthCore.FOODS;
       const st = { vital: F.map((_, i) => i ? 0 : .12), own: F.map((_, i) => i ? 0 : 1), busy: F.map(() => 1), back: [], feast: false, burp: 0 }; let fed = 0, wide = 0;
-      b.addEventListener('click', (e) => { const r = b.getBoundingClientRect(), i = Math.min(5, Math.floor(fed / 5)), m = w.mouth(); w.send(i, e.detail ? w.at(e.clientX - r.left, e.clientY - r.top) : w.at(m.x, m.y + m.r), true); fed++; F.forEach((_, k) => { st.vital[k] = Math.min(1, Math.max(k ? 0 : .12, (fed - k * 4) / 14)); if (fed > k * 5) st.own[k] = 5; }); st.back = EarthCore.RESIDENTS.filter((q) => st.vital[q.v] >= q.at).map((q) => q.id); line.textContent = t.go[Math.min(5, Math.floor(fed / 6))]; });
-      b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); w.look(e.clientX - r.left, e.clientY - r.top); }); box.append(b, line);
-      return { frame() { const W = b.clientWidth, H = b.clientHeight; if (W !== wide) { wide = W; w.size(W, H, { x: 0, y: 0, w: W, h: H }); } w.draw(still.matches ? 9000 : performance.now(), st); } };
+      w.attach(b, (p) => { const i = Math.min(5, Math.floor(fed / 5)), m = w.mouth(); w.send(i, p ? w.at(...p) : w.at(m.x, m.y + m.r), true); fed++; F.forEach((_, k) => { st.vital[k] = Math.min(1, Math.max(k ? 0 : .12, (fed - k * 4) / 14)); if (fed > k * 5) st.own[k] = 5; }); st.back = EarthCore.RESIDENTS.filter((q) => st.vital[q.v] >= q.at).map((q) => q.id); line.textContent = t.go[Math.min(5, Math.floor(fed / 6))]; });
+      box.append(b, line);
+      return { frame() { const W = b.clientWidth, H = b.clientHeight; if (W !== wide) { wide = W; w.size(W, H, { x: 0, y: 0, w: W, h: H }); } st.live = !still.matches; st.time = performance.now() / 1000 * 7; w.draw(still.matches ? 9000 : performance.now(), st); } };
     },
 
     // Guess the year, plus the real countdown to the next set

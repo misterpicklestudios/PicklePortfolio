@@ -40,6 +40,6 @@ with sync_playwright() as p:
         g = b.new_page(viewport=dict(width=1920, height=1080)); s = json.dumps({'v': 1, 'count': dict(toss=99, crave=40, feast=9, burp=8), **st})
         g.add_init_script(f"{{const s={s};s.at=Date.now();localStorage['earth.save']=JSON.stringify(s)}}"); g.goto(base + 'play/'); g.wait_for_timeout(600); g.locator(f'.tabs button[data-id={tab}]').click()
         if feast: g.evaluate(f'EARTH.core.s.feast={feast}')
-        g.wait_for_timeout(6200); [(g.mouse.click(700 + i * 90, 880 - i * 30), g.wait_for_timeout(90)) for i in range(4)]; g.wait_for_timeout(120); g.screenshot(path=str(out / f'screenshot_{n}.png'))
+        g.wait_for_timeout(6200); [(g.mouse.click(740 + i * 90, 905), g.wait_for_timeout(90)) for i in range(4)]; g.wait_for_timeout(120); g.screenshot(path=str(out / f'screenshot_{n}.png'))
         Image.open(out / f'screenshot_{n}.png').convert('RGB').resize((1440, 810), Image.LANCZOS).save(web / f'{n[2:]}.webp', quality=88); (root / f'site/img/earth-{n[2:]}.webp').write_bytes((web / f'{n[2:]}.webp').read_bytes()) if tab != 'book' else None; g.close()
 Image.open(out / 'main_capsule.png').convert('RGB').save(web / 'cover.webp', quality=90)
