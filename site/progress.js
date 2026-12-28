@@ -5,8 +5,8 @@
 globalThis.BOARD = (() => {
   'use strict';
   const T = {
-    en: { title: 'On the workbench', lead: 'How far every project is, and what is being made right now.', live: 'Working on this now', last: 'Last worked on', all: 'Whole project', job: 'This job', upd: 'updated', steps: (a, b) => `${a} of ${b} steps`, next: 'Next:', ready: 'Everything on the list is done', doneT: 'Just finished', how: 'Every bar counts the finished steps on that project’s list. New ideas make the list longer, so a bar can go down too.', list: 'See the list', yes: 'Done:', no: 'To do:' },
-    nl: { title: 'Op de werkbank', lead: 'Hoe ver elk project is, en waar nu aan gewerkt wordt.', live: 'Hier wordt nu aan gewerkt', last: 'Laatst aan gewerkt', all: 'Hele project', job: 'Deze klus', upd: 'bijgewerkt', steps: (a, b) => `${a} van ${b} stappen`, next: 'Volgende:', ready: 'Alles op de lijst is klaar', doneT: 'Net klaar', how: 'Elke balk telt de stappen die klaar zijn op de lijst van dat project. Nieuwe ideeën maken de lijst langer, dus een balk kan ook zakken.', list: 'Bekijk de lijst', yes: 'Klaar:', no: 'Nog te doen:' },
+    en: { title: 'On the workbench', lead: 'How far every project is, and what is being made right now.', live: 'Working on this now', last: 'Last worked on', fin: 'This job is done', all: 'Whole project', job: 'This job', upd: 'updated', steps: (a, b) => `${a} of ${b} steps`, next: 'Next:', ready: 'Everything on the list is done', doneT: 'Just finished', how: 'Every bar counts the finished steps on that project’s list. New ideas make the list longer, so a bar can go down too.', list: 'See the list', yes: 'Done:', no: 'To do:' },
+    nl: { title: 'Op de werkbank', lead: 'Hoe ver elk project is, en waar nu aan gewerkt wordt.', live: 'Hier wordt nu aan gewerkt', last: 'Laatst aan gewerkt', fin: 'Deze klus is klaar', all: 'Hele project', job: 'Deze klus', upd: 'bijgewerkt', steps: (a, b) => `${a} van ${b} stappen`, next: 'Volgende:', ready: 'Alles op de lijst is klaar', doneT: 'Net klaar', how: 'Elke balk telt de stappen die klaar zijn op de lijst van dat project. Nieuwe ideeën maken de lijst langer, dus een balk kan ook zakken.', list: 'Bekijk de lijst', yes: 'Klaar:', no: 'Nog te doen:' },
   };
   const box = document.getElementById('progress'), open = new Set(), shown = new Map(); let data = null, tools = null, lang = 'en', raw = '';
   const share = (list) => list.reduce((n, s) => n + (s.done ? 1 : Math.min(1, s.p || 0)), 0) / list.length;
@@ -22,9 +22,9 @@ globalThis.BOARD = (() => {
     const count = (l) => t.steps(l.filter((x) => x.done).length, l.length);
     let big = null;
     if (n && name(n.on)) {
-      const p = name(n.on), live = Date.now() - new Date(n.updated) < 3 * 36e5, all = steps(p.id), buddy = h('span', { class: 'pbuddy', 'aria-hidden': 'true' }); place(buddy, 'peek-' + p.id);
+      const p = name(n.on), ended = n.steps.every((s) => s.done), live = !ended && Date.now() - new Date(n.updated) < 3 * 36e5, all = steps(p.id), buddy = h('span', { class: 'pbuddy', 'aria-hidden': 'true' }); place(buddy, 'peek-' + p.id);
       const at = n.steps.findIndex((s) => !s.done);
-      big = h('div', { class: 'pnow' + (live ? ' live' : ''), style: `--band:${p.band};--on:${p.ink}` }, buddy, h('p', { class: 'pstate' }, h('span', {}, live ? t.live : t.last), ' ' + t.upd + ' ', time({ at: n.updated })), h('h3', {}, h('a', { href: '#' + p.id }, p.name)),
+      big = h('div', { class: 'pnow' + (live ? ' live' : ''), style: `--band:${p.band};--on:${p.ink}` }, buddy, h('p', { class: 'pstate' }, h('span', {}, live ? t.live : ended ? t.fin : t.last), ' ' + t.upd + ' ', time({ at: n.updated })), h('h3', {}, h('a', { href: '#' + p.id }, p.name)),
         h('div', { class: 'ptwo' }, h('div', {}, h('p', { class: 'plabel' }, h('strong', {}, t.all + ':'), ' ', count(all)), add('all:' + p.id, share(all), `${p.name}: ${t.all}`)), h('div', {}, h('p', { class: 'plabel' }, h('strong', {}, t.job + ':'), ' ', n[lang]), add('now:' + n.en, share(n.steps), `${t.job}: ${n[lang]}`, 'job'))),
         h('ol', { class: 'psteps' }, ...n.steps.map((s, i) => h('li', { class: s.done ? 'yes' : i === at ? 'at' : 'no' }, h('span', { class: 'sr' }, s.done ? t.yes : t.no), ' ' + s[lang]))), list(p.id));
     }

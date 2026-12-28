@@ -1,7 +1,7 @@
 {
  "now": {
   "on": "binder",
-  "updated": "2026-12-28T22:02:28+01:00",
+  "updated": "2026-12-28T22:27:30+01:00",
   "en": "A photo for every card, a vault and a big tidy-up",
   "nl": "Een foto voor elke kaart, een kluis en een grote opruimbeurt",
   "steps": [
@@ -32,7 +32,8 @@
    },
    {
     "en": "Test it all and put it online",
-    "nl": "Alles testen en online zetten"
+    "nl": "Alles testen en online zetten",
+    "done": true
    }
   ]
  },
@@ -145,7 +146,7 @@
    [
     "Photos for cards that had none",
     "Foto's voor kaarten zonder",
-    0
+    1
    ]
   ],
   "binder": [
@@ -182,7 +183,7 @@
    [
     "A photo for nearly every card",
     "Een foto voor bijna elke kaart",
-    0
+    1
    ],
    [
     "The vault",
@@ -266,6 +267,18 @@
   ]
  },
  "done": [
+  {
+   "at": "2026-12-28T22:27:30+01:00",
+   "on": "binder",
+   "en": "Real photos for nearly every card, promos too",
+   "nl": "Echte foto's voor bijna elke kaart, ook promo's"
+  },
+  {
+   "at": "2026-12-28T22:27:30+01:00",
+   "on": "chase",
+   "en": "Photos for cards that had none",
+   "nl": "Foto's voor kaarten die er geen hadden"
+  },
   {
    "at": "2026-12-28T22:02:28+01:00",
    "on": "binder",
