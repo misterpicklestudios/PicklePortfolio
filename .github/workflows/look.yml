@@ -1,0 +1,14 @@
+name: look
+on: { push: { branches: [pictures] } }
+permissions: { contents: write }
+jobs:
+  look:
+    if: "!contains(github.event.head_commit.message, 'Fresh pictures')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright && python3 -m playwright install --with-deps chromium && python3 tools/look.py
+      - run: |
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          git add -f raw && git commit -qm "Fresh pictures" && git push origin HEAD:pictures
