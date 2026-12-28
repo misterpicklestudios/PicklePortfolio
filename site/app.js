@@ -1,9 +1,9 @@
 (function () {
   'use strict';
   const T = {
-    en: { newsT: 'Fresh from the jar', newsP: 'What came out last, newest first.', out: 'Just out', upd: 'Last update:', fresh: 'New', play: 'Play clip', pause: 'Pause clip', mailT: 'Keep in touch', mailP: 'Found a bug, have an idea, or want to know what comes next?', jar: 'Mystery jar', tabA: 'Projects', tabB: 'Play', title: 'Mister Pickle Studios: games and handy apps', lead: 'Small games and handy apps, kept fresh in brine. Try a piece of each one right here on the shelf.', go: 'Open the jar', soon: 'Download coming soon', other: 'Nederlands', shot: 'Show photo:', big: 'Enlarge photo:', close: 'Close', poke: 'Mister Pickle, tap to make him jump', contents: (n) => `Contents: ${n} projects`, inside: 'What’s in it', nav: 'Projects', taste: 'Try it here', hello: ['Hello! Mind the brine.', 'Again! Again!', 'I am a professional.', 'You found the good jar.'],
+    en: { made: 'How it was made', why: 'Why I made it', hard: 'What was hard', fix: 'How I solved it', built: 'Built with', counts: 'Visits are counted with GoatCounter, without cookies and without following you.', newsT: 'Fresh from the jar', newsP: 'What came out last, newest first.', out: 'Just out', upd: 'Last update:', fresh: 'New', play: 'Play clip', pause: 'Pause clip', mailT: 'Keep in touch', mailP: 'Found a bug, have an idea, or want to know what comes next?', jar: 'Mystery jar', tabA: 'Projects', tabB: 'Play', title: 'Mister Pickle Studios: games and handy apps', lead: 'Small games and handy apps, kept fresh in brine. Try a piece of each one right here on the shelf.', go: 'Open the jar', soon: 'Download coming soon', other: 'Nederlands', shot: 'Show photo:', big: 'Enlarge photo:', close: 'Close', poke: 'Mister Pickle, tap to make him jump', contents: (n) => `Contents: ${n} projects`, inside: 'What’s in it', nav: 'Projects', taste: 'Try it here', hello: ['Hello! Mind the brine.', 'Again! Again!', 'I am a professional.', 'You found the good jar.'],
       endT: 'More is still pickling', end: 'New projects land on this shelf when they are ready. Everything here is free to try.', up: 'Back to the jar', foot: 'Pokémon, Nintendo, Roblox, Spotify, Discord and Windows are trademarks of their owners and are not affiliated with Mister Pickle Studios.' },
-    nl: { newsT: 'Vers uit de pot', newsP: 'Wat er het laatst uitkwam, het nieuwste eerst.', out: 'Net uit', upd: 'Laatste update:', fresh: 'Nieuw', play: 'Speel filmpje', pause: 'Pauzeer filmpje', mailT: 'Blijf op de hoogte', mailP: 'Een bug gevonden, een idee, of benieuwd wat er nog komt?', jar: 'Geheime pot', tabA: 'Projecten', tabB: 'Spelen', title: 'Mister Pickle Studios: games en handige apps', lead: 'Kleine games en handige apps, vers gehouden in pekel. Proef van elk een stukje, gewoon hier op de plank.', go: 'Open de pot', soon: 'Download volgt binnenkort', other: 'English', shot: 'Toon foto:', big: 'Vergroot foto:', close: 'Sluiten', poke: 'Mister Pickle, tik om hem te laten springen', contents: (n) => `Inhoud: ${n} projecten`, inside: 'Wat zit erin', nav: 'Projecten', taste: 'Probeer het hier', hello: ['Hallo! Let op de pekel.', 'Nog eens! Nog eens!', 'Ik ben een professional.', 'Je hebt de goede pot gevonden.'],
+    nl: { made: 'Hoe het gemaakt is', why: 'Waarom ik het maakte', hard: 'Wat moeilijk was', fix: 'Hoe ik het oploste', built: 'Gebouwd met', counts: 'Bezoeken worden geteld met GoatCounter, zonder cookies en zonder je te volgen.', newsT: 'Vers uit de pot', newsP: 'Wat er het laatst uitkwam, het nieuwste eerst.', out: 'Net uit', upd: 'Laatste update:', fresh: 'Nieuw', play: 'Speel filmpje', pause: 'Pauzeer filmpje', mailT: 'Blijf op de hoogte', mailP: 'Een bug gevonden, een idee, of benieuwd wat er nog komt?', jar: 'Geheime pot', tabA: 'Projecten', tabB: 'Spelen', title: 'Mister Pickle Studios: games en handige apps', lead: 'Kleine games en handige apps, vers gehouden in pekel. Proef van elk een stukje, gewoon hier op de plank.', go: 'Open de pot', soon: 'Download volgt binnenkort', other: 'English', shot: 'Toon foto:', big: 'Vergroot foto:', close: 'Sluiten', poke: 'Mister Pickle, tik om hem te laten springen', contents: (n) => `Inhoud: ${n} projecten`, inside: 'Wat zit erin', nav: 'Projecten', taste: 'Probeer het hier', hello: ['Hallo! Let op de pekel.', 'Nog eens! Nog eens!', 'Ik ben een professional.', 'Je hebt de goede pot gevonden.'],
       endT: 'Er ligt nog meer in te maken', end: 'Nieuwe projecten komen op deze plank zodra ze klaar zijn. Alles hier is gratis te proberen.', up: 'Terug naar de pot', foot: 'Pokémon, Nintendo, Roblox, Spotify, Discord en Windows zijn merken van hun eigenaars en horen niet bij Mister Pickle Studios.' },
   };
   const $ = (s) => document.querySelector(s);
@@ -71,7 +71,7 @@
 
   // ---- only what is on screen moves ----
   const running = new Map();
-  const watch = new IntersectionObserver((es) => es.forEach((e) => { e.target.classList.toggle('alive', e.isIntersecting); if (e.isIntersecting) e.target.classList.add('met'); }), { rootMargin: '-8% 0px' });
+  const watch = new IntersectionObserver((es) => es.forEach((e) => { e.target.classList.toggle('alive', e.isIntersecting); if (e.isIntersecting) { e.target.classList.add('met'); VISITS.tell('see/' + (e.target.id === 'top' ? 'hero' : e.target.id || 'footer')); } }), { rootMargin: '-8% 0px' });
   setInterval(() => running.forEach((f, el) => { if (typeof f === 'function' && el.classList.contains('alive') && !document.hidden) f(); }), 1000);
   let last = 0;
   (function loop(now) { running.forEach((f, el) => { if (f.back && el.classList.contains('alive')) f.back(now); }); if (now - last > 45) { last = now; running.forEach((f, el) => { if (f.frame && el.classList.contains('alive')) f.frame(); }); } requestAnimationFrame(loop); })(0);
@@ -115,6 +115,18 @@
     const list = CONTACT.filter((c) => c.url);
     $('#contact').replaceChildren(...(list.length ? [h('h2', {}, T[lang].mailT), h('p', {}, T[lang].mailP), h('div', { class: 'ways' }, ...list.map((c) => { const a = h('a', { href: c.url, class: 'way ' + c.id }, h('span', {}, h('strong', {}, c[lang][0]), h('small', {}, c[lang][1]))); a.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 48 48" aria-hidden="true">${SIGNS[c.id]}</svg>`); return a; }))] : []));
   }
+  // ---- how it was made, and who made it ----
+  const open = new Set();
+  function story(id) {
+    const s = STORIES[id], t = T[lang]; if (!s) return null;
+    const d = h('details', { class: 'story' }, h('summary', {}, t.made), ...['why', 'hard', 'fix'].flatMap((k) => [h('h4', {}, t[k]), h('p', {}, s[lang][k])]), h('h4', {}, t.built), h('p', { class: 'with' }, s.with.join(', ')));
+    d.open = open.has(id); d.addEventListener('toggle', () => { if (d.open) { open.add(id); VISITS.tell('story/' + id); } else open.delete(id); }); return d;
+  }
+  function about() {
+    const a = ABOUT[lang], face = h('div', { class: 'face' }); place(face, 'mascot');
+    $('#about').replaceChildren(drip(PROJECTS.at(-1).band, 5), h('div', { class: 'about-in' }, face, h('div', { class: 'tells' }, h('h2', {}, a.title), ...a.says.map((x) => h('p', {}, x)), h('a', { class: 'btn', href: '#contact' }, a.talk))));
+    $('#counts').textContent = VISITS.on ? T[lang].counts : '';
+  }
   function draw() {
     const t = T[lang];
     document.documentElement.lang = lang; document.title = t.title;
@@ -131,13 +143,13 @@
       const el = h('article', { style: `--band:${p.band};--on:${p.ink}`, id: p.id }, h('div', { class: 'in' },
         h('div', { class: 'label' }, buddy, h('h2', {}, p.name), h('p', { class: 'platform' }, p.platform[lang]), NEWS.some((n) => n.on === p.id) && h('p', { class: 'since' }, t.upd + ' ', time(NEWS.find((n) => n.on === p.id))), h('p', {}, p.text[lang]),
           h('h3', {}, t.inside), h('ul', {}, ...p.points[lang].map((x) => h('li', {}, x))),
-          p.links.length ? h('div', { class: 'links' }, ...p.links.map((l, i) => h('a', { class: i ? 'btn second' : 'btn', href: l.url }, l[lang]))) : h('p', { class: 'soon' }, t.soon)),
+          p.links.length ? h('div', { class: 'links' }, ...p.links.map((l, i) => h('a', { class: i ? 'btn second' : 'btn', href: l.url }, l[lang]))) : h('p', { class: 'soon' }, t.soon), story(p.id)),
         TOYS[p.id] && h('div', { class: 'try' }, h('h3', {}, t.taste), toy), photos(p)));
       if (n) el.prepend(drip(PROJECTS[n - 1].band, n));
       const view = stageScene(el, p.id); running.set(el, typeof run === 'function' ? Object.assign(() => run(), { back: view.frame }) : { ...run, back: view.frame }); watch.observe(el);
       return el;
     }));
-    news(); contact(); shelf(); DILLY.set(lang);
+    news(); about(); contact(); shelf(); DILLY.set(lang);
   }
   $('#lang').addEventListener('click', () => { lang = lang === 'nl' ? 'en' : 'nl'; try { localStorage.setItem('pickle.lang', lang); } catch { /* blocked */ } draw(); mark(); route(); });
   draw();
@@ -156,9 +168,12 @@
     document.body.classList.toggle('playing', play);
     document.querySelectorAll('.tabs a').forEach((a, i) => { if (play === !!i) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     document.title = play ? 'Out of the Jar: Mister Pickle Studios' : T[lang].title;
+    if (play) VISITS.tell('see/out-of-the-jar');
     if (play) PickleGame.show($('#game'), lang); else PickleGame.hide();
     if (play !== was) scrollTo({ top: 0, behavior: 'instant' });
   }
+  watch.observe($('#news')); watch.observe($('#about'));
+  document.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a && !a.getAttribute('href').startsWith('#')) VISITS.tell('open/' + (a.closest('article')?.id || a.closest('section, footer, header')?.id || 'footer') + '/' + a.getAttribute('href').replace(/^(https?:\/\/|mailto:)/, '').replace(/\/$/, '')); });
   addEventListener('hashchange', () => { route(); if (location.hash.length > 1 && location.hash !== '#game') document.getElementById(location.hash.slice(1))?.scrollIntoView(); });
   route();
   if (location.hash && location.hash !== '#game') document.getElementById(location.hash.slice(1))?.scrollIntoView();

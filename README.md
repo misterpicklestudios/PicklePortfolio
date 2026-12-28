@@ -4,6 +4,8 @@ The studio's website: every project with a playable sample, photos and links. En
 
 - Add or change a project: `site/projects.js`, photos in `site/img/`
 - News on the shelf and in the hero, and the Discord and mail buttons in the footer: `site/news.js` (newest first; an empty address hides a button)
+- How each project was made, and the text about the studio: `site/stories.js`
+- Counting visits: put the GoatCounter code in `site/visits.js`; empty means nothing is counted
 - Clips: `site/clips/`, an mp4 plus its first picture as webp, listed in `site/projects.js` with `clip: true`
 - The playable samples: `site/toys.js`
 - Mister Pickle, the jar and the logos (SVG and PNG): `site/brand/`, drawn by `tools/brand.py`

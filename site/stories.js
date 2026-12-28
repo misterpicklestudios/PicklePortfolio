@@ -1,0 +1,58 @@
+// How each project was made. why, hard, fix: a short paragraph each. with: what it is built with.
+globalThis.STORIES = {
+  earth: {
+    en: { why: 'I wanted a long incremental that never throws your progress away. So you do not start over: you heal one planet, and it stays healed.',
+      hard: 'Six kitchens that feed each other are hard to balance. In early versions one good upgrade made every number explode within minutes.',
+      fix: 'I let simulated players run through days of play in seconds, read where the numbers ran away, and slowed those spots down until each kitchen had its moment.' },
+    nl: { why: 'Ik wou een lange incremental die je voortgang nooit weggooit. Je begint dus niet opnieuw: je geneest één planeet, en die blijft genezen.',
+      hard: 'Zes keukens die elkaar bevoorraden zijn moeilijk in balans te krijgen. In vroege versies liet één goede upgrade alle getallen binnen enkele minuten ontploffen.',
+      fix: 'Ik liet nagebootste spelers dagen speeltijd in seconden doorlopen, keek waar de getallen op hol sloegen en remde die plekken af tot elke keuken zijn moment kreeg.' },
+    with: ['JavaScript', 'Canvas', 'Web Audio', 'Claude'],
+  },
+  clever: {
+    en: { why: 'A fact, a word game, a quiz and a game of cards: I wanted my daily games in one place, with one ranking for friends.',
+      hard: 'A daily solitaire is only fair if it can be won. And a ranking is only fun if nobody can send in a made-up score.',
+      fix: 'A small solver played 500 deals to the end before they went in the app. Your phone never sends a score, only your moves. The server plays them again and counts the points itself.' },
+    nl: { why: 'Een weetje, een woordspel, een quiz en een kaartspel: ik wou mijn dagelijkse spelletjes op één plek, met één ranglijst voor vrienden.',
+      hard: 'Een dagelijkse patience is pas eerlijk als je ze kan winnen. En een ranglijst is pas leuk als niemand een verzonnen score kan insturen.',
+      fix: 'Een klein programma speelde 500 spellen helemaal uit voor ze in de app kwamen. Je telefoon stuurt nooit een score, alleen je zetten. De server speelt ze opnieuw en telt zelf de punten.' },
+    with: ['TypeScript', 'Preact', 'Capacitor', 'Cloudflare', 'Claude'],
+  },
+  chase: {
+    en: { why: 'Buying a card for a Pokémon fan is hard when you know nothing about cards. One Pokémon can have dozens of them.',
+      hard: 'A list had to work on your phone and your computer, and stay up to date for the person buying, all without an account.',
+      fix: 'Every change is saved on your device first and sent when it can. Changed on two devices? Both changes are kept. A secret code opens your list, and the link you share does not give that code away.' },
+    nl: { why: 'Een kaart kopen voor een Pokémonfan is moeilijk als je niets van kaarten kent. Van één Pokémon bestaan er soms tientallen.',
+      hard: 'Een lijst moest werken op je telefoon en je computer, en altijd kloppen voor wie iets koopt, allemaal zonder account.',
+      fix: 'Elke wijziging wordt eerst op je toestel bewaard en verstuurd zodra het kan. Op twee toestellen iets veranderd? Dan blijven beide wijzigingen staan. Een geheime code opent je lijst, en de link die je deelt verraadt die code niet.' },
+    with: ['JavaScript', 'Cloudflare', 'TCGdex', 'Claude'],
+  },
+  display: {
+    en: { why: 'An old phone was lying around, and I wanted to turn Discord down without leaving my game. It started with a few volume sliders and kept growing.',
+      hard: 'Windows does not let a program put sound into your microphone, so a soundboard cannot simply play in your voice chat.',
+      fix: 'PC Display listens to your real microphone, mixes the sounds in and sends the result through a virtual cable. Discord hears that cable as if it were your microphone.' },
+    nl: { why: 'Er lag een oude telefoon rond, en ik wou Discord stiller zetten zonder mijn game te verlaten. Het begon met een paar volumeschuiven en bleef groeien.',
+      hard: 'Windows laat een programma geen geluid in je microfoon stoppen, dus een soundboard kan niet zomaar in je voicechat spelen.',
+      fix: 'PC Display luistert naar je echte microfoon, mengt de geluiden erbij en stuurt het resultaat door een virtuele kabel. Discord hoort die kabel alsof het je microfoon is.' },
+    with: ['Python', 'JavaScript', 'Java', 'Claude'],
+  },
+  coin: {
+    en: { why: 'I mostly play incrementals myself, so I wanted to make one you can walk around in.',
+      hard: 'The game is full of pets, and every one needs a 3D model that follows you around and also shows up in the pet index.',
+      fix: 'No pet is a downloaded model. Code builds each one out of simple shapes, and the same code draws it in the world and in the index.' },
+    nl: { why: 'Ik speel zelf vooral incrementals, dus ik wou er een maken waarin je kan rondlopen.',
+      hard: 'Het spel zit vol huisdieren, en elk heeft een 3D-model nodig dat achter je aan loopt en ook in de verzameling staat.',
+      fix: 'Geen enkel huisdier is een gedownload model. Code bouwt ze op uit eenvoudige vormen, en diezelfde code toont ze in de wereld en in de verzameling.' },
+    with: ['Roblox Studio', 'Luau'],
+  },
+};
+globalThis.ABOUT = {
+  en: { title: 'Who is Mister Pickle?', says: ['Hello. I am Mister Pickle, and this is my jar.',
+    'I run a very small studio. I like numbers that go up, old phones that get a second life, and apps that anyone understands. When I cannot find something I want to use, I make it.',
+    'The ideas and the choices are mine. Much of the code is written with Claude, an AI.',
+    'My real name? You just read it. I am a pickle.'], talk: 'Say hello' },
+  nl: { title: 'Wie is Mister Pickle?', says: ['Hallo. Ik ben Mister Pickle, en dit is mijn pot.',
+    'Ik heb een heel kleine studio. Ik hou van getallen die stijgen, oude telefoons die een tweede leven krijgen en apps die iedereen snapt. Vind ik niet wat ik wil gebruiken, dan maak ik het zelf.',
+    'De ideeën en de keuzes zijn van mij. Veel van de code is geschreven met Claude, een AI.',
+    'Mijn echte naam? Die las je net. Ik ben een augurk.'], talk: 'Zeg hallo' },
+};

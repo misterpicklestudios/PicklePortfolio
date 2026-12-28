@@ -27,6 +27,7 @@ with sync_playwright() as p:
                 for _ in range(36): t.locator('button.coin').click(no_wait_after=True)
                 t.locator('.buy').nth(1).click(); expect(t.locator('.bank')).to_contain_text('+1 per second'); g.wait_for_timeout(1200)
             t.evaluate('e=>scrollTo({top:e.offsetTop-60,behavior:"instant"})'); g.wait_for_timeout(500); g.screenshot(path=f'{out}/v-{n}-{a}.png')
+        d=g.locator('#clever .story'); d.locator('summary').click(); expect(d).to_contain_text('500 deals'); assert g.locator('.story').count()==5; expect(g.locator('#about')).to_contain_text('I am a pickle'); g.locator('#about').scroll_into_view_if_needed(); g.wait_for_timeout(500); g.screenshot(path=f'{out}/v-{n}-about.png'); assert not g.evaluate('VISITS.on')
         g.locator('.clip').first.scroll_into_view_if_needed(); g.wait_for_function("(v=>!v.paused&&v.currentTime>.2)(document.querySelector('.clip video'))"); g.locator('.hold').first.click(); assert g.evaluate("[...document.querySelectorAll('.clip video')].every(v=>v.paused)")
         g.locator('.clip .zoom').first.click(); expect(g.locator('dialog video')).to_be_visible(); g.keyboard.press('Escape'); expect(g.locator('dialog')).to_have_count(0)
         g.locator('#chase .thumbs button').nth(1).click(); g.locator('#chase figure .zoom').click(); expect(g.locator('dialog img')).to_be_visible(); g.keyboard.press('Escape'); expect(g.locator('dialog')).to_have_count(0)
@@ -77,4 +78,8 @@ with sync_playwright() as p:
         g.evaluate("EARTH.core.s.orders=[{k:'own',i:0,n:1}]"); g.locator('.ticket.done').click(); g.locator('.pickme').first.click(); assert g.evaluate("Object.keys(EARTH.core.s.boon).length")==1
         g.evaluate("EARTH.core.s.fed=[1e14,1e14,1e13,1e13,1e13,1e13]"); expect(g.locator('dialog')).to_contain_text('habitable again'); g.locator('dialog .go').click(); g.locator('.tabs button').nth(2).click(); expect(g.locator('.album .got')).to_have_count(16)
         g.reload(); assert g.evaluate(core+'.s.home') and g.evaluate(core+'.s.own[0]')>=1; assert not e,e
+    # the visitor counter, with a stand-in for GoatCounter
+    g=b.new_page(); hits=[]; g.expose_function('hit',lambda p:hits.append(p)); g.add_init_script("globalThis.VISITS_CODE='test'"); g.route('https://gc.zgo.at/**',lambda r:r.fulfill(content_type='text/javascript',body='globalThis.goatcounter={count:(o)=>hit(o.path)}')); g.goto(f'http://127.0.0.1:{s.server_port}/'); g.wait_for_timeout(500)
+    for x in ('earth','coin','about'): g.locator('#'+x).evaluate("e=>scrollTo({top:e.offsetTop,behavior:'instant'})"); g.wait_for_timeout(500)
+    g.evaluate("addEventListener('click',e=>e.preventDefault())"); g.locator('#earth .links a').first.click(); g.wait_for_timeout(300); assert {'see/hero','see/earth','see/coin','see/about','open/earth/earth/play'}<=set(hits),hits; assert len(hits)==len(set(hits)); expect(g.locator('#counts')).to_contain_text('without cookies')
     print('all good')
