@@ -1,0 +1,49 @@
+@font-face { font-family: 'Bowlby One'; src: url(fonts/bowlby-one.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Figtree; font-weight: 300 900; src: url(fonts/figtree.woff2) format('woff2'); font-display: swap; }
+:root { --ink: #16321c; --paper: #fffdf2; --red: #d8412f; --brine: #dfe88f; --lid: 51px; }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; } @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { font: 500 1.125rem/1.55 Figtree, system-ui, sans-serif; color: var(--ink); background: var(--ink); -webkit-text-size-adjust: 100%; }
+h1, h2 { font-family: 'Bowlby One', Impact, sans-serif; font-weight: 400; line-height: 1.02; text-wrap: balance; }
+:focus-visible { outline: 4px solid var(--red); outline-offset: 3px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.btn { display: inline-block; padding: .8rem 1.35rem; border: 4px solid var(--ink); border-radius: 12px; background: var(--red); color: #fff; font-weight: 800; text-decoration: none; }
+.btn:hover { background: #b83323; } .btn:active { transform: translateY(2px); }
+.btn.second { background: transparent; color: var(--ink); } .btn.second:hover { background: var(--brine); }
+
+/* the checked cloth of his jar lid closes off the top part */
+.hero { position: relative; background: var(--brine); display: grid; grid-template-columns: 1.25fr 1fr; align-items: end; gap: 1rem 3rem; min-height: min(46rem, 92svh); padding: 5rem max(1.5rem, calc((100vw - 74rem) / 2)) var(--lid); overflow: hidden; }
+.hero::after { content: ''; position: absolute; inset: auto 0 0; height: var(--lid); border-top: 5px solid var(--ink); background: conic-gradient(var(--red) 25%, var(--paper) 0 50%, var(--red) 0 75%, var(--paper) 0) 0 0 / 46px 46px; }
+.say { align-self: center; display: grid; gap: 1.4rem; justify-items: start; padding-bottom: 2rem; }
+h1 { font-size: clamp(2.9rem, 8vw, 6.6rem); } .say p { font-size: clamp(1.2rem, 2.2vw, 1.55rem); max-width: 24ch; line-height: 1.35; }
+#mascot { all: unset; cursor: pointer; display: block; width: min(100%, 25rem); aspect-ratio: 354 / 482; justify-self: center; margin-bottom: -4px; position: relative; -webkit-tap-highlight-color: transparent; }
+#mascot:focus-visible { outline: 4px solid var(--red); border-radius: 20px; } #mascot svg { display: block; width: 100%; overflow: visible; }
+.wave { transform-box: fill-box; transform-origin: 0% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .wave { animation: wave 1.1s .5s 2 ease-in-out; } @keyframes wave { 50% { transform: rotate(14deg); } }
+  .jump svg { animation: jump .55s cubic-bezier(.3, 0, .4, 1); } .jump .lid { animation: lid .55s ease-out; }
+  @keyframes jump { 20% { transform: scale(1.06, .92); transform-origin: 50% 100%; } 55% { transform: translateY(-13%); } 85% { transform: scale(1.03, .97); transform-origin: 50% 100%; } }
+  @keyframes lid { 60% { transform: translate(0, -42px) rotate(-14deg); } }
+}
+#lang { position: absolute; top: 1.1rem; right: max(1.5rem, calc((100vw - 74rem) / 2)); background: none; border: 0; padding: .6rem 0; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+/* one coloured shelf per project, with a jar label */
+article { background: var(--band); color: var(--on); border-bottom: 5px solid var(--ink); }
+.in { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 2.5rem 3.5rem; align-items: center; max-width: 77rem; margin: auto; padding: clamp(2.5rem, 7vw, 5.5rem) 1.5rem; }
+.label { background: var(--paper); color: var(--ink); border: 5px solid var(--ink); border-radius: 22px 22px 60px 22px; padding: 1.75rem 1.6rem 1.9rem; display: grid; gap: .9rem; }
+h2 { font-size: clamp(2rem, 4vw, 2.7rem); overflow-wrap: break-word; } .platform { font-weight: 800; color: #3f7a20; margin-top: -.5rem; }
+.links { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .4rem; } .links .btn { border-width: 3px; padding: .65rem 1.05rem; }
+.soon { font-weight: 800; border: 3px dashed var(--ink); border-radius: 12px; padding: .6rem 1rem; justify-self: start; }
+article img { display: block; max-width: 100%; height: auto; }
+.phones { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x proximity; padding: .3rem .3rem 1rem; scrollbar-width: thin; scrollbar-color: currentColor transparent; }
+.phones img { width: 13.5rem; flex: none; border: 6px solid var(--ink); border-radius: 26px; scroll-snap-align: start; }
+figure img { width: 100%; border-radius: 14px; box-shadow: 0 0 0 4px rgb(255 255 255 / .22); } figcaption { margin-top: .7rem; font-weight: 700; }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: .6rem; margin-top: .8rem; }
+.thumbs button { padding: 0; border: 0; background: none; border-radius: 8px; overflow: hidden; opacity: .6; } .thumbs img { width: 100%; aspect-ratio: 20 / 9; object-fit: cover; }
+.thumbs button:hover { opacity: 1; } .thumbs [aria-pressed=true] { opacity: 1; box-shadow: 0 0 0 3px var(--on); } .thumbs :focus-visible { opacity: 1; outline-color: #fff; }
+footer { color: var(--paper); max-width: 77rem; margin: auto; padding: 3.5rem 1.5rem 3rem; display: grid; gap: .9rem; } footer img { width: 18rem; height: auto; margin-bottom: .4rem; } .small { font-size: .92rem; max-width: 65ch; color: #c5d1b4; }
+
+@media (max-width: 54rem) {
+  .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 4.5rem; } .say { padding-bottom: .5rem; } #mascot { width: min(66vw, 17rem); }
+  .in { grid-template-columns: minmax(0, 1fr); } .phones img { width: 11rem; } .phones { margin: 0 -1.5rem; padding-inline: 1.5rem; scroll-padding: 1.5rem; }
+}
