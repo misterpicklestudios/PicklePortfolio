@@ -1,0 +1,16 @@
+name: pictures
+on: { push: { branches: [pictures] } }
+permissions: { contents: write }
+jobs:
+  film:
+    if: "!contains(github.event.head_commit.message, 'Fresh pictures')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright pillow && python3 -m playwright install --with-deps chromium
+      - run: python3 tools/binder_film.py
+      - if: always()
+        run: |
+          rm -f raw/cam.mjpeg raw/one.jpg; git config user.name Claude; git config user.email noreply@anthropic.com
+          git add -f raw && git commit -qm "Fresh pictures" && git push origin HEAD:pictures
