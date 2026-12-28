@@ -1,9 +1,9 @@
 (function () {
   'use strict';
   const T = {
-    en: { title: 'Mister Pickle Studios: games and handy apps', lead: 'Small games and handy apps, kept fresh in brine. Try a piece of each one right here on the shelf.', go: 'Open the jar', soon: 'Download coming soon', other: 'Nederlands', shot: 'Show photo:', big: 'Enlarge photo:', close: 'Close', poke: 'Mister Pickle, tap to make him jump', contents: (n) => `Contents: ${n} projects`, inside: 'What’s in it', nav: 'Projects', taste: 'Try it here', hello: ['Hello! Mind the brine.', 'Again! Again!', 'I am a professional.', 'You found the good jar.'],
+    en: { tabA: 'Projects', tabB: 'Play', title: 'Mister Pickle Studios: games and handy apps', lead: 'Small games and handy apps, kept fresh in brine. Try a piece of each one right here on the shelf.', go: 'Open the jar', soon: 'Download coming soon', other: 'Nederlands', shot: 'Show photo:', big: 'Enlarge photo:', close: 'Close', poke: 'Mister Pickle, tap to make him jump', contents: (n) => `Contents: ${n} projects`, inside: 'What’s in it', nav: 'Projects', taste: 'Try it here', hello: ['Hello! Mind the brine.', 'Again! Again!', 'I am a professional.', 'You found the good jar.'],
       endT: 'More is still pickling', end: 'New projects land on this shelf when they are ready. Everything here is free to try.', up: 'Back to the jar', foot: 'Pokémon, Nintendo, Roblox, Spotify, Discord and Windows are trademarks of their owners and are not affiliated with Mister Pickle Studios.' },
-    nl: { title: 'Mister Pickle Studios: games en handige apps', lead: 'Kleine games en handige apps, vers gehouden in pekel. Proef van elk een stukje, gewoon hier op de plank.', go: 'Open de pot', soon: 'Download volgt binnenkort', other: 'English', shot: 'Toon foto:', big: 'Vergroot foto:', close: 'Sluiten', poke: 'Mister Pickle, tik om hem te laten springen', contents: (n) => `Inhoud: ${n} projecten`, inside: 'Wat zit erin', nav: 'Projecten', taste: 'Probeer het hier', hello: ['Hallo! Let op de pekel.', 'Nog eens! Nog eens!', 'Ik ben een professional.', 'Je hebt de goede pot gevonden.'],
+    nl: { tabA: 'Projecten', tabB: 'Spelen', title: 'Mister Pickle Studios: games en handige apps', lead: 'Kleine games en handige apps, vers gehouden in pekel. Proef van elk een stukje, gewoon hier op de plank.', go: 'Open de pot', soon: 'Download volgt binnenkort', other: 'English', shot: 'Toon foto:', big: 'Vergroot foto:', close: 'Sluiten', poke: 'Mister Pickle, tik om hem te laten springen', contents: (n) => `Inhoud: ${n} projecten`, inside: 'Wat zit erin', nav: 'Projecten', taste: 'Probeer het hier', hello: ['Hallo! Let op de pekel.', 'Nog eens! Nog eens!', 'Ik ben een professional.', 'Je hebt de goede pot gevonden.'],
       endT: 'Er ligt nog meer in te maken', end: 'Nieuwe projecten komen op deze plank zodra ze klaar zijn. Alles hier is gratis te proberen.', up: 'Terug naar de pot', foot: 'Pokémon, Nintendo, Roblox, Spotify, Discord en Windows zijn merken van hun eigenaars en horen niet bij Mister Pickle Studios.' },
   };
   const $ = (s) => document.querySelector(s);
@@ -87,12 +87,24 @@
       return el;
     }));
   }
-  $('#lang').addEventListener('click', () => { lang = lang === 'nl' ? 'en' : 'nl'; try { localStorage.setItem('pickle.lang', lang); } catch { /* blocked */ } draw(); });
+  $('#lang').addEventListener('click', () => { lang = lang === 'nl' ? 'en' : 'nl'; try { localStorage.setItem('pickle.lang', lang); } catch { /* blocked */ } draw(); route(); });
   draw();
 
   const hero = $('.hero'), jar = $('#mascot'); let hops = 0;
   watch.observe(hero);
   place(jar, 'hero').then(() => { $('#contents').textContent = T[lang].contents(PROJECTS.length); });
   jar.addEventListener('click', () => { jar.classList.remove('jump'); void jar.offsetWidth; jar.classList.add('jump'); speak(jar, T[lang].hello[hops++ % 4]); });
-  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+
+  // ---- two tabs: the projects, and the game at #game ----
+  function route() {
+    const play = location.hash === '#game', was = document.body.classList.contains('playing');
+    document.body.classList.toggle('playing', play);
+    document.querySelectorAll('.tabs a').forEach((a, i) => { if (play === !!i) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.title = play ? 'Out of the Jar: Mister Pickle Studios' : T[lang].title;
+    if (play) PickleGame.show($('#game'), lang); else PickleGame.hide();
+    if (play !== was) scrollTo({ top: 0, behavior: 'instant' });
+  }
+  addEventListener('hashchange', () => { route(); if (location.hash.length > 1 && location.hash !== '#game') document.getElementById(location.hash.slice(1))?.scrollIntoView(); });
+  route();
+  if (location.hash && location.hash !== '#game') document.getElementById(location.hash.slice(1))?.scrollIntoView();
 })();

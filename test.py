@@ -25,4 +25,32 @@ with sync_playwright() as p:
         g.locator('.zoom').first.click(); expect(g.locator('dialog img')).to_be_visible(); g.keyboard.press('Escape'); expect(g.locator('dialog')).to_have_count(0)
         g.locator('#lang').click(); expect(g.locator('html')).to_have_attribute('lang','nl'); expect(g.get_by_text('Open de pot')).to_be_attached(); g.reload(); expect(g.locator('html')).to_have_attribute('lang','nl')
         wide=g.evaluate('document.documentElement.scrollWidth-innerWidth'); assert wide<=0,wide; out_=g.evaluate("[...document.querySelectorAll('.toy,.label,.toy *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>e.className)"); assert not out_,out_; assert not e,e; g.locator('#lang').click(); g.wait_for_timeout(300); g.evaluate('scrollTo(0,0)'); g.wait_for_timeout(500); g.screenshot(path=f'{out}/v-{n}-full.png',full_page=True)
+        # the game: its own tab, played from the first cucumber to the feast
+        g.evaluate("localStorage.removeItem('pickle.game')"); g.locator('.tabs a').nth(1).click(); expect(g.locator('#projects')).to_be_hidden(); expect(g.locator('#game h1')).to_have_text('Out of the Jar'); core='PickleGame.core'; res=lambda k: g.evaluate(f"{core}.s.res['{k}']")
+        g.wait_for_timeout(1800); g.locator('.cuke').first.click(); assert res('cuc')==1
+        def rich(): g.evaluate(core+".s.res={cuc:3e16,pickle:6e15,coin:9e15,pearl:9e11,star:9e6}")
+        expect(g.locator('.cuke svg').nth(1)).to_be_hidden(); rich(); g.locator('[data-up=plant]').click(); assert g.evaluate(core+'.s.slots.length')==2
+        fits=lambda n: g.evaluate("[...document.querySelectorAll('.g-scene *, .g-shop *')].filter(e=>!e.closest('.sun,.cloud,.awning,.g-pop')&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.className+'')")
+        for i in range(1,6):
+            rich(); g.locator('.g-goal .btn').click(force=True); g.wait_for_timeout(700); assert not fits(i),(i,fits(i)[:4])
+            if i==1: g.evaluate("PickleGame.core.s.jars[0].t=-1"); g.locator('.pot').first.click(); g.evaluate("PickleGame.core.s.jars[0].t=.85"); g.locator('.pot').first.click(); assert g.evaluate(core+'.s.n.perfect')==1
+            if i==2:
+                for _ in range(5): g.locator('.taste').nth(g.evaluate(core+'.s.queue[0].want')).click()
+                assert g.evaluate(core+'.s.streak')==5
+                if n=='d': g.keyboard.press(str(1+g.evaluate(core+'.s.queue[0].want'))); assert g.evaluate(core+'.s.streak')==6
+            if i==3:
+                for k in (0,1,2): g.locator('.herb').nth(k).click()
+                g.locator('.brew .btn').click(); expect(g.locator('.out')).to_contain_text('House special')
+            if i==4:
+                for _ in range(3): g.locator('.tile').nth(g.evaluate(core+'.s.field.goal')).click()
+                assert g.evaluate(core+'.s.relics')==1
+        for k in range(8):
+            if k: rich(); g.locator('.heaven .btn').click()
+            for d in g.evaluate(f'PickleCore.SKIES[{k}].walk'): g.locator('.dot').nth(d).click()
+            assert g.evaluate(core+'.s.sky')==k+1
+        g.locator('#lang').click(); expect(g.locator('.g-places')).to_contain_text('Pekelzee'); g.locator('#lang').click(); g.locator('.g-places button').nth(5).click()
+        for k in range(5): rich(); g.locator('.table .btn').nth(k).click()
+        expect(g.locator('.g-card')).to_contain_text('awake'); g.wait_for_timeout(400); g.screenshot(path=f'{out}/v-{n}-end.png'); g.locator('.g-card .btn').click()
+        g.reload(); assert g.evaluate(core+'.s.done') and g.evaluate(core+'.s.sky')==8
+        g.locator('.tabs a').first.click(); expect(g.locator('#projects')).to_be_visible(); g.evaluate("()=>{const s=JSON.parse(localStorage['pickle.game']);s.at-=4*3600e3;s.up.snail=2;localStorage['pickle.game']=JSON.stringify(s)}"); g.locator('.tabs a').nth(1).click(); expect(g.locator('.g-card')).to_contain_text('away'); g.locator('.g-card .btn').click(); assert not e,e
     print('all good')
