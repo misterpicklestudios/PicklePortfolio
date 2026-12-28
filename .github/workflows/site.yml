@@ -12,8 +12,8 @@ jobs:
       - run: |
           v=${GITHUB_SHA::8}
           sed -i -E "s#(href|src)=\"(style\.css|[a-z]+\.js|brand/[a-z0-9-]+\.(svg|png))\"#\1=\"\2?v=$v\"#g" site/index.html
-          sed -i -E "s#(brand/\\$\{n\}\.svg|img/\\$\{s\.file\}\.webp)#\1?v=$v#g" site/app.js
-          grep -q "style.css?v=$v" site/index.html && grep -q "svg?v=$v" site/app.js && grep -q "webp?v=$v" site/app.js
+          sed -i -E "s#(brand/\\$\{n\}\.svg|img/\\$\{s\.file\}\.webp|clips/\\$\{s\.file\}\.(webp|mp4))#\1?v=$v#g" site/app.js
+          grep -q "style.css?v=$v" site/index.html && grep -q "svg?v=$v" site/app.js && grep -q "webp?v=$v" site/app.js && grep -q "mp4?v=$v" site/app.js
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

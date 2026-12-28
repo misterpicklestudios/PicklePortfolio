@@ -1,5 +1,5 @@
 // One block per project. Add a block to add a project; the page builds itself.
-// shots: files in img/. type "phones" shows them side by side, "wide" shows one large photo with small ones below.
+// shots: files in img/. With clip: true it is a film: clips/FILE.mp4 plus its first picture clips/FILE.webp. type "phones" shows them side by side, "wide" shows one large photo with small ones below.
 // id picks the peeking Mister Pickle (brand/peek-ID.svg) and the playable sample (toys.js). points: what is in it. says: his line when you tap him.
 // links: the first one becomes the main button. A project without links shows "soon" instead.
 globalThis.PROJECTS = [
@@ -19,6 +19,7 @@ globalThis.PROJECTS = [
     links: [{ nl: 'Speel de vroege versie', en: 'Play the early version', url: 'earth/play/' }, { nl: 'Bekijk de pagina', en: 'Visit the page', url: 'earth/' }, { nl: 'Bekijk op itch.io', en: 'See it on itch.io', url: 'https://misterpickle.itch.io/earth-is-hungry' }],
     type: 'wide',
     shots: [
+      { file: 'earth-clip', clip: true, w: 960, h: 540, nl: 'Gefilmd in het spel, de genezing versneld', en: 'Filmed in the game, with the healing sped up' },
       { file: 'earth-feast', w: 1440, h: 810, nl: 'Een feestmaal: alles telt meer', en: 'A feast: everything counts for more' },
       { file: 'earth-hungry', w: 1440, h: 810, nl: 'Het begin: droog, gebarsten en boos', en: 'The start: dry, cracked and cross' },
       { file: 'earth-oceans', w: 1440, h: 810, nl: 'De oceanen komen terug', en: 'The oceans return' },
@@ -46,9 +47,9 @@ globalThis.PROJECTS = [
     type: 'phones',
     shots: [
       { file: 'clever-today', w: 560, h: 1212, nl: 'Startscherm met de vier spelletjes', en: 'Home screen with the four games' },
+      { file: 'clever-clip', clip: true, w: 390, h: 844, nl: 'Five: vind het woord', en: 'Five: find the word' },
       { file: 'clever-day', w: 560, h: 1212, nl: 'On This Day: raad het jaar', en: 'On This Day: guess the year' },
       { file: 'clever-deep', w: 560, h: 1212, nl: 'Deep Cut: hoe zeldzamer, hoe hoger', en: 'Deep Cut: the rarer, the higher' },
-      { file: 'clever-five', w: 560, h: 1212, nl: 'Five: vind het woord', en: 'Five: find the word' },
       { file: 'clever-solitaire', w: 560, h: 1212, nl: 'Solitaire', en: 'Solitaire' },
     ],
   },
@@ -68,6 +69,7 @@ globalThis.PROJECTS = [
     links: [{ nl: 'Maak een wishlist', en: 'Make a wishlist', url: 'https://chaselist.misterpicklesstudios.workers.dev/' }],
     type: 'wide',
     shots: [
+      { file: 'chase-clip', clip: true, w: 960, h: 608, nl: 'Zoek een kaart en zet ze op je lijst', en: 'Find a card and put it on your list' },
       { file: 'chaselist-home', w: 974, h: 745, nl: 'De startpagina met echte kaarten', en: 'The front page with real cards' },
       { file: 'chaselist', w: 976, h: 746, nl: 'Een gedeelde wishlist met prijzen per kaart', en: 'A shared wishlist with prices per card' },
     ],
@@ -88,6 +90,7 @@ globalThis.PROJECTS = [
     links: [{ nl: 'Bekijk de website', en: 'Visit the website', url: 'pcdisplay/' }],
     type: 'wide',
     shots: [
+      { file: 'pc-clip', clip: true, w: 960, h: 432, nl: 'Volume regelen en de visualizer, met een testliedje', en: 'Setting volumes and the visualizer, with a test tune' },
       { file: 'pc-dashboard', w: 1200, h: 540, nl: 'Eigen dashboard', en: 'Your own dashboard' },
       { file: 'pc-volume', w: 1200, h: 540, nl: 'Volume per app', en: 'Volume per app' },
       { file: 'pc-visualizer', w: 1200, h: 540, nl: 'Muziekvisualizer', en: 'Music visualizer' },

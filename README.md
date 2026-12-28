@@ -3,6 +3,8 @@
 The studio's website: every project with a playable sample, photos and links. English by default, Dutch by choice. Plain HTML, CSS and JavaScript in `site/`, no build step. Every push to `main` puts it online.
 
 - Add or change a project: `site/projects.js`, photos in `site/img/`
+- News on the shelf and in the hero, and the Discord and mail buttons in the footer: `site/news.js` (newest first; an empty address hides a button)
+- Clips: `site/clips/`, an mp4 plus its first picture as webp, listed in `site/projects.js` with `clip: true`
 - The playable samples: `site/toys.js`
 - Mister Pickle, the jar and the logos (SVG and PNG): `site/brand/`, drawn by `tools/brand.py`
 - The second tab, the game Out of the Jar: rules and prices in `site/gamecore.js`, drawings and screens in `site/game.js`, moving backdrops, bits and sounds in `site/gamefx.js`, all texts in `site/gametext.js`

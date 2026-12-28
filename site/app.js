@@ -1,9 +1,9 @@
 (function () {
   'use strict';
   const T = {
-    en: { jar: 'Mystery jar', tabA: 'Projects', tabB: 'Play', title: 'Mister Pickle Studios: games and handy apps', lead: 'Small games and handy apps, kept fresh in brine. Try a piece of each one right here on the shelf.', go: 'Open the jar', soon: 'Download coming soon', other: 'Nederlands', shot: 'Show photo:', big: 'Enlarge photo:', close: 'Close', poke: 'Mister Pickle, tap to make him jump', contents: (n) => `Contents: ${n} projects`, inside: 'What’s in it', nav: 'Projects', taste: 'Try it here', hello: ['Hello! Mind the brine.', 'Again! Again!', 'I am a professional.', 'You found the good jar.'],
+    en: { newsT: 'Fresh from the jar', newsP: 'What came out last, newest first.', out: 'Just out', upd: 'Last update:', fresh: 'New', play: 'Play clip', pause: 'Pause clip', mailT: 'Keep in touch', mailP: 'Found a bug, have an idea, or want to know what comes next?', jar: 'Mystery jar', tabA: 'Projects', tabB: 'Play', title: 'Mister Pickle Studios: games and handy apps', lead: 'Small games and handy apps, kept fresh in brine. Try a piece of each one right here on the shelf.', go: 'Open the jar', soon: 'Download coming soon', other: 'Nederlands', shot: 'Show photo:', big: 'Enlarge photo:', close: 'Close', poke: 'Mister Pickle, tap to make him jump', contents: (n) => `Contents: ${n} projects`, inside: 'What’s in it', nav: 'Projects', taste: 'Try it here', hello: ['Hello! Mind the brine.', 'Again! Again!', 'I am a professional.', 'You found the good jar.'],
       endT: 'More is still pickling', end: 'New projects land on this shelf when they are ready. Everything here is free to try.', up: 'Back to the jar', foot: 'Pokémon, Nintendo, Roblox, Spotify, Discord and Windows are trademarks of their owners and are not affiliated with Mister Pickle Studios.' },
-    nl: { jar: 'Geheime pot', tabA: 'Projecten', tabB: 'Spelen', title: 'Mister Pickle Studios: games en handige apps', lead: 'Kleine games en handige apps, vers gehouden in pekel. Proef van elk een stukje, gewoon hier op de plank.', go: 'Open de pot', soon: 'Download volgt binnenkort', other: 'English', shot: 'Toon foto:', big: 'Vergroot foto:', close: 'Sluiten', poke: 'Mister Pickle, tik om hem te laten springen', contents: (n) => `Inhoud: ${n} projecten`, inside: 'Wat zit erin', nav: 'Projecten', taste: 'Probeer het hier', hello: ['Hallo! Let op de pekel.', 'Nog eens! Nog eens!', 'Ik ben een professional.', 'Je hebt de goede pot gevonden.'],
+    nl: { newsT: 'Vers uit de pot', newsP: 'Wat er het laatst uitkwam, het nieuwste eerst.', out: 'Net uit', upd: 'Laatste update:', fresh: 'Nieuw', play: 'Speel filmpje', pause: 'Pauzeer filmpje', mailT: 'Blijf op de hoogte', mailP: 'Een bug gevonden, een idee, of benieuwd wat er nog komt?', jar: 'Geheime pot', tabA: 'Projecten', tabB: 'Spelen', title: 'Mister Pickle Studios: games en handige apps', lead: 'Kleine games en handige apps, vers gehouden in pekel. Proef van elk een stukje, gewoon hier op de plank.', go: 'Open de pot', soon: 'Download volgt binnenkort', other: 'English', shot: 'Toon foto:', big: 'Vergroot foto:', close: 'Sluiten', poke: 'Mister Pickle, tik om hem te laten springen', contents: (n) => `Inhoud: ${n} projecten`, inside: 'Wat zit erin', nav: 'Projecten', taste: 'Probeer het hier', hello: ['Hallo! Let op de pekel.', 'Nog eens! Nog eens!', 'Ik ben een professional.', 'Je hebt de goede pot gevonden.'],
       endT: 'Er ligt nog meer in te maken', end: 'Nieuwe projecten komen op deze plank zodra ze klaar zijn. Alles hier is gratis te proberen.', up: 'Terug naar de pot', foot: 'Pokémon, Nintendo, Roblox, Spotify, Discord en Windows zijn merken van hun eigenaars en horen niet bij Mister Pickle Studios.' },
   };
   const $ = (s) => document.querySelector(s);
@@ -17,21 +17,33 @@
   }
 
   // ---- photos ----
-  const pic = (s) => h('img', { src: `img/${s.file}.webp`, width: s.w, height: s.h, alt: s[lang], loading: 'lazy', decoding: 'async' });
+  const pic = (s) => h('img', { src: s.clip ? `clips/${s.file}.webp` : `img/${s.file}.webp`, width: s.w, height: s.h, alt: s[lang], loading: 'lazy', decoding: 'async' });
+  // clips play without sound while you look at them; the round button stops them for good
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let still = calm.matches;
+  const film = (s) => { const v = h('video', { src: `clips/${s.file}.mp4`, poster: `clips/${s.file}.webp`, width: s.w, height: s.h, loop: '', playsinline: '', preload: 'none', 'aria-label': s[lang] }); v.muted = true; return v; };
+  const seen = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting: on }) => { if (!on) v.pause(); else if (!still) v.play().catch(() => {}); }), { threshold: .3 });
+  function clip(s) {
+    const v = film(s), b = h('button', { type: 'button', class: 'hold', onclick: () => { still = !v.paused; if (still) document.querySelectorAll('.clip video').forEach((x) => x.pause()); else v.play().catch(() => {}); } });
+    const word = () => { b.setAttribute('aria-label', v.paused ? T[lang].play : T[lang].pause); b.dataset.on = !v.paused; };
+    v.addEventListener('play', word); v.addEventListener('pause', word); word(); seen.observe(v);
+    return h('div', { class: 'clip' }, h('button', { type: 'button', class: 'zoom', 'aria-label': `${T[lang].big} ${s[lang]}`, onclick: () => enlarge(s) }, v), b);
+  }
   function enlarge(s) {
-    const d = h('dialog', { 'aria-label': s[lang] }, h('button', { type: 'button', class: 'x', 'aria-label': T[lang].close, onclick: () => d.close() }, '×'), pic(s), h('p', {}, s[lang]));
-    d.addEventListener('click', (e) => { if (e.target.tagName !== 'P') d.close(); }); d.addEventListener('close', () => d.remove());
+    const d = h('dialog', { 'aria-label': s[lang] }, h('button', { type: 'button', class: 'x', 'aria-label': T[lang].close, onclick: () => d.close() }, '×'), s.clip ? big(s) : pic(s), h('p', {}, s[lang]));
+    d.addEventListener('click', (e) => { if (!['P', 'VIDEO'].includes(e.target.tagName)) d.close(); }); d.addEventListener('close', () => d.remove());
     document.body.append(d); d.showModal();
   }
-  const zoom = (s) => h('button', { type: 'button', class: 'zoom', 'aria-label': `${T[lang].big} ${s[lang]}`, onclick: () => enlarge(s) }, pic(s));
+  const big = (s) => { const v = film(s); v.controls = true; if (!still) v.autoplay = true; return v; };
+  const zoom = (s) => s.clip ? clip(s) : h('button', { type: 'button', class: 'zoom', 'aria-label': `${T[lang].big} ${s[lang]}`, onclick: () => enlarge(s) }, pic(s));
   function photos(p) {
     if (p.type === 'phones') return h('div', { class: 'phones' }, ...p.shots.map((s) => h('figure', {}, zoom(s), h('figcaption', {}, s[lang]))));
     const main = h('figure', {});
-    const show = (s, b) => { main.replaceChildren(zoom(s), h('figcaption', {}, s[lang])); b?.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); };
+    const show = (s, b) => { main.querySelectorAll('video').forEach((v) => seen.unobserve(v)); main.replaceChildren(zoom(s), h('figcaption', {}, s[lang])); b?.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); };
     show(p.shots[0]);
     return h('div', { class: 'wide' + (p.shots.length > 1 ? '' : ' one') }, main, p.shots.length > 1 && h('div', { class: 'thumbs' }, ...p.shots.map((s, i) => {
       const small = pic(s); small.alt = '';
-      return h('button', { type: 'button', 'aria-pressed': i === 0, 'aria-label': `${T[lang].shot} ${s[lang]}`, onclick: (e) => show(s, e.currentTarget) }, small, h('span', {}, s[lang]));
+      return h('button', { type: 'button', class: s.clip ? 'moves' : 'photo', 'aria-pressed': i === 0, 'aria-label': `${T[lang].shot} ${s[lang]}`, onclick: (e) => show(s, e.currentTarget) }, small, h('span', {}, s[lang]));
     })));
   }
 
@@ -78,6 +90,31 @@
     const n = 7, w = 1200 / n; let d = 'M0 0'; for (let i = 0; i < n; i++) { const l = 26 + ((seed * 37 + i * 53) % 60), a = i * w, q = w * (.2 + ((seed + i * 3) % 4) * .05); d += `L${a.toFixed(0)} 12Q${(a + (w - q) / 2).toFixed(0)} 10 ${(a + (w - q) / 2).toFixed(0)} 24V${l}a${(q / 2).toFixed(0)} ${(q / 2).toFixed(0)} 0 0 0 ${q.toFixed(0)} 0V24Q${(a + (w + q) / 2).toFixed(0)} 10 ${(a + w).toFixed(0)} 12`; }
     const s = document.createElement('span'); s.className = 'drip'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<svg viewBox="0 -4 1200 130" preserveAspectRatio="none"><path d="${d}V-10H0Z" fill="${prev}" stroke="#16321c" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>`; return s;
   }
+  // ---- news: what came out, and how long ago ----
+  const words = { en: new Intl.RelativeTimeFormat('en', { numeric: 'always' }), nl: new Intl.RelativeTimeFormat('nl', { numeric: 'always' }) };
+  function ago(at) {
+    const min = Math.max(0, (Date.now() - new Date(at)) / 60000), [n, unit] = min < 60 ? [min, 'minute'] : min < 1440 ? [min / 60, 'hour'] : min < 10080 ? [min / 1440, 'day'] : min < 43200 ? [min / 10080, 'week'] : min < 525600 ? [min / 43830, 'month'] : [min / 525960, 'year'];
+    return words[lang].format(-Math.max(1, Math.floor(n)), unit);
+  }
+  const time = (n) => h('time', { datetime: n.at, title: new Date(n.at).toLocaleString(lang === 'nl' ? 'nl-BE' : 'en-GB', { dateStyle: 'long', timeStyle: 'short' }) }, ago(n.at));
+  setInterval(() => document.querySelectorAll('time[datetime]').forEach((e) => { e.textContent = ago(e.dateTime); }), 30000);
+  const tint = (id) => PROJECTS.find((p) => p.id === id)?.band || (id === 'game' ? '#d8412f' : '#5f9e2f');
+  function news() {
+    const t = T[lang], top = NEWS.find((n) => n.big) || NEWS[0], f = $('#fresh');
+    f.href = top.url; f.replaceChildren(h('b', {}, t.out), h('span', {}, top[lang][0]), time(top));
+    $('#news').replaceChildren(h('div', { class: 'news-in' }, h('h2', {}, t.newsT), h('p', {}, t.newsP),
+      h('ol', { class: 'newsrow', tabindex: '0', 'aria-label': t.newsT }, ...NEWS.map((n, i) => h('li', { class: 'njar', style: `--c:${tint(n.on)};--i:${i}` }, h('a', { href: n.url },
+        h('span', { class: 'top', 'aria-hidden': 'true' }), h('span', { class: 'ntag' }, h('span', { class: 'when' }, time(n), Date.now() - new Date(n.at) < 3 * 864e5 && h('b', {}, t.fresh)), h('strong', {}, n[lang][0]), h('span', {}, n[lang][1])), h('i', { 'aria-hidden': 'true' }), h('i', { 'aria-hidden': 'true' }), h('i', { 'aria-hidden': 'true' })))))));
+  }
+  const SIGNS = {
+    discord: '<path d="M8 12q16-8 32 0 7 12 6 24-6 4-11 5l-3-5M8 12Q1 24 2 36q6 4 11 5l3-5m-4-2q12 6 24 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="25" r="4" fill="currentColor"/><circle cx="31" cy="25" r="4" fill="currentColor"/>',
+    mail: '<path d="M4 10h40v29H4zM5 12l19 16 19-16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+    itch: '<path d="M10 17h28q7 0 7 12t-6 12q-4 0-8-7H17q-4 7-8 7-6 0-6-12t7-12zM15 22v8m-4-4h8M24 17V7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="26" r="3.4" fill="currentColor"/>',
+  };
+  function contact() {
+    const list = CONTACT.filter((c) => c.url);
+    $('#contact').replaceChildren(...(list.length ? [h('h2', {}, T[lang].mailT), h('p', {}, T[lang].mailP), h('div', { class: 'ways' }, ...list.map((c) => { const a = h('a', { href: c.url, class: 'way ' + c.id }, h('span', {}, h('strong', {}, c[lang][0]), h('small', {}, c[lang][1]))); a.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 48 48" aria-hidden="true">${SIGNS[c.id]}</svg>`); return a; }))] : []));
+  }
   function draw() {
     const t = T[lang];
     document.documentElement.lang = lang; document.title = t.title;
@@ -92,7 +129,7 @@
       place(buddy, 'peek-' + p.id);
       const run = TOYS[p.id]?.(toy, lang);
       const el = h('article', { style: `--band:${p.band};--on:${p.ink}`, id: p.id }, h('div', { class: 'in' },
-        h('div', { class: 'label' }, buddy, h('h2', {}, p.name), h('p', { class: 'platform' }, p.platform[lang]), h('p', {}, p.text[lang]),
+        h('div', { class: 'label' }, buddy, h('h2', {}, p.name), h('p', { class: 'platform' }, p.platform[lang]), NEWS.some((n) => n.on === p.id) && h('p', { class: 'since' }, t.upd + ' ', time(NEWS.find((n) => n.on === p.id))), h('p', {}, p.text[lang]),
           h('h3', {}, t.inside), h('ul', {}, ...p.points[lang].map((x) => h('li', {}, x))),
           p.links.length ? h('div', { class: 'links' }, ...p.links.map((l, i) => h('a', { class: i ? 'btn second' : 'btn', href: l.url }, l[lang]))) : h('p', { class: 'soon' }, t.soon)),
         TOYS[p.id] && h('div', { class: 'try' }, h('h3', {}, t.taste), toy), photos(p)));
@@ -100,7 +137,7 @@
       const view = stageScene(el, p.id); running.set(el, typeof run === 'function' ? Object.assign(() => run(), { back: view.frame }) : { ...run, back: view.frame }); watch.observe(el);
       return el;
     }));
-    shelf(); DILLY.set(lang);
+    news(); contact(); shelf(); DILLY.set(lang);
   }
   $('#lang').addEventListener('click', () => { lang = lang === 'nl' ? 'en' : 'nl'; try { localStorage.setItem('pickle.lang', lang); } catch { /* blocked */ } draw(); mark(); route(); });
   draw();

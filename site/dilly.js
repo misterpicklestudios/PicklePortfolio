@@ -20,7 +20,7 @@ globalThis.DILLY = (function () {
   function say(text, s = 2.6) { bub?.remove(); bub = h('span', { class: 'dsay', role: 'status' }, text); document.body.append(bub); bub.t = s; place(); }
   function place() { el.style.transform = `translate(${d.x.toFixed(1)}px, ${d.y.toFixed(1)}px)`; el.firstChild.style.transform = `rotate(${d.a.toFixed(3)}rad) scaleX(${d.dir})`; if (bub) { const w = bub.offsetWidth; bub.style.transform = `translate(${Math.max(6, Math.min(innerWidth - w - 6, d.x + W / 2 - w / 2))}px, ${Math.max(70, d.y - bub.offsetHeight - 6)}px)`; } }
   const mood = (c) => { if (el.dataset.m !== c) el.dataset.m = c; };
-  const ledges = () => [...document.querySelectorAll('.label, .toy, .zoom, .mystery')].map((e) => [e, e.getBoundingClientRect()]).filter(([, q]) => q.bottom > 0 && q.top < innerHeight && q.top > 90 && q.width > 90);
+  const ledges = () => [...document.querySelectorAll('.label, .toy, .zoom, .mystery, .njar')].map((e) => [e, e.getBoundingClientRect()]).filter(([, q]) => q.bottom > 0 && q.top < innerHeight && q.top > 90 && q.width > 90);
   function zone() { const y = innerHeight * .55, a = [...document.querySelectorAll('.hero, #projects > article, footer')].find((e) => { const q = e.getBoundingClientRect(); return q.top <= y && q.bottom > y; }); return !a ? '' : a.classList.contains('hero') ? 'top' : a.tagName === 'FOOTER' ? 'foot' : a.id; }
   function tick(now) {
     raf = requestAnimationFrame(tick); if (document.hidden || document.body.classList.contains('playing')) return; const dt = Math.min(.04, (now - last) / 1000 || 0); last = now; moved += dt; if (bub && (bub.t -= dt) < 0) { bub.remove(); bub = null; }
