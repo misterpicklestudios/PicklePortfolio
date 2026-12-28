@@ -115,7 +115,12 @@ globalThis.PROJECTS = [
     links: [{ nl: 'Speel op Roblox', en: 'Play on Roblox', url: 'https://www.roblox.com/games/135391928687247/Coin-Incremental' }],
     type: 'wide',
     shots: [
+      { file: 'coin-clip', clip: true, w: 960, h: 394, nl: 'Vlucht door vijf plekken in het spel', en: 'A flight through five places in the game' },
       { file: 'coin-spawn', w: 1400, h: 568, nl: 'Het startplein', en: 'The starting square' },
+      { file: 'coin-glyph', w: 1452, h: 605, nl: 'Glyph Sanctum', en: 'Glyph Sanctum' },
+      { file: 'coin-plinko', w: 1452, h: 605, nl: 'Plinko voor zilveren munten', en: 'Plinko for silver coins' },
+      { file: 'coin-mushroom', w: 1452, h: 605, nl: 'De Mushroom King, een baas die je uitdaagt', en: 'The Mushroom King, a boss to challenge' },
+      { file: 'coin-forge', w: 1452, h: 605, nl: 'De Forge Coin Factory', en: 'The Forge Coin Factory' },
       { file: 'coin-areas', w: 638, h: 358, nl: 'De gebieden', en: 'The areas' },
     ],
   },

@@ -11,6 +11,6 @@ globalThis.NEWS = [
 // Where people can follow and write to the studio. Leave url empty and the button stays away.
 globalThis.CONTACT = [
   { id: 'discord', url: '', en: ['Join the Discord', 'Talk, ideas and first looks'], nl: ['Kom op Discord', 'Praten, ideeën en eerste blikken'] },
-  { id: 'mail', url: '', en: ['Send a mail', 'Bugs, questions or a hello'], nl: ['Stuur een mail', 'Bugs, vragen of gewoon hallo'] },
+  { id: 'mail', url: 'mailto:misterpicklesstudios@gmail.com', en: ['Send a mail', 'Bugs, questions or a hello'], nl: ['Stuur een mail', 'Bugs, vragen of gewoon hallo'] },
   { id: 'itch', url: 'https://misterpickle.itch.io', en: ['Follow on itch.io', 'New games and updates'], nl: ['Volg op itch.io', 'Nieuwe games en updates'] },
 ];
