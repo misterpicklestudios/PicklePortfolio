@@ -107,6 +107,7 @@
 
   const hero = $('.hero'), jar = $('#mascot'); let hops = 0;
   const sky = stageScene(hero, 'hero'); hero.classList.toggle('night', !!sky.night); running.set(hero, { back: sky.frame }); watch.observe(hero);
+  const foot = $('footer'); running.set(foot, { back: stageScene(foot, 'foot').frame }); watch.observe(foot);
   // The menu shows where you are
   const here = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) document.querySelectorAll('nav a').forEach((a) => { if (a.hash === '#' + e.target.id) { a.setAttribute('aria-current', 'true'); const n = a.parentElement; n.scrollTo({ left: a.offsetLeft - n.offsetLeft - 60, behavior: 'smooth' }); } else a.removeAttribute('aria-current'); }); }), { rootMargin: '-45% 0px -50%' }); const mark = () => { here.disconnect(); here.observe(hero); document.querySelectorAll('#projects > article').forEach((a) => here.observe(a)); }; mark();
   place(jar, 'hero').then(() => { $('#contents').textContent = T[lang].contents(PROJECTS.length); });

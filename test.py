@@ -29,7 +29,7 @@ with sync_playwright() as p:
         g.locator('#lang').click(); expect(g.locator('html')).to_have_attribute('lang','nl'); expect(g.get_by_text('Open de pot')).to_be_attached(); g.reload(); expect(g.locator('html')).to_have_attribute('lang','nl')
         wide=g.evaluate('document.documentElement.scrollWidth-innerWidth'); assert wide<=0,wide; out_=g.evaluate("[...document.querySelectorAll('.toy,.label,.toy *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>e.className)"); assert not out_,out_; assert not e,e; g.locator('#lang').click(); g.wait_for_timeout(300); g.evaluate('scrollTo(0,0)'); g.wait_for_timeout(500); g.screenshot(path=f'{out}/v-{n}-full.png',full_page=True)
         # the living part: the hunt, Dilly and the scenes
-        g.evaluate("localStorage.removeItem('pickle.hunt')"); g.reload(); g.wait_for_selector('.gold'); assert g.locator('.gold').count()==12 and g.locator('.scene').count()==6
+        g.evaluate("localStorage.removeItem('pickle.hunt')"); g.reload(); g.wait_for_selector('.gold'); assert g.locator('.gold').count()==12 and g.locator('.scene').count()==7
         g.wait_for_timeout(1500); box=g.locator('.dilly').bounding_box(); X,Y=box['x']+20,box['y']+30; g.mouse.move(X,Y); g.mouse.down(); g.mouse.move(X-60 if X>120 else X+60,Y-160,steps=6); g.mouse.up(); g.wait_for_timeout(120); assert g.locator('.dilly').bounding_box()['y']<box['y']-30; g.wait_for_timeout(1800)
         for i in range(12): g.locator('.gold').first.dispatch_event('click')
         expect(g.locator('.g-card')).to_contain_text('officially pickled'); expect(g.locator('body')).to_have_class('golden'); g.locator('.g-card .btn').click(); assert not e,e

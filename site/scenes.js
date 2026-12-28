@@ -6,7 +6,7 @@ globalThis.SCENES = (function () {
   const hour = () => { const q = new URLSearchParams(location.search).get('hour'); if (q) return +q; const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   function star(x, a, b, r, k = .45, n = 5, turn = 0) { x.beginPath(); for (let i = 0; i < n * 2; i++) { const q = i / n * Math.PI - Math.PI / 2 + turn, m = i % 2 ? r * k : r; x.lineTo(a + Math.cos(q) * m, b + Math.sin(q) * m); } x.closePath(); }
   // Loose things that drift, dodge the pointer and find their way back
-  function drift(list, s, push = 130) { for (const p of list) { const ex = p.x - s.px, ey = p.y - s.py, d = Math.hypot(ex, ey) || 1; if (s.near && d < push) { const f = (1 - d / push) * 900 * s.dt; p.vx += ex / d * f; p.vy += ey / d * f; p.spin += (ex > 0 ? 1 : -1) * f * .01; } p.vx += (p.hx - p.x) * .5 * s.dt; p.vy += (p.hy - p.y) * .5 * s.dt; const e = Math.exp(-s.dt * 1.3); p.vx *= e; p.vy *= e; p.spin *= Math.exp(-s.dt * .8); p.x += p.vx * s.dt; p.y += p.vy * s.dt; p.a += p.spin * s.dt; } }
+  function drift(list, s, push = 130) { for (const p of list) { if (s.dx !== undefined) { const ax = p.x - s.dx, ay = p.y - s.dy, q = Math.hypot(ax, ay) || 1; if (q < 85) { p.vx += ax / q * 700 * s.dt; p.vy += ay / q * 700 * s.dt; p.spin += s.dt * 6; } } const ex = p.x - s.px, ey = p.y - s.py, d = Math.hypot(ex, ey) || 1; if (s.near && d < push) { const f = (1 - d / push) * 900 * s.dt; p.vx += ex / d * f; p.vy += ey / d * f; p.spin += (ex > 0 ? 1 : -1) * f * .01; } p.vx += (p.hx - p.x) * .5 * s.dt; p.vy += (p.hy - p.y) * .5 * s.dt; const e = Math.exp(-s.dt * 1.3); p.vx *= e; p.vy *= e; p.spin *= Math.exp(-s.dt * .8); p.x += p.vx * s.dt; p.y += p.vy * s.dt; p.a += p.spin * s.dt; } }
   const loose = (n, w, h, f) => Array.from({ length: n }, (_, i) => { const hx = R() * w, hy = i % 2 && h > 1100 ? 80 + R() * 210 : 40 + R() * (h - 80); return { hx, hy, x: hx, y: hy, vx: 0, vy: 0, a: R() * TAU, spin: (R() - .5) * .3, i, ...f(i) }; });
 
   return {
@@ -90,6 +90,23 @@ globalThis.SCENES = (function () {
       };
     },
 
+    // The pantry at night: brine at the bottom, fireflies that come and see who you are
+    foot() {
+      let fly = [], waves = [], N = 0, drops = [];
+      return {
+        init(w, h) { fly = Array.from({ length: Math.round(clamp(w / 42, 9, 32)) }, (_, i) => ({ x: R() * w, y: R() * h * .8, vx: 0, vy: 0, q: R() * TAU, i })); N = Math.ceil(w / 12) + 1; waves = Array.from({ length: N }, () => [0, 0]); },
+        draw(x, s) {
+          const top = s.h - 74; x.fillStyle = '#1b3a22'; for (let i = 0; i * 150 < s.w + 150; i++) { const a = i * 150 - (i % 2) * 20, hh = 90 + i * 53 % 70; x.beginPath(); x.roundRect(a, top - hh + 30, 96, hh + 80, 18); x.fill(); x.fillRect(a + 8, top - hh + 10, 80, 26); }
+          for (const f of fly) { f.q += s.dt; let tx = Math.sin(f.q * .5 + f.i * 2) * 60, ty = Math.cos(f.q * .7 + f.i) * 40; if (s.near) { const ex = s.px + Math.cos(f.q * 1.3 + f.i) * 90 - f.x, ey = s.py + Math.sin(f.q * 1.6 + f.i) * 70 - f.y, d = Math.hypot(ex, ey); if (d < 420) { tx = ex * 1.8; ty = ey * 1.8; } } f.vx += (tx - f.vx) * 1.4 * s.dt; f.vy += (ty - f.vy) * 1.4 * s.dt; f.x = clamp(f.x + f.vx * s.dt, 8, s.w - 8); f.y = clamp(f.y + f.vy * s.dt, 12, top - 12); const g = .35 + .65 * Math.max(0, Math.sin(f.q * 2 + f.i)); x.fillStyle = `rgb(223 240 120 / ${g * .16})`; x.beginPath(); x.arc(f.x, f.y, 17, 0, TAU); x.fill(); x.fillStyle = `rgb(240 250 160 / ${g})`; x.beginPath(); x.arc(f.x, f.y, 3.4, 0, TAU); x.fill(); }
+          if (s.near && s.py > top - 30) { const i = clamp(Math.round(s.px / 12), 0, N - 1); waves[i][1] += (s.py > top ? 1 : -1) * 260 * s.dt; } if (s.dx !== undefined && s.dy > top - 40) { const i = clamp(Math.round(s.dx / 12), 0, N - 1); waves[i][1] += 90 * s.dt; }
+          const st = Math.min(.02, s.dt); for (let k = 0; k < 2; k++) for (let i = 0; i < N; i++) { const l = waves[Math.max(0, i - 1)][0], r = waves[Math.min(N - 1, i + 1)][0]; waves[i][1] += ((l + r - 2 * waves[i][0]) * 260 - waves[i][0] * 26 - waves[i][1] * 1.5) * st; } for (const w of waves) w[0] = clamp(w[0] + w[1] * st * 2, -34, 34);
+          const y = (i) => top + waves[i][0] + Math.sin(i * .3 + s.t * 1.5) * 4; x.beginPath(); x.moveTo(0, s.h); for (let i = 0; i < N; i++) x.lineTo(i * 12, y(i)); x.lineTo(s.w, s.h); x.closePath(); x.fillStyle = 'rgb(159 190 72 / .5)'; x.fill(); x.strokeStyle = '#dfe88f'; x.lineWidth = 4; x.beginPath(); for (let i = 0; i < N; i++) x.lineTo(i * 12, y(i)); x.stroke();
+          drops = drops.filter((d) => { d.vy += 900 * s.dt; d.x += d.vx * s.dt; d.y += d.vy * s.dt; x.fillStyle = '#dfe88f'; x.beginPath(); x.arc(d.x, d.y, d.r, 0, TAU); x.fill(); return d.y < s.h; });
+        },
+        tap(a, b) { const i = clamp(Math.round(a / 12), 0, N - 1); for (let k = -4; k <= 4; k++) if (waves[i + k]) waves[i + k][1] += 420 * Math.cos(k * .35); for (let k = 0; k < 16; k++) drops.push({ x: a, y: Math.max(b, 0), vx: (R() - .5) * 420, vy: -200 - R() * 380, r: 2 + R() * 6 }); fly.forEach((f) => { f.vx += (R() - .5) * 600; f.vy -= R() * 400; }); },
+      };
+    },
+
     // Real coins: they fall, bounce, pile up and roll away from you
     coin() {
       let coins = [], cap = 40, wait = 0; const art = document.createElement('canvas'); art.width = art.height = 96;
@@ -99,7 +116,7 @@ globalThis.SCENES = (function () {
         init(w, h) { cap = Math.round(clamp(w / 15, 28, 84)); coins = []; for (let i = 0; i < cap * .7; i++) add(R() * w, h - 20 - R() * h * .3); },
         draw(x, s) {
           if ((wait -= s.dt) < 0) { wait = .8 + R() * 1.4; add(R() * s.w, -30); } const n = 2, dt = s.dt / n;
-          for (let k = 0; k < n; k++) { for (const c of coins) { c.vy += 900 * dt; if (s.near) { const ex = c.x - s.px, ey = c.y - s.py, d = Math.hypot(ex, ey) || 1; if (d < 95) { c.vx += ex / d * 2600 * dt; c.vy += (ey / d - .7) * 2600 * dt; } } c.x += c.vx * dt; c.y += c.vy * dt; c.a += c.vx / c.r * dt; if (c.y > s.h - c.r) { c.y = s.h - c.r; c.vy *= -.35; c.vx *= .985; } if (c.x < c.r) { c.x = c.r; c.vx = Math.abs(c.vx) * .5; } if (c.x > s.w - c.r) { c.x = s.w - c.r; c.vx = -Math.abs(c.vx) * .5; } }
+          for (let k = 0; k < n; k++) { for (const c of coins) { c.vy += 900 * dt; if (s.near) { const ex = c.x - s.px, ey = c.y - s.py, d = Math.hypot(ex, ey) || 1; if (d < 95) { c.vx += ex / d * 2600 * dt; c.vy += (ey / d - .7) * 2600 * dt; } } if (s.dx !== undefined) { const ex = c.x - s.dx, ey = c.y - s.dy, d = Math.hypot(ex, ey) || 1; if (d < 48) { c.vx += ex / d * 3000 * dt; c.vy -= 1500 * dt; } } c.x += c.vx * dt; c.y += c.vy * dt; c.a += c.vx / c.r * dt; if (c.y > s.h - c.r) { c.y = s.h - c.r; c.vy *= -.35; c.vx *= .985; } if (c.x < c.r) { c.x = c.r; c.vx = Math.abs(c.vx) * .5; } if (c.x > s.w - c.r) { c.x = s.w - c.r; c.vx = -Math.abs(c.vx) * .5; } }
             for (let i = 0; i < coins.length; i++) for (let j = i + 1; j < coins.length; j++) { const a = coins[i], b = coins[j], ex = b.x - a.x, m = a.r + b.r; if (ex > m || ex < -m) continue; const ey = b.y - a.y, d = Math.hypot(ex, ey); if (d >= m || !d) continue; const nx = ex / d, ny = ey / d, o = (m - d) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o; const v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (v < 0) { const q = v * .62; a.vx += nx * q; a.vy += ny * q; b.vx -= nx * q; b.vy -= ny * q; } } }
           for (const c of coins) { x.save(); x.translate(c.x, c.y); x.rotate(c.a); x.drawImage(art, -c.r * 1.12, -c.r * 1.12, c.r * 2.24, c.r * 2.24); x.restore(); }
         },
@@ -113,13 +130,17 @@ globalThis.SCENES = (function () {
 globalThis.stageScene = function (el, name) {
   'use strict';
   const still = matchMedia('(prefers-reduced-motion: reduce)'), c = document.createElement('canvas'), x = c.getContext('2d'), sc = SCENES[name](); c.className = 'scene'; c.setAttribute('aria-hidden', 'true'); el.prepend(c);
-  let w = 0, h = 0, px = -999, py = -999, near = false, last = 0, k = 1, slow = 0, quiet = 0;
-  function size() { const W = el.clientWidth, H = el.clientHeight; if (!W || (W === w && Math.abs(H - h) < 3)) return; w = W; h = H; k = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(3.2e6 / (w * h))); c.width = Math.round(w * k); c.height = Math.round(h * k); sc.init(w, h); if (still.matches) paint(0); }
+  let ch = 0, off = 0, w = 0, h = 0, px = -999, py = -999, near = false, last = 0, k = 1, slow = 0, quiet = 0;
+  function size() { const W = el.clientWidth, H = el.clientHeight; const tall = still.matches ? H : Math.min(H, innerHeight + 360); if (!W || (W === w && Math.abs(H - h) < 3 && tall <= ch + 90)) return; w = W; h = H; ch = tall; off = 0; k = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(3.2e6 / (w * ch))); c.width = Math.round(w * k); c.height = Math.round(ch * k); c.style.height = ch + 'px'; sc.init(w, h); if (still.matches) paint(0); }
   new ResizeObserver(size).observe(el); size();
   el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; near = true; quiet = 2.5; }, { passive: true });
   el.addEventListener('pointerleave', () => { near = false; });
   el.addEventListener('click', (e) => { if (still.matches || e.target.closest('button, a, input, .label, .toy, figure, dialog')) return; const r = el.getBoundingClientRect(); sc.tap(e.clientX - r.left, e.clientY - r.top); });
-  function paint(dt) { x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, w, h); sc.draw(x, { w, h, t: last / 1000, dt, px, py, near, scroll: still.matches ? 0 : scrollY }); }
+  // Only the part near the screen is painted: the canvas slides along inside a tall band
+  function slide() { if (ch >= h) { off = 0; } else { const top = -el.getBoundingClientRect().top; if (top < off + 20 || top + innerHeight > off + ch - 20) off = Math.round(Math.max(0, Math.min(h - ch, top - (ch - innerHeight) / 2))); } const v = `translateY(${off}px)`; if (c.style.transform !== v) c.style.transform = v; }
+  function paint(dt) { slide(); x.setTransform(k, 0, 0, k, 0, -off * k); x.clearRect(0, off, w, ch); sc.draw(x, { w, h, t: last / 1000, dt, px, py, near, scroll: still.matches ? 0 : scrollY, ...guest() }); }
+  // Dilly is solid too: he kicks coins and nudges whatever floats by
+  function guest() { const d = globalThis.DILLY?.d; if (still.matches || !d || !DILLY.up) return {}; const r = el.getBoundingClientRect(), a = d.x + 30 - r.left, b = d.y + 48 - r.top; return b > -60 && b < h + 60 ? { dx: a, dy: b } : {}; }
   function frame(now) { if (still.matches || !w) return; const gap = now - last; if (gap < (slow > 20 ? 48 : 15)) return; const dt = Math.min(.05, gap / 1000); last = now; if ((quiet -= dt) < 0 && !matchMedia('(hover: hover)').matches) near = false; const a = performance.now(); paint(dt); slow = Math.max(0, slow + (performance.now() - a > 9 ? 1 : -1)); }
   return { frame, night: sc.night };
 };
