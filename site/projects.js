@@ -33,8 +33,8 @@ globalThis.PROJECTS = [
     id: 'chase',
     says: {"en": "If anyone asks: the shiny one, please.", "nl": "Als iemand het vraagt: die glimmende, graag."},
     points: {
-      en: ["Search by name, number or set", "Links to PriceCharting, Cardmarket and TCGplayer under each photo", "Pick the exact version, such as reverse holo", "Short help for people buying their first card", "No account needed"],
-      nl: ["Zoek op naam, nummer of set", "Links naar PriceCharting, Cardmarket en TCGplayer onder elke foto", "Kies de juiste versie, zoals reverse holo", "Korte uitleg voor wie zijn eerste kaart koopt", "Geen account nodig"],
+      en: ["Search by name, number or set", "Links to PriceCharting, Cardmarket and TCGplayer under each photo", "Pick the exact version, such as reverse holo", "Short help for people buying their first card", "Your list on every device, without an account"],
+      nl: ["Zoek op naam, nummer of set", "Links naar PriceCharting, Cardmarket en TCGplayer onder elke foto", "Kies de juiste versie, zoals reverse holo", "Korte uitleg voor wie zijn eerste kaart koopt", "Je lijst op al je toestellen, zonder account"],
     },
     name: 'Chaselist', band: '#24356b', ink: '#ffffff',
     platform: { nl: 'Browser, op pc en telefoon', en: 'Browser, on computer and phone' },
@@ -42,7 +42,7 @@ globalThis.PROJECTS = [
       nl: 'Maak een wishlist van Pokémonkaarten en deel ze met één link. Bij elke kaart staan een foto en prijzen van drie sites, zodat ook wie er niets van kent het juiste cadeau koopt.',
       en: 'Make a wishlist of Pokémon cards and share it with one link. Every card has a photo and prices from three sites, so even someone who knows nothing about them buys the right gift.',
     },
-    links: [{ nl: 'Maak een wishlist', en: 'Make a wishlist', url: 'https://misterpicklestudios.github.io/ChaseList/' }],
+    links: [{ nl: 'Maak een wishlist', en: 'Make a wishlist', url: 'https://chaselist.misterpicklesstudios.workers.dev/' }],
     type: 'wide',
     shots: [
       { file: 'chaselist-home', w: 974, h: 745, nl: 'De startpagina met echte kaarten', en: 'The front page with real cards' },
