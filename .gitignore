@@ -1,0 +1,4 @@
+node_modules/
+steam/desktop/game/
+steam/desktop/build/
+__pycache__/

@@ -1,0 +1,19 @@
+{
+  "name": "earth-is-hungry",
+  "productName": "Earth Is Hungry",
+  "version": "0.1.0",
+  "description": "Feed the Earth until it is alive again.",
+  "author": "Mister Pickle Studios",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "copy": "node copy.js",
+    "start": "npm run copy && electron .",
+    "windows": "npm run copy && electron-packager . \"Earth Is Hungry\" --platform=win32 --arch=x64 --out=build --overwrite --asar --icon=icon.ico --ignore=\"^/build\" --app-copyright=\"Mister Pickle Studios\"",
+    "linux": "npm run copy && electron-packager . \"Earth Is Hungry\" --platform=linux --arch=x64 --out=build --overwrite --asar --ignore=\"^/build\""
+  },
+  "devDependencies": {
+    "@electron/packager": "^19.0.0",
+    "electron": "^39.2.0"
+  }
+}

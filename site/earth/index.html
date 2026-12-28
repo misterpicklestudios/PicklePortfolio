@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earth Is Hungry: feed the Earth until it is alive again</title>
+<meta name="description" content="A long incremental game with real automation and no resets. Feed a burnt, grumpy Earth until the seas return and the whales come home.">
+<meta property="og:title" content="Earth Is Hungry"><meta property="og:description" content="The Earth is burnt, grumpy and very hungry. You have a spoon."><meta property="og:image" content="https://misterpicklestudios.github.io/PicklePortfolio/earth/img/cover.webp">
+<meta name="theme-color" content="#0a1720"><link rel="icon" href="img/icon.png">
+<style>
+@font-face { font-family: Jersey; src: url(fonts/jersey.woff2) format('woff2'); } @font-face { font-family: Figtree; font-weight: 300 900; src: url(fonts/figtree.woff2) format('woff2'); }
+:root { --ink: #1b1420; --paper: #fdf0d2; --tomato: #d83a26; --butter: #ffd34d; } * { box-sizing: border-box; margin: 0; } html { scroll-behavior: smooth; } body { font: 500 1.1rem/1.55 Figtree, system-ui, sans-serif; background: #0a1720; color: var(--paper); overflow-x: clip; }
+h1, h2, h3 { font-family: Jersey, monospace; font-weight: 400; line-height: .9; text-wrap: balance; } h2 { font-size: clamp(2.6rem, 6vw, 4rem); } h3 { font-size: 2rem; } :focus-visible { outline: 4px solid var(--butter); outline-offset: 3px; } a { color: var(--butter); } ul { padding: 0; list-style: none; }
+.hero { position: relative; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; overflow: hidden; } #sky { position: absolute; left: 0; top: 0; image-rendering: pixelated; } #toss { all: unset; position: absolute; inset: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } .hero > *:not(#sky, #toss) { position: relative; pointer-events: none; } .hero a { pointer-events: auto; }
+nav { padding: 1.2rem clamp(1rem, 5vw, 4rem); } nav a { font-weight: 700; text-decoration: none; } nav a:hover { text-decoration: underline; } .say { align-self: center; padding: 0 clamp(1rem, 5vw, 4rem) 4rem; width: min(100%, 46rem); display: grid; gap: 1.5rem; justify-items: start; }
+h1 { font-size: clamp(4.4rem, 11vw, 9.5rem); line-height: .74; color: var(--butter); -webkit-text-stroke: .12em var(--ink); paint-order: stroke fill; filter: drop-shadow(0 .05em 0 var(--ink)); } h1 span { display: block; color: #fff6e0; font-size: 1.38em; } .say p { font-size: clamp(1.15rem, 1.8vw, 1.4rem); max-width: 30ch; line-height: 1.4; text-shadow: 0 0 12px #0a1720, 0 2px #0a1720; }
+.btns { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; } .btn { background: var(--tomato); color: #fff; border: 4px solid var(--ink); box-shadow: 0 0 0 3px var(--paper); padding: .8rem 1.5rem; font-weight: 800; text-decoration: none; } .btn:hover { background: #b92e1c; } .soon { font-weight: 700; padding: .8rem 1rem; }
+section { padding: clamp(3.5rem, 8vw, 7rem) clamp(1rem, 5vw, 4rem); } .in { max-width: 82rem; margin: auto; display: grid; gap: clamp(1.8rem, 4vw, 3.2rem); } .paper { background: var(--paper); color: var(--ink); } .paper a { color: #a02616; } .duo { grid-template-columns: 1fr 1.6fr; align-items: center; } .duo.flip { grid-template-columns: 1.6fr 1fr; } .duo p { margin-top: 1.1rem; max-width: 48ch; }
+img { display: block; max-width: 100%; height: auto; } .shot { border: 4px solid var(--ink); } .dark .shot { border-color: var(--paper); } .kitchens { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; } .kitchens li { display: grid; gap: .5rem; justify-items: center; text-align: center; font-weight: 700; line-height: 1.25; } .kitchens img, .folk img { image-rendering: pixelated; } .kitchens img { width: 5.5rem; } .kitchens span { font-weight: 500; font-size: .98rem; }
+.folk { display: flex; flex-wrap: wrap; gap: 1.2rem 1.6rem; } .folk img { width: 4rem; } footer { padding: 2.5rem clamp(1rem, 5vw, 4rem) 3.5rem; border-top: 4px solid #22404e; } footer p { max-width: 82rem; margin: 0 auto .4rem; font-size: 1rem; }
+@media (max-width: 60rem) { .duo, .duo.flip { grid-template-columns: 1fr; } .flip .shot { order: 2; } .kitchens { grid-template-columns: repeat(3, 1fr); } .say { align-self: end; padding-bottom: 2.2rem; } }
+</style>
+</head>
+<body>
+<header class="hero"><canvas id="sky"></canvas><button id="toss" type="button" aria-label="Toss food to the Earth"></button>
+  <nav><a href="../">← Mister Pickle Studios</a></nav>
+  <div class="say"><h1>EARTH IS<span>HUNGRY</span></h1><p>It is burnt, grumpy and has not eaten in four hundred years. Go on, toss it something.</p><div class="btns"><a class="btn" href="play/">Play it free</a><span class="soon">No download, no account</span></div></div>
+</header>
+<main>
+<section class="paper"><div class="in duo"><div><h2>The planet is the progress bar</h2><p>Cracks close. Water fills the real coastlines. Forests climb over the horizon and, much later, lights come on at night. Everything you feed the Earth changes the Earth on your screen.</p></div><img class="shot" src="img/oceans.webp" width="1440" height="810" alt="A half-healed Earth with brown land, new oceans and three kitchens in orbit"></div></section>
+<section class="dark"><div class="in"><h2>Six kitchens that feed each other</h2><ul class="kitchens" id="k"></ul><div class="duo flip" style="display:grid;gap:inherit"><img class="shot" src="img/cookbook.webp" width="1440" height="810" alt="The cookbook with recipes such as Order clerk and Party planner" loading="lazy"><div><h3>Automate all of it</h3><p>Algae needs compost and water. A village needs nearly everything. Decide how much goes to the Earth now and how much stays in the chain, then hire foremen, a robot waiter and an order clerk to run the place.</p></div></div></div></section>
+<section class="paper"><div class="in duo"><div><h2>No resets. Ever.</h2><p>There is no prestige button. Orders keep coming, boons stack forever, and once the Earth is habitable it simply keeps overgrowing. Close the game and the kitchens keep cooking.</p></div><img class="shot" src="img/orders.webp" width="1440" height="810" alt="Choosing one of three boons after finishing an order" loading="lazy"></div></section>
+<section class="dark"><div class="in"><h2>Welcome everyone home</h2><p style="max-width:55ch">Sixteen residents return as the planet heals, from the first earthworm to a child who asks what the old sky looked like.</p><div class="folk" id="f"></div><img class="shot" src="img/home.webp" width="1440" height="810" alt="A healthy Earth with trees, houses and all sixteen residents" loading="lazy"><div class="btns"><a class="btn" href="play/">Play it free</a><span class="soon">No download, best on a computer</span></div></div></section>
+</main>
+<footer><p>Earth Is Hungry is an early version. Balance, art and sound will change, and saves may too.</p><p>Made by <a href="../">Mister Pickle Studios</a>. Coastlines from Natural Earth.</p></footer>
+<script src="play/core.js"></script><script src="play/world.js"></script>
+<script>
+(() => {
+  const C = EarthCore, $ = (q) => document.querySelector(q), img = (k, alt) => { const i = new Image(); i.src = EarthWorld.url(k); i.alt = alt; return i; };
+  C.FOODS.forEach((f) => { const l = document.createElement('li'), s = document.createElement('span'); s.textContent = 'Heals: ' + f.vital.toLowerCase(); l.append(img('m_' + f.id, ''), f.machine, s); $('#k').append(l); }); C.RESIDENTS.forEach((r) => $('#f').append(img(r.id, r.name)));
+  const w = EarthWorld.make($('#sky')), hero = $('.hero'), st = { vital: [.12, 0, 0, 0, 0, 0], own: [1, 0, 0, 0, 0, 0], busy: [1, 1, 1, 1, 1, 1], back: [], feast: false, burp: 0 }; let fed = 0, seen = true;
+  const size = () => { const W = hero.clientWidth, H = hero.clientHeight, s = W < 960; w.size(W, H, s ? { x: 0, y: 40, w: W, h: H * .54 } : { x: W * .42, y: 0, w: W * .58, h: H }); }; size(); addEventListener('resize', size);
+  addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); w.look(e.clientX - r.left, e.clientY - r.top); }, { passive: true });
+  $('#toss').addEventListener('click', (e) => { const r = hero.getBoundingClientRect(), i = Math.min(5, Math.floor(fed / 5)), m = w.mouth(); w.send(i, e.detail ? w.at(e.clientX - r.left, e.clientY - r.top) : w.at(m.x, m.y + m.r), true); fed++; st.vital = st.vital.map((_, k) => Math.min(1, Math.max(k ? 0 : .12, (fed - k * 4) / 14))); st.own = st.own.map((_, k) => fed > k * 5 ? 5 : k ? 0 : 1); st.back = C.RESIDENTS.filter((q) => st.vital[q.v] >= q.at).map((q) => q.id); });
+  new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(hero); let last = 0; (function loop(t) { if (seen && !document.hidden && t - last > 30) { last = t; w.draw(t, st); } requestAnimationFrame(loop); })(0);
+})();
+</script>
+</body>
+</html>

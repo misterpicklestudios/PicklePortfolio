@@ -9,10 +9,13 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     for w,hh,n in((1280,860,'d'),(390,844,'m')):
         g=b.new_page(viewport=dict(width=w,height=hh),locale='nl-BE');e=[];g.on('pageerror',lambda x:e.append(str(x)));g.on('response',lambda r:r.status>399 and e.append(r.url));g.goto(f'http://127.0.0.1:{s.server_port}/');g.wait_for_selector('#mascot svg')
-        expect(g.locator('html')).to_have_attribute('lang','en'); expect(g.locator('#contents')).to_have_text('Contents: 4 projects')
+        expect(g.locator('html')).to_have_attribute('lang','en'); expect(g.locator('#contents')).to_have_text('Contents: 5 projects')
         g.locator('#mascot').click(); g.wait_for_timeout(430); g.screenshot(path=f'{out}/v-{n}-hero.png')
-        for a in ('clever','chase','display','coin'):
+        for a in ('earth','clever','chase','display','coin'):
             t=g.locator('#'+a); t.scroll_into_view_if_needed(); g.wait_for_timeout(900); t.locator('.buddy').click()
+            if a=='earth':
+                for _ in range(32): t.locator('.globe').click(position=dict(x=60,y=300),no_wait_after=True)
+                expect(t.locator('.result')).to_have_text('I am alive again!'); g.wait_for_timeout(1500)
             if a=='clever':
                 t.locator('input').fill('1990'); t.get_by_label('+1').click(); t.get_by_text('Lock it in').click(); expect(t.locator('.result')).to_have_text('Spot on!')
             if a=='chase': t.locator('.card').nth(0).click(); t.locator('.card').nth(2).click(); expect(t.locator('.result')).to_contain_text('2 cards on your list, together about €227')
@@ -53,4 +56,13 @@ with sync_playwright() as p:
         expect(g.locator('.g-card')).to_contain_text('awake'); g.wait_for_timeout(400); g.screenshot(path=f'{out}/v-{n}-end.png'); g.locator('.g-card .btn').click()
         g.reload(); assert g.evaluate(core+'.s.done') and g.evaluate(core+'.s.sky')==8
         g.locator('.tabs a').first.click(); expect(g.locator('#projects')).to_be_visible(); g.evaluate("()=>{const s=JSON.parse(localStorage['pickle.game']);s.at-=4*3600e3;s.up.snail=2;localStorage['pickle.game']=JSON.stringify(s)}"); g.locator('.tabs a').nth(1).click(); expect(g.locator('.g-card')).to_contain_text('away'); g.locator('.g-card .btn').click(); assert not e,e
+        # Earth Is Hungry: its page, and the game from the first toss to a habitable planet
+        g.goto(f'http://127.0.0.1:{s.server_port}/earth/'); g.wait_for_timeout(500); g.locator('#toss').click(position=dict(x=w-60,y=200)); assert g.evaluate('document.documentElement.scrollWidth-innerWidth')<=0; g.screenshot(path=f'{out}/v-{n}-earth-page.png')
+        g.locator('.btn').first.click(); g.wait_for_selector('.machine'); g.wait_for_timeout(600); core='EARTH.core'; feed=lambda: g.locator('#feed').click(position=dict(x=70,y=60))
+        for _ in range(4): feed()
+        assert g.evaluate(core+'.s.total')>=4; g.evaluate(core+'.s.hearts=1e4;'+core+'.s.total=1e4'); g.locator('.buy').first.click(); assert g.evaluate(core+'.s.own[0]')==1; expect(g.locator('.machine')).to_have_count(2)
+        g.locator('.tabs button').nth(1).click(); g.locator('.recipe').first.click(); assert g.evaluate(core+'.s.book.length')==1
+        g.evaluate("EARTH.core.s.orders=[{k:'own',i:0,n:1}]"); g.locator('.ticket.done').click(); g.locator('.pickme').first.click(); assert g.evaluate("Object.keys(EARTH.core.s.boon).length")==1
+        g.evaluate("EARTH.core.s.fed=[1e14,1e14,1e13,1e13,1e13,1e13]"); expect(g.locator('dialog')).to_contain_text('habitable again'); g.locator('dialog .go').click(); g.locator('.tabs button').nth(2).click(); expect(g.locator('.album .got')).to_have_count(16)
+        g.reload(); assert g.evaluate(core+'.s.home') and g.evaluate(core+'.s.own[0]')>=1; assert not e,e
     print('all good')

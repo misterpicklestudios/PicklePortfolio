@@ -4,6 +4,29 @@
 // links: the first one becomes the main button. A project without links shows "soon" instead.
 globalThis.PROJECTS = [
   {
+    id: 'earth',
+    says: {"en": "One spoon for me, one spoon for the planet.", "nl": "Een lepel voor mij, een lepel voor de planeet."},
+    points: {
+      en: ["A living pixel Earth that heals as you feed it", "Six kitchens in orbit that supply each other", "Foremen, a robot waiter and an order clerk do the work", "Orders and boons without an end, and no resets", "Sixteen residents that come home"],
+      nl: ["Een levende pixelaarde die geneest terwijl je ze voedt", "Zes keukens in de ruimte die elkaar bevoorraden", "Voormannen, een robotkelner en een bediende doen het werk", "Bestellingen en bonussen zonder einde, en nooit opnieuw beginnen", "Zestien bewoners die thuiskomen"],
+    },
+    name: 'Earth Is Hungry', band: '#17465a', ink: '#ffffff',
+    platform: { nl: 'Browser, gratis (vroege versie)', en: 'Browser, free (early version)' },
+    text: {
+      nl: 'De aarde is verbrand, chagrijnig en heeft honger. Voed ze tot de zeeën terugkomen, de bossen groeien en de walvissen weer thuis zijn. Een lange incremental met echte automatisering.',
+      en: 'The Earth is burnt, grumpy and hungry. Feed it until the seas return, the forests grow and the whales come home. A long incremental with real automation.',
+    },
+    links: [{ nl: 'Speel de vroege versie', en: 'Play the early version', url: 'earth/play/' }, { nl: 'Bekijk de pagina', en: 'Visit the page', url: 'earth/' }],
+    type: 'wide',
+    shots: [
+      { file: 'earth-feast', w: 1440, h: 810, nl: 'Een feestmaal: alles telt meer', en: 'A feast: everything counts for more' },
+      { file: 'earth-hungry', w: 1440, h: 810, nl: 'Het begin: droog, gebarsten en boos', en: 'The start: dry, cracked and cross' },
+      { file: 'earth-oceans', w: 1440, h: 810, nl: 'De oceanen komen terug', en: 'The oceans return' },
+      { file: 'earth-orders', w: 1440, h: 810, nl: 'Kies een bonus na elke bestelling', en: 'Pick a boon after every order' },
+      { file: 'earth-home', w: 1440, h: 810, nl: 'Opnieuw bewoonbaar', en: 'Habitable again' },
+    ],
+  },
+  {
     id: 'clever',
     says: {"en": "I always get the solitaire. I never get the year.", "nl": "De patience lukt altijd. Het jaartal nooit."},
     points: {
