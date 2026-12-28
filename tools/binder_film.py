@@ -15,7 +15,12 @@ def table(card, seed, size=(1280, 960)):
     return t.filter(ImageFilter.GaussianBlur(.8))
 def fill(p, sets):
     p.evaluate("""async (sets) => { for (const [id, part, every] of sets) { const s = await Store.setOf(id), o = { ['b:' + id]: 'master' }; s.cards.forEach((c, i) => { const v = Core.versions(c).filter((x) => !x.grand); if ((i * 7919) % 100 < part) o[`c:${c.id}|${v[0].key}`] = 1; if (v[1] && (i * 104729) % 100 < every) o[`c:${c.id}|${v[1].key}`] = 1; }); Store.set(o); } const d = Date.now(); Store.set(Object.fromEntries([610, 655, 640, 702, 760, 748, 820, 905].map((x, i) => ['w:' + new Date(d - (8 - i) * 864e5 * 3).toISOString().slice(0, 10), x]))); }""", sets); p.wait_for_timeout(1500)
-def ready(p): p.wait_for_function("[...document.images].filter(i=>i.getBoundingClientRect().top<innerHeight&&i.getBoundingClientRect().left<innerWidth).every(i=>i.complete)", timeout=30000); p.wait_for_timeout(900)
+def until(p, js, tries=60):
+    for _ in range(tries):
+        if p.evaluate(js): return True
+        p.wait_for_timeout(500)
+    return False
+def ready(p): until(p, "[...document.images].filter(i=>i.getBoundingClientRect().top<innerHeight&&i.getBoundingClientRect().left<innerWidth).every(i=>i.complete)"); p.wait_for_timeout(900)
 SETS = [['sv03.5', 74, 52], ['base1', 40, 0], ['swsh7', 34, 20], ['sv08.5', 58, 30], ['sv08', 45, 25]]
 table('sv/sv03.5/025', 3).save(out / 'cam.jpg', quality=92); (out / 'cam.mjpeg').write_bytes((out / 'cam.jpg').read_bytes() * 30)
 with sync_playwright() as pw:
@@ -40,7 +45,7 @@ with sync_playwright() as pw:
     good = 0; test = {'sv/sv03.5/006': 'Charizard ex', 'sv/sv03.5/133': 'Eevee', 'sv/sv03.5/199': 'Charizard ex', 'base/base1/4': 'Charizard', 'base/base1/58': 'Pikachu', 'swsh/swsh7/215': 'Umbreon VMAX', 'sv/sv08/238': 'Pikachu ex', 'sv/sv03.5/143': 'Snorlax', 'swsh/swsh3/136': 'Furret', 'sv/sv03.5/007': 'Squirtle', 'base/base1/2': 'Blastoise', 'sv/sv08.5/161': 'Umbreon ex'}
     for i, (card, name) in enumerate(test.items()):
         table(card, i + 20).save('raw/one.jpg', quality=88); f.evaluate("document.querySelector('.result').replaceChildren()"); f.locator('input[type=file]').set_input_files('raw/one.jpg')
-        try: f.wait_for_function("document.querySelector('.hitcard h2') || /Not sure|not ready/.test(document.querySelector('.result').textContent)", timeout=60000); got = f.locator('.result').inner_text().split('\n')
+        try: assert until(f, "!!document.querySelector('.hitcard h2') || /Not sure|not ready/.test(document.querySelector('.result').textContent)", 100); got = f.locator('.result').inner_text().split('\n')
         except Exception: got = ['nothing']
         ok = name in got; good += ok
         if not ok: note(f'{card}: expected {name}, got {got[:3]}')
