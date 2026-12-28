@@ -56,6 +56,21 @@ globalThis.TOYS = (function () {
       })), line, h('p', { class: 'fine' }, t.note));
     },
 
+    // One page of a binder: tap an empty pocket and a card slides in
+    binder(box, l) {
+      const t = l === 'nl' ? { hint: 'Tik op een leeg vakje.', left: (n) => `Nog ${n} te gaan.`, all: 'Blad compleet!', again: 'Leeg het blad' } : { hint: 'Tap an empty pocket.', left: (n) => `${n} to go.`, all: 'Page complete!', again: 'Empty the page' };
+      const line = h('p', { class: 'result', role: 'status' }, t.hint), C = ['#ff9d5c', '#7fb2ea', '#b18cff', '#8fd06a', '#ffd34d', '#ff8fa8', '#7fd8c3', '#e5b07a', '#c9d7f2'];
+      const page = h('div', { class: 'sleeves' }), again = h('button', { type: 'button', class: 'mute', onclick: () => fill([1, 4, 6]) }, t.again);
+      function fill(on) {
+        page.replaceChildren(...C.map((c, i) => {
+          const b = h('button', { type: 'button', class: 'sleeve', 'aria-pressed': String(on.includes(i)), 'aria-label': `00${i + 1}`, style: `--bg:${c}` }, h('b', {}, `00${i + 1}`)), pic = document.createElement('span');
+          pic.innerHTML = `<svg viewBox="0 0 60 82" aria-hidden="true"><rect x="8" y="14" width="44" height="34" rx="3" fill="#fffdf2"/><g transform="translate(30 31) rotate(${i * 40 - 160})"><rect x="-6" y="-13" width="12" height="26" rx="6" fill="#5f9e2f" stroke="#16321c" stroke-width="2.500"/><circle cx="-2" cy="-4" r="1.400"/><circle cx="3" cy="-4" r="1.400"/></g><path d="M10 57h34M10 66h26" stroke="#16321c55" stroke-width="4" stroke-linecap="round"/></svg>`; b.append(pic);
+          b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); const n = page.querySelectorAll('[aria-pressed=false]').length; line.textContent = n ? t.left(n) : t.all; line.classList.toggle('won', !n); }); return b;
+        })); line.textContent = t.hint; line.classList.remove('won');
+      }
+      fill([1, 4, 6]); box.append(page, h('div', { class: 'under' }, line, again));
+    },
+
     // A mixer: the bars dance as loud as you set them
     display(box, l) {
       const t = l === 'nl' ? { hint: 'Schuif aan de volumes.', apps: ['Totaal', 'Game', 'Muziek', 'Voice'], mute: 'Dempen', un: 'Geluid aan' } : { hint: 'Drag the volumes.', apps: ['Master', 'Game', 'Music', 'Voice'], mute: 'Mute', un: 'Unmute' };

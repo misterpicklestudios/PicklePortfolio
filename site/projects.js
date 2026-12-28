@@ -75,6 +75,28 @@ globalThis.PROJECTS = [
     ],
   },
   {
+    id: 'binder',
+    says: {"en": "Do not ask what I paid for number seven.", "nl": "Vraag niet wat ik voor nummer zeven betaalde."},
+    points: {
+      en: ["Set, master set and grandmaster set with stamped promos", "Tick a card and it slides into its own pocket", "Scan cards with your phone camera", "Phone and PC stay in step while you scan", "See what your cards are worth, and what the rest would cost"],
+      nl: ["Set, master set en grandmaster set met gestempelde promo’s", "Vink een kaart aan en ze schuift in haar vakje", "Scan kaarten met de camera van je telefoon", "Telefoon en pc lopen gelijk terwijl je scant", "Wat je kaarten waard zijn, en wat de rest zou kosten"],
+    },
+    name: 'Binderful', band: '#0f4a47', ink: '#ffffff',
+    platform: { nl: 'App voor telefoon en pc, installeer vanuit je browser', en: 'App for phone and computer, install it from your browser' },
+    text: {
+      nl: 'Je Pokémonkaarten in een map waar je echt door bladert. Wat je hebt zit in kleur in zijn vakje, wat je mist blijft leeg. Scan een kaart met je telefoon en ze schuift op je pc in de map.',
+      en: 'Your Pokémon cards in a binder you can really leaf through. What you have sits in its pocket in colour, what you miss stays empty. Scan a card with your phone and it slides into the binder on your PC.',
+    },
+    links: [{ nl: 'Open je map', en: 'Open your binder', url: 'https://binderful.misterpicklesstudios.workers.dev/' }],
+    type: 'wide',
+    shots: [
+      { file: 'binder-clip', clip: true, w: 960, h: 608, nl: 'Vakjes vullen en bladeren, met voorbeeldkaarten', en: 'Filling pockets and turning pages, with sample cards' },
+      { file: 'binder-book', w: 1280, h: 810, nl: 'De master set, met wat je nog mist', en: 'The master set, with what is still missing' },
+      { file: 'binder-phone', w: 1280, h: 810, nl: 'Scannen, bladeren en versies op je telefoon', en: 'Scanning, leafing and versions on your phone' },
+      { file: 'binder-shelf', w: 1280, h: 810, nl: 'Je kast met mappen en de totale waarde', en: 'Your shelf of binders and the total value' },
+    ],
+  },
+  {
     id: 'display',
     says: {"en": "Louder. No, the other one. Louder!", "nl": "Luider. Nee, die andere. Luider!"},
     points: {

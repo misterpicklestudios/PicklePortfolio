@@ -1,6 +1,7 @@
 // What just came out. Newest first; the page works out "3 hours ago" by itself and puts the first one in the hero.
 // at: moment with time zone. on: project id (colour and "last update" on its label), 'game' for Out of the Jar, 'site' for the website itself.
 globalThis.NEWS = [
+  { at: '2026-12-28T19:02:00+01:00', on: 'binder', big: true, url: 'https://binderful.misterpicklesstudios.workers.dev/', en: ['Binderful is out', 'Your Pokémon cards in a binder. Scan them with your phone and watch the pockets fill up on your PC.'], nl: ['Binderful is uit', 'Je Pokémonkaarten in een map. Scan ze met je telefoon en zie de vakjes op je pc vollopen.'] },
   { at: '2026-12-28T16:07:00+01:00', on: 'site', url: '#earth', en: ['Moving pictures', 'Short clips from inside the projects, and this shelf with news.'], nl: ['Bewegend beeld', 'Korte filmpjes uit de projecten zelf, en deze plank met nieuws.'] },
   { at: '2026-12-28T08:24:00+01:00', on: 'earth', big: true, url: 'earth/play/', en: ['Earth Is Hungry 0.2', 'Seasons, weather and falling stars. You can also spin the planet and stroke it.'], nl: ['Earth Is Hungry 0.2', 'Seizoenen, weer en vallende sterren. Je kan de planeet nu ook draaien en aaien.'] },
   { at: '2026-12-28T06:38:00+01:00', on: 'game', url: '#game', en: ['Out of the Jar gets scenery', 'Every place is painted now, with guests that hop off happy and sound if you want it.'], nl: ['Out of the Jar krijgt decor', 'Elke plek is nu geschilderd, met gasten die blij weghuppelen en geluid als je wil.'] },

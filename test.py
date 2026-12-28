@@ -9,11 +9,11 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     for w,hh,n in((1280,860,'d'),(390,844,'m')):
         g=b.new_page(viewport=dict(width=w,height=hh),locale='nl-BE');e=[];g.on('pageerror',lambda x:e.append(str(x)));g.on('response',lambda r:r.status>399 and e.append(r.url));g.goto(f'http://127.0.0.1:{s.server_port}/');g.wait_for_selector('#mascot svg')
-        expect(g.locator('html')).to_have_attribute('lang','en'); expect(g.locator('#contents')).to_have_text('Contents: 5 projects')
+        expect(g.locator('html')).to_have_attribute('lang','en'); expect(g.locator('#contents')).to_have_text('Contents: 6 projects')
         expect(g.locator('#fresh time')).to_contain_text('ago'); assert g.locator('.njar').count()==g.evaluate('NEWS.length') and g.evaluate("[...document.querySelectorAll('.ntag')].every(e=>e.getBoundingClientRect().height+20<e.parentElement.getBoundingClientRect().height)")
         assert g.locator('.way').count()==g.evaluate('CONTACT.filter(c=>c.url).length'); g.locator('#news').scroll_into_view_if_needed(); g.wait_for_timeout(400); g.screenshot(path=f'{out}/v-{n}-news.png'); g.evaluate('scrollTo(0,0)')
         g.locator('#mascot').click(); g.wait_for_timeout(430); g.screenshot(path=f'{out}/v-{n}-hero.png')
-        for a in ('earth','clever','chase','display','coin'):
+        for a in ('earth','clever','chase','binder','display','coin'):
             t=g.locator('#'+a); t.scroll_into_view_if_needed(); g.wait_for_timeout(900); t.locator('.buddy').click()
             if a=='earth':
                 for _ in range(32): t.locator('.globe').click(position=dict(x=60,y=300),no_wait_after=True)
@@ -21,20 +21,23 @@ with sync_playwright() as p:
             if a=='clever':
                 t.locator('input').fill('1990'); t.get_by_label('+1').click(); t.get_by_text('Lock it in').click(); expect(t.locator('.result')).to_have_text('Spot on!')
             if a=='chase': t.locator('.card').nth(0).click(); t.locator('.card').nth(2).click(); expect(t.locator('.result')).to_contain_text('2 cards on your list, together about €227')
+            if a=='binder':
+                for i in (0,2,3,5,7,8): t.locator('.sleeve').nth(i).click()
+                expect(t.locator('.result')).to_have_text('Page complete!')
             if a=='display':
                 seen={t.locator('.eq').evaluate("e=>[...e.children].map(x=>x.style.transform).join()") for _ in range(6) if not g.wait_for_timeout(130)}; print('moments',len(seen)); assert len(seen)>3; t.locator('.fader input').nth(1).fill('100'); expect(t.locator('.mixer output').nth(1)).to_have_text('100')
             if a=='coin':
                 for _ in range(36): t.locator('button.coin').click(no_wait_after=True)
                 t.locator('.buy').nth(1).click(); expect(t.locator('.bank')).to_contain_text('+1 per second'); g.wait_for_timeout(1200)
             t.evaluate('e=>scrollTo({top:e.offsetTop-60,behavior:"instant"})'); g.wait_for_timeout(500); g.screenshot(path=f'{out}/v-{n}-{a}.png')
-        d=g.locator('#clever .story'); d.locator('summary').click(); expect(d).to_contain_text('500 deals'); assert g.locator('.story').count()==5 and g.locator('.tell a').count()==10; expect(g.locator('#about')).to_contain_text('I am a pickle'); g.locator('#about').scroll_into_view_if_needed(); g.wait_for_timeout(500); g.screenshot(path=f'{out}/v-{n}-about.png'); assert not g.evaluate('VISITS.on')
+        d=g.locator('#clever .story'); d.locator('summary').click(); expect(d).to_contain_text('500 deals'); assert g.locator('.story').count()==6 and g.locator('.tell a').count()==12; expect(g.locator('#about')).to_contain_text('I am a pickle'); g.locator('#about').scroll_into_view_if_needed(); g.wait_for_timeout(500); g.screenshot(path=f'{out}/v-{n}-about.png'); assert not g.evaluate('VISITS.on')
         g.locator('.clip').first.scroll_into_view_if_needed(); g.wait_for_function("(v=>!v.paused&&v.currentTime>.2)(document.querySelector('.clip video'))"); g.locator('.hold').first.click(); assert g.evaluate("[...document.querySelectorAll('.clip video')].every(v=>v.paused)")
         g.locator('.clip .zoom').first.click(); expect(g.locator('dialog video')).to_be_visible(); g.keyboard.press('Escape'); expect(g.locator('dialog')).to_have_count(0)
         g.locator('#chase .thumbs button').nth(1).click(); g.locator('#chase figure .zoom').click(); expect(g.locator('dialog img')).to_be_visible(); g.keyboard.press('Escape'); expect(g.locator('dialog')).to_have_count(0)
         g.locator('#lang').click(); expect(g.locator('html')).to_have_attribute('lang','nl'); expect(g.get_by_text('Open de pot')).to_be_attached(); g.reload(); expect(g.locator('html')).to_have_attribute('lang','nl')
         wide=g.evaluate('document.documentElement.scrollWidth-innerWidth'); assert wide<=0,wide; out_=g.evaluate("[...document.querySelectorAll('.toy,.label,.toy *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>e.className)"); assert not out_,out_; assert not e,e; g.locator('#lang').click(); g.wait_for_timeout(300); g.evaluate('scrollTo(0,0)'); g.wait_for_timeout(500); g.screenshot(path=f'{out}/v-{n}-full.png',full_page=True)
         # the living part: the hunt, Dilly and the scenes
-        g.evaluate("localStorage.removeItem('pickle.hunt')"); g.reload(); g.wait_for_selector('.gold'); assert g.locator('.gold').count()==12 and g.locator('.scene').count()==7
+        g.evaluate("localStorage.removeItem('pickle.hunt')"); g.reload(); g.wait_for_selector('.gold'); assert g.locator('.gold').count()==12 and g.locator('.scene').count()==8
         g.wait_for_timeout(1500); box=g.locator('.dilly').bounding_box(); X,Y=box['x']+20,box['y']+30; g.mouse.move(X,Y); g.mouse.down(); g.mouse.move(X-60 if X>120 else X+60,Y-160,steps=6); g.mouse.up(); g.wait_for_timeout(120); assert g.locator('.dilly').bounding_box()['y']<box['y']-30; g.wait_for_timeout(1800)
         for i in range(12): g.locator('.gold').first.dispatch_event('click')
         expect(g.locator('.g-card')).to_contain_text('officially pickled'); expect(g.locator('body')).to_have_class('golden'); g.locator('.g-card .btn').click(); assert not e,e

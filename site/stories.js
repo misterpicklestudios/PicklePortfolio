@@ -27,6 +27,15 @@ globalThis.STORIES = {
       fix: 'Elke wijziging wordt eerst op je toestel bewaard en verstuurd zodra het kan. Op twee toestellen iets veranderd? Dan blijven beide wijzigingen staan. Een geheime code opent je lijst, en de link die je deelt verraadt die code niet.' },
     with: ['JavaScript', 'Cloudflare', 'TCGdex', 'Claude'],
   },
+  binder: {
+    en: { why: 'Chaselist keeps track of the cards you want. The cards you already have still sat in a real binder, and nobody knew what was missing.',
+      hard: 'A phone photo is crooked, shiny and blurry, and there are almost twenty thousand cards to choose from.',
+      fix: 'Every card is reduced to 64 numbers that hardly change under bad light. Your phone works out the same numbers for what the camera sees and looks for the closest card, without sending a photo anywhere.' },
+    nl: { why: 'Chaselist houdt bij welke kaarten je wil. De kaarten die je al had zaten nog in een echte map, en niemand wist wat er ontbrak.',
+      hard: 'Een foto met je telefoon is scheef, glimt en is wazig, en er zijn bijna twintigduizend kaarten om uit te kiezen.',
+      fix: 'Van elke kaart blijven 64 getallen over die bij slecht licht amper veranderen. Je telefoon berekent dezelfde getallen voor wat de camera ziet en zoekt de kaart die er het dichtst bij ligt, zonder ergens een foto naartoe te sturen.' },
+    with: ['JavaScript', 'Cloudflare', 'TCGdex', 'Claude'],
+  },
   display: {
     en: { why: 'An old phone was lying around, and I wanted to turn Discord down without leaving my game. It started with a few volume sliders and kept growing.',
       hard: 'Windows does not let a program put sound into your microphone, so a soundboard cannot simply play in your voice chat.',

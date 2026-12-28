@@ -75,6 +75,23 @@ globalThis.SCENES = (function () {
       };
     },
 
+    // Pockets that fill with cards around your pointer. Tap: a wave of cards.
+    binder() {
+      let P = [], W = 0; const C = ['#ff9d5c', '#7fb2ea', '#b18cff', '#8fd06a', '#ffd34d', '#7fd8c3'];
+      return {
+        init(w, h) { W = clamp(w / 13, 58, 104); const H = W * 1.38, g = 12; P = []; for (let a = -W / 2; a < w; a += W + g) for (let b = -H / 3; b < h; b += H + g) P.push({ a, b, f: 0, to: R() < .16 ? 1 : 0, t: 2 + R() * 9, w: 0, c: pick(C) }); },
+        draw(x, s) {
+          const H = W * 1.38; for (const p of P) {
+            if (s.near && Math.hypot(p.a + W / 2 - s.px, p.b + H / 2 - s.py) < 130) { p.to = 1; p.t = 3 + R() * 4; } if (p.w > 0 && (p.w -= s.dt) <= 0) { p.to = 1; p.t = 2 + R() * 3; }
+            if ((p.t -= s.dt) < 0) { p.to = R() < .16 ? 1 : 0; p.t = 3 + R() * 9; if (p.to) p.c = pick(C); } p.f += (p.to - p.f) * Math.min(1, s.dt * 6);
+            x.fillStyle = 'rgb(0 0 0 / .2)'; x.beginPath(); x.roundRect(p.a, p.b, W, H, 8); x.fill(); if (p.f < .02) continue;
+            x.save(); x.clip(); x.globalAlpha = .62; x.translate(0, (p.f - 1) * H); x.fillStyle = p.c; x.beginPath(); x.roundRect(p.a + 4, p.b + 4, W - 8, H - 8, 6); x.fill(); x.fillStyle = 'rgb(255 253 242 / .8)'; x.fillRect(p.a + 12, p.b + 16, W - 24, H * .38); x.fillStyle = 'rgb(0 0 0 / .25)'; x.fillRect(p.a + 12, p.b + H * .62, W - 28, 5); x.fillRect(p.a + 12, p.b + H * .74, W - 44, 5); x.restore();
+          }
+        },
+        tap(a, b) { P.forEach((p) => { const d = Math.hypot(p.a - a, p.b - b); if (d < 760) p.w = .02 + d / 900; }); },
+      };
+    },
+
     // Circuit board: pulses run along the copper, and towards your pointer
     display() {
       let lines = [], pulses = [], hue = 220, bars = []; const G = 46;
