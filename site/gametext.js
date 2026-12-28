@@ -1,7 +1,7 @@
 // Every word in Out of the Jar, English and Dutch.
 globalThis.PickleWords = {
   en: {
-    title: 'Out of the Jar', erase: 'Erase my game', sure: 'Really erase? Tap again', saved: 'Saved in this browser. Your garden keeps working while you are away, up to 12 hours.',
+    title: 'Out of the Jar', erase: 'Erase my game', sure: 'Really erase? Tap again', soundOn: 'Sound: on', soundOff: 'Sound: off', saved: 'Saved in this browser. Your garden keeps working while you are away, up to 12 hours.',
     res: { cuc: 'Cucumbers', pickle: 'Pickles', coin: 'Coins', pearl: 'Pearls', star: 'Stars' },
     place: { garden: 'Garden', cellar: 'Cellar', market: 'Market', lab: 'Herb lab', sea: 'Brine Sea', sky: 'Pickled sky' }, locked: 'Not found yet',
     shop: { garden: 'Garden shed', cellar: 'Cellar shelf', market: 'Stall supplies', sea: 'Submarine parts', sky: 'Star wishes' }, done: 'Finished', max: 'Finished', level: 'Level', all: 'Everything here is finished. Well done.',
@@ -39,7 +39,7 @@ globalThis.PickleWords = {
     },
   },
   nl: {
-    title: 'Out of the Jar', erase: 'Wis mijn spel', sure: 'Echt wissen? Tik nog eens', saved: 'Bewaard in deze browser. Je tuin werkt door terwijl je weg bent, tot 12 uur.',
+    title: 'Out of the Jar', erase: 'Wis mijn spel', sure: 'Echt wissen? Tik nog eens', soundOn: 'Geluid: aan', soundOff: 'Geluid: uit', saved: 'Bewaard in deze browser. Je tuin werkt door terwijl je weg bent, tot 12 uur.',
     res: { cuc: 'Komkommers', pickle: 'Augurken', coin: 'Munten', pearl: 'Parels', star: 'Sterren' },
     place: { garden: 'Tuin', cellar: 'Kelder', market: 'Markt', lab: 'Kruidenlab', sea: 'Pekelzee', sky: 'Ingelegde hemel' }, locked: 'Nog niet ontdekt',
     shop: { garden: 'Tuinhuis', cellar: 'Kelderrek', market: 'Voor je kraam', sea: 'Duikbootonderdelen', sky: 'Sterrenwensen' }, done: 'Klaar', max: 'Klaar', level: 'Niveau', all: 'Alles is hier af. Goed gedaan.',

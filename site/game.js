@@ -1,7 +1,7 @@
 // Out of the Jar: everything you see and touch. The rules are in gamecore.js, the words in gametext.js.
 globalThis.PickleGame = (function () {
   'use strict';
-  const C = PickleCore, KEY = 'pickle.game', still = matchMedia('(prefers-reduced-motion: reduce)');
+  const C = PickleCore, FX = PickleFx, KEY = 'pickle.game', still = matchMedia('(prefers-reduced-motion: reduce)');
   let g, l = 'en', w = PickleWords.en, at = 'garden', on = false, box, ui = {}, scene = null, timer = null, last = 0, sinceSave = 0, sayFor = 0;
 
   function h(tag, props, ...kids) {
@@ -91,6 +91,14 @@ globalThis.PickleGame = (function () {
     d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal();
   }
 
+  // What the painted backdrop needs to know about the game
+  function seen() {
+    const a = ui.scene.getBoundingClientRect(), box2 = (q) => { const e = ui.scene.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left - a.left - 5, y: r.top - a.top - 5, w: r.width, h: r.height }; };
+    const v = { lv: g.lv, streak: g.s.streak, relics: g.s.relics, done: at === 'sky' ? C.SKIES.slice(0, g.s.sky) : [], picks: [] };
+    if (at === 'market') { v.floor = box2('.counter').y; v.top = box2('.awning').h; } if (at === 'lab') { v.kettle = box2('.kettle'); v.picks = scene?.picks?.() || []; const o = box2('.brew > div:last-child'); v.right = o && o.y < v.kettle.y + v.kettle.h && o.x > v.kettle.x ? o.x + o.w : 0; } return v;
+  }
+  const PUR = (r) => ui.res[r], again = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+
   // ---- the six places ----
   const SCENES = {
     garden(el) {
@@ -101,10 +109,10 @@ globalThis.PickleGame = (function () {
       field.addEventListener('pointerdown', (e) => { if (e.target.hasPointerCapture?.(e.pointerId)) e.target.releasePointerCapture(e.pointerId); });
       field.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') { const c = document.elementFromPoint(e.clientX, e.clientY)?.closest('.cuke'); if (c) grab(+c.dataset.i); } });
       field.addEventListener('click', (e) => { const c = e.target.closest('.cuke'); if (c) grab(+c.dataset.i); });
-      el.append(h('span', { class: 'sun' }), h('span', { class: 'cloud' }), h('span', { class: 'cloud two' }), field, h('div', { class: 'soil' }, helper));
+      el.append(field, h('div', { class: 'soil' }, helper));
       return {
         paint() { cells.forEach((c, i) => { const t = g.s.slots[i]; c.disabled = t === undefined; if (t === undefined) return; c.style.setProperty('--g', (.25 + .75 * t).toFixed(2)); c.classList.toggle('ripe', t >= 1); }); helper.hidden = !g.lv('snail'); },
-        on: { pick: (e) => pop(cells[e.i], '+' + num(e.n), e.gold ? 'gold' : '') },
+        on: { pick: (e) => { const c = cells[e.i]; pop(c, '+' + num(e.n), e.gold ? 'gold' : ''); FX.burst(c, 'leaf', 3, { at: .15, v: 130 }); FX.burst(c, e.gold ? 'spark' : 'drop', e.gold ? 16 : 5, { r: e.gold ? 13 : 6, v: e.gold ? 300 : 170 }); FX.fly(c, PUR('cuc'), icon('cuc')); if (!e.by) FX.play(e.gold ? 'gold' : 'pick', e.i); } },
       };
     },
     cellar(el) {
@@ -126,12 +134,13 @@ globalThis.PickleGame = (function () {
             put(p.lastChild, label); attr(p, 'aria-label', `${w.jarN} ${i + 1}: ${label}`);
           });
         },
-        on: { 'open-jar': (e) => pop(jars[e.i], '+' + num(e.n), e.g ? 'gold' : '') },
+        on: { fill: (e) => { FX.burst(jars[e.i], 'drop', 7, { up: true, c: '#dfe88f', at: .3 }); FX.play('fill'); }, 'open-jar': (e) => { const j = jars[e.i]; pop(j, '+' + num(e.n), e.g ? 'gold' : ''); FX.burst(j, 'drop', 12, { up: true, c: ['#dfe88f', '#b9d65a'], at: .25, v: 280 }); if (e.g) FX.burst(j, 'spark', 18, { r: 13, v: 330, g: 200, at: .35 }); for (let k = 0; k < (e.g ? 3 : 1); k++) FX.fly(j, PUR('pickle'), icon('cuc')); if (!e.by) FX.play(e.g ? 'gold' : 'jar'); } },
       };
     },
     market(el) {
       const line = h('div', { class: 'queue' }), row = h('strong', {}), mult = h('span', {}), ord = h('span', {}), meter = h('i', {}); let seen = '';
-      const give = (f) => { const r = g.serve(f); if (r === 'empty') talk(w.tip.empty); const c = line.firstChild; if (r === 'ok') pop(c, '', 'x'); hear(); scene.paint(); };
+      const give = (f) => { const r = g.serve(f); if (r === 'empty') talk(w.tip.empty); const c = line.firstChild; if (c && (r === 'ok' || r === 'wrong')) bye(c, r === 'ok'); hear(); scene.paint(); };
+      const bye = (c, ok) => { FX.burst(c, ok ? 'heart' : 'note', ok ? 5 : 4, { up: true, at: .3, r: 11, g: 60, v: 130, l: 1 }); if (still.matches) return; const a = el.getBoundingClientRect(), q = c.getBoundingClientRect(), x = c.cloneNode(true); x.className = 'guest leaving ' + (ok ? 'happy' : 'cross'); x.removeAttribute('role'); x.setAttribute('aria-hidden', 'true'); x.style.cssText = `left:${q.left - a.left - 5}px;top:${q.top - a.top - 5}px;width:${q.width}px`; el.append(x); setTimeout(() => x.remove(), 620); };
       const jars = C.FLAVOURS.map((f, i) => h('button', { type: 'button', class: 'taste', style: `--c:${COLOR[f]}`, onclick: () => give(i) }, h('span', { html: svg('0 0 48 48', TASTE[f]) }), h('b', {}, w.serve[f]), h('kbd', {}, String(i + 1))));
       const cousin = h('span', { class: 'cousin', html: '<img src="brand/icon.svg" alt="">' });
       el.append(h('div', { class: 'awning' }), h('div', { class: 'row' }, h('span', {}, w.streak + ' '), row, mult, h('span', { class: 'heat' }, meter)), line, h('div', { class: 'counter' }, cousin, ...jars, ord));
@@ -143,17 +152,18 @@ globalThis.PickleGame = (function () {
           put(row, String(g.s.streak)); put(mult, `${w.pays} ×${g.v.streak().toLocaleString(l === 'nl' ? 'nl-BE' : 'en', { minimumFractionDigits: 1 })}`); meter.style.transform = `scaleX(${Math.min(1, g.s.streak / g.v.streakMax())})`;
           put(ord, `${num(g.v.order())} ${w.order}`); cousin.hidden = !g.lv('cousin');
         },
-        on: { sale: (e) => pop(line, '+' + num(e.n), e.tip ? 'gold' : ''), cousin: (e) => pop(cousin, '+' + num(e.n)), wrong: () => { line.classList.remove('no'); void line.offsetWidth; line.classList.add('no'); } },
+        on: { sale: (e) => { pop(line, '+' + num(e.n), e.tip ? 'gold' : ''); const n = Math.min(4, 1 + Math.floor(g.s.streak / 8)); for (let k = 0; k < n; k++) FX.fly(line.firstChild || line, PUR('coin'), icon('coin')); if (e.tip) FX.burst(line, 'coin', 24, { up: true, v: 420, r: 11, l: 1.1 }); again(row, 'thump'); FX.play(e.tip ? 'chest' : 'sale', g.s.streak % 10); }, cousin: (e) => { pop(cousin, '+' + num(e.n)); FX.fly(cousin, PUR('coin'), icon('coin')); }, wrong: () => { FX.play('wrong'); line.classList.remove('no'); void line.offsetWidth; line.classList.add('no'); } },
       };
     },
     lab(el) {
       let pick = [], note = w.choose, seen = -1;
-      const herbs = w.herb.map((n, i) => h('button', { type: 'button', class: 'herb', 'aria-pressed': 'false', onclick: () => { pick = pick.includes(i) ? pick.filter((x) => x !== i) : pick.length < 3 ? [...pick, i] : [...pick.slice(1), i]; note = ''; scene.paint(); } }, h('span', { html: svg('0 0 48 48', HERB[i]) }), h('b', {}, n), h('small', {}, w.helps[i])));
+      const herbs = w.herb.map((n, i) => h('button', { type: 'button', class: 'herb', 'aria-pressed': 'false', onclick: () => { pick = pick.includes(i) ? pick.filter((x) => x !== i) : pick.length < 3 ? [...pick, i] : [...pick.slice(1), i]; note = ''; if (pick.includes(i)) { FX.fly(herbs[i], pot, svg('0 0 48 48', HERB[i]), () => FX.burst(pot, 'drop', 8, { up: true, at: .1, c: ['#7cc043', '#fff3dd', '#ef5b2b', '#f0c11d', '#f59f1b', '#c22a72'][i], v: 240 })); FX.play('fill'); } scene.paint(); } }, h('span', { html: svg('0 0 48 48', HERB[i]) }), h('b', {}, n), h('small', {}, w.helps[i])));
       const holes = [0, 1, 2].map(() => h('span', { class: 'hole' })), go = h('button', { type: 'button', class: 'btn', onclick: () => { const m = g.mix(pick); if (m) { pick = []; hear(); } scene.paint(); } }), out = h('p', { class: 'out', role: 'status' });
       const pot = h('div', { class: 'kettle' }, ...holes), book = h('ol', { class: 'book' }), rid = h('ul', { class: 'riddles' });
       el.append(h('div', { class: 'herbs' }, ...herbs), h('div', { class: 'brew' }, pot, h('div', {}, out, go)), h('div', { class: 'pages' }, h('div', {}, h('h3', {}, w.riddles), rid), h('div', {}, h('h3', {}, w.book), book)));
       const effect = (m) => w.gives([...m].map((i) => w.helps[i]));
       return {
+        picks: () => pick,
         paint() {
           herbs.forEach((b, i) => attr(b, 'aria-pressed', pick.includes(i)));
           holes.forEach((o, i) => { const k = pick[i] === undefined ? '' : String(pick[i]); if (o.dataset.k !== k) { o.dataset.k = k; o.innerHTML = k ? svg('0 0 48 48', HERB[k]) : ''; } });
@@ -167,7 +177,7 @@ globalThis.PickleGame = (function () {
             rid.replaceChildren(...C.SPECIALS.map((x) => g.s.mixes.includes(x) ? h('li', { class: 'got' }, `${w.solved} ${w.mixes[x]}`) : h('li', {}, w.riddle[x])));
           }
         },
-        on: { mix: (e) => { note = `${w.mixes[e.m]}: ${effect(e.m)}.${e.special ? ' ' + w.special + '!' : ''}`.replace('!!', '!'); if (e.special) toast(w.mixes[e.m], w.special, icon('lab')); pot.classList.remove('boom'); void pot.offsetWidth; pot.classList.add('boom'); } },
+        on: { mix: (e) => { note = `${w.mixes[e.m]}: ${effect(e.m)}.${e.special ? ' ' + w.special + '!' : ''}`.replace('!!', '!'); if (e.special) toast(w.mixes[e.m], w.special, icon('lab')); FX.burst(pot, 'paper', e.special ? 60 : 26, { up: true, at: .1, v: 460, wide: 120, r: 11, l: 1.2, c: FX.PAPER }); if (e.special) FX.burst(pot, 'spark', 24, { r: 16, v: 420, g: 100 }); FX.play(e.special ? 'done' : 'brew'); pot.classList.remove('boom'); void pot.offsetWidth; pot.classList.add('boom'); } },
       };
     },
     sea(el) {
@@ -183,7 +193,7 @@ globalThis.PickleGame = (function () {
           tiles.forEach((t, i) => { const d = g.s.field.seen.includes(i) ? g.far(i) : 0; t.className = 'tile' + (d ? ' seen d' + Math.min(d, 6) : ''); put(t, d ? String(d) : ''); attr(t, 'aria-label', d ? `${d} ${w.steps}` : `${w.dig}, ${i % C.SEA.w + 1}-${Math.floor(i / C.SEA.w) + 1}`); });
           shelf.replaceChildren(...RELIC.map((r, i) => i < g.s.relics ? h('li', { class: 'got', title: `${w.relic[i]}. ${w.joke[i]}`, html: svg('0 0 48 48', r) }) : h('li', {}, '?')));
         },
-        on: { dig: (e) => pop(tiles[e.i], '+' + num(e.n)), chest: (e) => { pop(tiles[e.i], '+' + num(e.n), 'gold'); if (e.relic < 0) { grid.classList.remove('shake'); void grid.offsetWidth; grid.classList.add('shake'); } } },
+        on: { dig: (e) => { const t = tiles[e.i]; pop(t, '+' + num(e.n)); FX.burst(t, 'dot', 9, { c: ['#f0d28c', '#cfa95c', '#ffe7ad'], v: 150, r: 6 }); again(t, 'flip'); FX.fly(t, PUR('pearl'), icon('pearl')); if (!e.by) FX.play('dig'); }, chest: (e) => { const t = tiles[e.i]; pop(t, '+' + num(e.n), 'gold'); FX.burst(t, 'pearl', 22, { up: true, v: 420, r: 9, l: 1.1 }); FX.burst(t, 'spark', e.relic < 0 ? 10 : 30, { r: 15, v: 340, g: 90, l: 1 }); for (let k = 0; k < 4; k++) FX.fly(t, PUR('pearl'), icon('pearl')); FX.play(e.relic < 0 ? 'chest' : 'done'); if (e.relic < 0) { grid.classList.remove('shake'); void grid.offsetWidth; grid.classList.add('shake'); } } },
       };
     },
     sky(el) {
@@ -206,7 +216,7 @@ globalThis.PickleGame = (function () {
             } else {
               put(text, `${w.pic[k.id]}. ${w.pen}`); const t = g.s.trail, done = t.slice(1).map((n, i) => C.edge(n, t[i]));
               const lines = h('span', { class: 'lines', html: `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${k.edges.map((e) => { const [a, b] = e.split('-').map((n) => at2(k.p[n])); return `<path d="M${a}L${b}" class="${done.includes(e) ? 'lit' : ''}" vector-effect="non-scaling-stroke"/>`; }).join('')}</svg>` });
-              board.replaceChildren(lines, ...k.p.map((p, i) => h('button', { type: 'button', class: 'dot' + (t.at(-1) === i ? ' here' : t.includes(i) ? ' lit' : ''), style: `left:${p[0]}%;top:${p[1]}%`, 'aria-label': `${w.res.star} ${i + 1}`, 'data-n': i, html: icon('star'), onclick: () => { const foc = i; if (g.star(i) === null) { board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake'); } hear(); scene?.paint(); board.querySelector(`[data-n="${foc}"]`)?.focus({ preventScroll: true }); } })));
+              board.replaceChildren(lines, ...k.p.map((p, i) => h('button', { type: 'button', class: 'dot' + (t.at(-1) === i ? ' here' : t.includes(i) ? ' lit' : ''), style: `left:${p[0]}%;top:${p[1]}%`, 'aria-label': `${w.res.star} ${i + 1}`, 'data-n': i, html: icon('star'), onclick: () => { const foc = i, was = g.star(i), me = board.querySelector(`[data-n="${foc}"]`); if (was && was !== 'back') { FX.burst(me, 'spark', was === 'done' ? 60 : 9, { r: was === 'done' ? 17 : 10, v: was === 'done' ? 520 : 170, g: 30, l: was === 'done' ? 1.3 : .7 }); FX.play(was === 'done' ? 'done' : 'star', g.s.trail.length); } if (was === null) { FX.play('wrong'); board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake'); } hear(); scene?.paint(); board.querySelector(`[data-n="${foc}"]`)?.focus({ preventScroll: true }); } })));
               row.append(h('button', { type: 'button', class: 'btn second', onclick: () => { g.wipe(); scene.paint(); } }, w.wipe), h('button', { type: 'button', class: 'btn second', onclick: () => { g.wipe(); scene.paint(); board.querySelector(`[data-n="${k.walk[0]}"]`).classList.add('hint'); } }, w.hint));
             }
           }
@@ -225,7 +235,7 @@ globalThis.PickleGame = (function () {
       if (e.t === 'sticker') { toast(`${w.newS} ${w.sticker[e.k]}`, w.how[e.k], icon('star')); ui.sig = ''; }
       if (e.t === 'chest' && e.relic >= 0) toast(w.relic[e.relic], `${w.joke[e.relic]} ${w.each}.`, svg('0 0 48 48', RELIC[e.relic]));
       if (e.t === 'sky') toast(w.pic[C.SKIES[e.i].id], w.shines, icon('sky'));
-      if (e.t === 'feast') { save(); const m = Math.round(g.s.time / 60); card(w.endT, [h('p', {}, w.end(m > 90 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`, num(g.s.sum.cuc)))], w.close, true); }
+      if (e.t === 'feast') { FX.burst(ui.scene, 'paper', 150, { up: true, v: 700, wide: 500, r: 13, l: 2, c: FX.PAPER }); FX.play('done'); save(); const m = Math.round(g.s.time / 60); card(w.endT, [h('p', {}, w.end(m > 90 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`, num(g.s.sum.cuc)))], w.close, true); }
     }
   }
   function advice() {
@@ -252,7 +262,7 @@ globalThis.PickleGame = (function () {
     ui.cards.forEach(([u, b]) => attr(b, 'aria-disabled', !g.can(u.id)));
   }
   let hold = null;
-  function buy(id) { if (g.buy(id)) { shop(); paint(); return true; } return false; }
+  function buy(id) { if (g.buy(id)) { shop(); paint(); const b = ui.list.querySelector(`[data-up="${id}"]`); if (b) again(b, 'bought'); FX.burst(ui.scene, 'spark', 9, { r: 12, v: 330, g: 60, wide: 260 }); FX.play('buy'); return true; } return false; }
   function stopHold() { clearTimeout(hold); hold = null; }
 
   function paint() {
@@ -270,23 +280,24 @@ globalThis.PickleGame = (function () {
     if (ui.sig !== sig) { ui.sig = sig; put(ui.stickT, `${w.stickers} ${g.s.stickers.length}/${Object.keys(C.STICKERS).length}`); ui.stick.replaceChildren(...Object.keys(C.STICKERS).map((k) => { const got = g.s.stickers.includes(k); return h('li', { class: got ? 'got' : '' }, h('b', {}, got ? w.sticker[k] : '?'), h('span', {}, w.how[k])); })); }
     shop(); scene.paint();
   }
-  function go(p) { if (!g.has(p)) return; at = p; ui.scene.className = 'g-scene ' + p; ui.scene.replaceChildren(); scene = SCENES[p](ui.scene); sayFor = 0; paint(); }
+  function go(p) { if (!g.has(p)) return; at = p; ui.scene.className = 'g-scene ' + p; ui.scene.replaceChildren(); scene = null; const next = SCENES[p](ui.scene); scene = next; sayFor = 0; paint(); FX.open(ui.scene, p, seen); again(ui.scene, 'enter'); }
 
   function build() {
     ui = { res: {}, tabs: {}, cards: [] };
     const res = h('ul', { class: 'g-res' }, ...C.RES.map((r) => ui.res[r] = h('li', { title: w.res[r] }, h('span', { html: icon(r) }), h('span', {}, h('b', {}, '0'), h('small', {}, w.res[r])))));
     const tabs = h('div', { class: 'g-places' }, ...C.PLACES.map((p) => ui.tabs[p] = h('button', { type: 'button', onclick: () => go(p) })));
     ui.say = h('p', { role: 'status' }); ui.goalT = h('b', {}); ui.goalN = h('span', {}); ui.goalBar = h('i', {});
-    ui.goalB = h('button', { type: 'button', class: 'btn', onclick: () => { const n = g.next(); if (g.open(n)) { g.drain(); save(); go(n); toast(w.place[n], w.tip[n], icon(n)); ui.scene.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); } } }, w.open);
+    ui.goalB = h('button', { type: 'button', class: 'btn', onclick: () => { const n = g.next(); if (g.open(n)) { g.drain(); save(); go(n); FX.play('open'); FX.burst(ui.scene, 'paper', 70, { up: true, v: 560, wide: 420, r: 12, l: 1.5, c: FX.PAPER }); toast(w.place[n], w.tip[n], icon(n)); ui.scene.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); } } }, w.open);
     ui.goal = h('div', { class: 'g-goal' }, ui.goalT, h('span', { class: 'tube' }, ui.goalBar), ui.goalN, ui.goalB);
     ui.scene = h('div', { class: 'g-scene' }); ui.list = h('div', { class: 'g-list' }); ui.full = h('ul', { class: 'g-full' }); ui.fullT = h('h3', {}, w.done); ui.allDone = h('p', {}, w.all);
     ui.list.addEventListener('pointerdown', (e) => { const b = e.target.closest('.g-up'); if (!b || e.button) return; const id = b.dataset.up; const more = (ms) => { hold = setTimeout(() => { if (buy(id)) more(110); else stopHold(); }, ms); }; stopHold(); more(450); });
     ui.list.addEventListener('click', (e) => { const b = e.target.closest('.g-up'); if (b) buy(b.dataset.up); });
     ui.shop = h('aside', { class: 'g-shop' }, ui.shopT = h('h2', {}), ui.list, ui.allDone, ui.fullT, ui.full); ui.main = h('div', { class: 'g-main' }, ui.scene, ui.shop);
-    ui.stickT = h('summary', {}); ui.stick = h('ul', { class: 'g-stick' }); ui.toasts = h('div', { class: 'g-toasts', role: 'status' });
+    ui.stickT = h('summary', {}); ui.stick = h('ul', { class: 'g-stick' }); const noise = h('button', { type: 'button', class: 'btn second', 'aria-pressed': FX.loud, onclick: () => { FX.sound(!FX.loud); put(noise, FX.loud ? w.soundOn : w.soundOff); attr(noise, 'aria-pressed', FX.loud); } }, FX.loud ? w.soundOn : w.soundOff);
+    ui.toasts = h('div', { class: 'g-toasts', role: 'status' });
     let sure = false; const wipe = h('button', { type: 'button', class: 'btn second', onclick: () => { if (!sure) { sure = true; wipe.textContent = w.sure; setTimeout(() => { sure = false; wipe.textContent = w.erase; }, 4000); return; } g = C.make(); save(); at = 'garden'; build(); } }, w.erase);
     box.replaceChildren(h('div', { class: 'g-top' }, h('h1', {}, w.title), res), h('div', { class: 'g-guide' }, h('img', { src: 'brand/avatar.svg', alt: 'Mister Pickle', width: 76, height: 76 }), ui.say, ui.goal), tabs, ui.main,
-      h('details', { class: 'g-more' }, ui.stickT, h('p', {}, w.each2), ui.stick), h('div', { class: 'g-foot' }, h('p', {}, w.saved), wipe), ui.toasts);
+      h('details', { class: 'g-more' }, ui.stickT, h('p', {}, w.each2), ui.stick), h('div', { class: 'g-foot' }, h('p', {}, w.saved), h('span', { class: 'g-tools' }, noise, wipe)), ui.toasts);
     const oldGo = at; go(oldGo);
   }
 
@@ -297,10 +308,10 @@ globalThis.PickleGame = (function () {
     paint(); if ((sinceSave += dt) > 5) { sinceSave = 0; save(); }
   }
   function start() {
-    if (timer) return; const got = load(); build(); last = performance.now(); beat(); timer = setInterval(beat, 80);
+    if (timer) return; const got = load(); build(); last = performance.now(); beat(); timer = setInterval(beat, 80); FX.start();
     if (got && !document.querySelector('dialog[open]')) card(w.awayT, [h('p', {}, w.away), h('ul', { class: 'g-got' }, ...Object.entries(got).map(([r, n]) => h('li', { html: `${icon(r)} ${num(n)} ${w.res[r]}` })))], w.nice);
   }
-  function stop() { if (!timer) return; clearInterval(timer); timer = null; stopHold(); save(); }
+  function stop() { if (!timer) return; clearInterval(timer); timer = null; FX.stop(); stopHold(); save(); }
   document.addEventListener('visibilitychange', () => { if (on) document.hidden ? stop() : start(); });
   addEventListener('pagehide', stop); addEventListener('pageshow', () => { if (on && !document.hidden) start(); });
   for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, stopHold);

@@ -41,6 +41,7 @@ with sync_playwright() as p:
         fits=lambda n: g.evaluate("[...document.querySelectorAll('.g-scene *, .g-shop *')].filter(e=>!e.closest('.sun,.cloud,.awning,.g-pop')&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.className+'')")
         for i in range(1,6):
             rich(); g.locator('.g-goal .btn').click(force=True); g.wait_for_timeout(700); assert not fits(i),(i,fits(i)[:4])
+            assert g.locator('.g-back').count()==1 and g.locator('.g-front').count()==1
             if i==1: g.evaluate("PickleGame.core.s.jars[0].t=-1"); g.locator('.pot').first.click(); g.evaluate("PickleGame.core.s.jars[0].t=.85"); g.locator('.pot').first.click(); assert g.evaluate(core+'.s.n.perfect')==1
             if i==2:
                 for _ in range(5): g.locator('.taste').nth(g.evaluate(core+'.s.queue[0].want')).click()
