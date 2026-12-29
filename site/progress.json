@@ -1,7 +1,7 @@
 {
  "now": {
   "on": "rip",
-  "updated": "2026-12-29T04:09:47+01:00",
+  "updated": "2026-12-29T04:21:52+01:00",
   "en": "A new game: open real sealed Pokémon products",
   "nl": "Een nieuwe game: echte verzegelde Pokémon-producten openen",
   "steps": [
@@ -304,6 +304,12 @@
   ]
  },
  "done": [
+  {
+   "at": "2026-12-29T04:21:52+01:00",
+   "on": "rip",
+   "en": "Rip Room: missing cards and more than 1,600 missing card photos added",
+   "nl": "Rip Room: ontbrekende kaarten en meer dan 1.600 ontbrekende kaartfoto's toegevoegd"
+  },
   {
    "at": "2026-12-29T04:09:47+01:00",
    "on": "rip",

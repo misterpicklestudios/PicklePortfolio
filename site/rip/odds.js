@@ -13,7 +13,7 @@
     23381: [ACE, ['sir']], 23473: [ACE, ['sir']], 23529: [{ ...ACE, ir: .083, sir: .0149 }, []], 23537: [ACE, []], 23651: [{ rr: .1694, ur: .0674, ace: .0503, ir: .0767, sir: .0115, hr: .0053 }, [...all, 'ace']],
     23821: [{ rr: .1651, ur: .0746, ace: .0468, ball: .331, master: .0492, sir: .0222, hr: .0056 }, ['rr', 'ur', 'ace', 'ball', 'master', 'sir', 'hr']], 24073: [SV, ['sir']], 24269: [{ rr: .1983, ur: .0639, ir: .0829, sir: .0106, hr: .0067 }, all],
     24325: [{ rr: .2111, ur: .0583, ir: .1639, ball: .3056, master: .0514, sir: .0125, bwr: .002 }, ['rr', 'ur', 'ir', 'ball', 'master', 'sir']], 24380: [{ ...ME, sir: .0099 }, ['rr', 'ur', 'ir', 'sir', 'mhr']], 24448: [ME, ['sir']],
-    24541: [{ ...ME, ir: .1111, sir: .0144, mar: .03, ball: .45 }, ['ir', 'sir']], 24587: [{ ...ME, sir: .0123 }, ['sir']], 24655: [{ rr: .203, ur: .0829, ir: .1066, sir: .0121, mhr: .001 }, ['rr', 'ur', 'ir', 'sir', 'mhr']], 24688: [ME, ['sir']], 24831: [ME, []],
+    24541: [{ ...ME, ir: .1111, sir: .0144, mar: .03, ball: .6 }, ['ir', 'sir']], 24587: [{ ...ME, sir: .0123 }, ['sir']], 24655: [{ rr: .203, ur: .0829, ir: .1066, sir: .0121, mhr: .001 }, ['rr', 'ur', 'ir', 'sir', 'mhr']], 24688: [ME, ['sir']], 24831: [ME, []],
     24722: [{ rr: .2102, ir: .1972, cc: .1015, sir: .0488, fut: .0083, rgb: .00025 }, ['rr', 'ir', 'cc', 'sir', 'fut']],
     2848: [{ v: .1056, vmax: .056, fa: .0278, alt: .011, altx: .003, sec: .0175, h: .19 }, ['v', 'vmax', 'fa', 'alt', 'altx', 'sec']], 2585: [{ v: .142, vmax: .022, fa: .0374, sec: .0214, h: .19 }, ['v', 'vmax', 'fa', 'sec']],
     17688: [{ ...SW, tg: .3 }, []], 2754: [{ ...SW, sh: .18, shu: .07 }, []], 2867: [{ cc: .15, v: .2, vmax: .04, fa: .02, sec: .01 }, []],
@@ -23,6 +23,8 @@
   };
   EN[24326] = EN[24325];
   const ERA = { me: ME, sv: SV, swsh: SW, sm: SM(10.5, 4.1, 2.2, { pri: .07 }), xy: { v: .11, fa: .045, sec: .012, brk: .08, h: .2 }, bw: { v: .083, fa: .04, sec: .014, ace: .028, h: .25 }, hgss: { v: .055, shh: .028, sec: .01, h: .26 }, dp: { v: .055, shh: .028, sec: .01, h: .26 }, ex: { v: .075, sec: .014, h: .3 }, ecard: { h: .33, sec: .02 }, wotc: { h: .333, sec: .012 } };
+  // Generations and Legendary Treasures: about half of the packs held a Radiant Collection card, an estimate
+  EN[1728] = [{ ...ERA.xy, tg: .5 }, []]; EN[1409] = [{ ...ERA.bw, tg: .5 }, []];
   const en = (s) => { const [r, m] = EN[s.id] || [ERA[s.era], []]; return { r, m: m === 1 ? ['v', 'fa', 'sec', 'pri', 'sh', 'shu', 'shh'] : m }; };
   // What a Japanese box holds: a number is that many per box, below 1 a chance per box
   const JP = {
