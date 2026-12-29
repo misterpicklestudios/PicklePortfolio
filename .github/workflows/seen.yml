@@ -1,0 +1,12 @@
+# Which cards have no photo, so the game can use another print of the same drawing
+name: Card photos
+on: { push: { branches: [main], paths: [tools/packs/seen.mjs] }, workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  seen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/packs/seen.mjs site/rip/data nophoto.json && gh release upload packs nophoto.json --clobber -R ${{ github.repository }}
+        env: { GH_TOKEN: '${{ github.token }}' }
