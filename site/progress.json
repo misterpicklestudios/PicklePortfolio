@@ -1,5 +1,37 @@
 {
- "now": null,
+ "now": {
+  "on": "rip",
+  "en": "Rip Room: one shared shop with friends, and a new upgrade tree",
+  "nl": "Rip Room: één gedeelde winkel met vrienden, en een nieuwe upgradeboom",
+  "updated": "2026-12-30T00:22:35+01:00",
+  "steps": [
+   {
+    "en": "Shared cash, binders, upgrades and machines",
+    "nl": "Gedeeld geld, mappen, upgrades en machines",
+    "done": false
+   },
+   {
+    "en": "See live what your friends rip and buy",
+    "nl": "Live zien wat je vrienden openen en kopen",
+    "done": false
+   },
+   {
+    "en": "More upgrades, at a better pace",
+    "nl": "Meer upgrades, in een beter tempo",
+    "done": false
+   },
+   {
+    "en": "A clearer upgrade screen",
+    "nl": "Een duidelijker upgradescherm",
+    "done": false
+   },
+   {
+    "en": "Tested with several players at once",
+    "nl": "Getest met meerdere spelers tegelijk",
+    "done": false
+   }
+  ]
+ },
  "projects": {
   "rip": [
    [
@@ -40,7 +72,12 @@
    [
     "More polish and balance",
     "Verder afwerken en balanceren",
-    1
+    0
+   ],
+   [
+    "One shared shop with friends",
+    "Eén gedeelde winkel met vrienden",
+    0
    ]
   ],
   "earth": [
