@@ -1,7 +1,7 @@
 {
  "now": {
   "on": "binder",
-  "updated": "2026-12-28T22:40:19+01:00",
+  "updated": "2026-12-29T01:01:44+01:00",
   "en": "A real booster pack and box for every Japanese set",
   "nl": "Een echt boosterpakje en een echte doos voor elke Japanse set",
   "steps": [
@@ -17,11 +17,13 @@
    },
    {
     "en": "Fill in the older sets",
-    "nl": "De oudere sets aanvullen"
+    "nl": "De oudere sets aanvullen",
+    "done": true
    },
    {
     "en": "Check it all online",
-    "nl": "Alles online nakijken"
+    "nl": "Alles online nakijken",
+    "done": true
    }
   ]
  },
@@ -255,6 +257,12 @@
   ]
  },
  "done": [
+  {
+   "at": "2026-12-29T01:01:44+01:00",
+   "on": "binder",
+   "en": "Real booster packs and boxes for the Japanese sets, and real Japanese card photos back to 1996",
+   "nl": "Echte boosterpakjes en dozen voor de Japanse sets, en echte Japanse kaartfoto's tot 1996"
+  },
   {
    "at": "2026-12-28T22:27:30+01:00",
    "on": "binder",
