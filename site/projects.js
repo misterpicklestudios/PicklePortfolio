@@ -104,8 +104,8 @@ globalThis.PROJECTS = [
     id: 'stand',
     says: {"en": "Everything must go! Except me. I am not for sale.", "nl": "Alles moet weg! Behalve ik. Ik ben niet te koop."},
     points: {
-      en: ["Reads your cards live from Binderful, with how many you have", "Your rules: how many to keep and what to ask", "Ads ready for eBay, with cheap cards together in one lot per set", "A list to work through for Cardmarket", "A shop page of your own that is always up to date", "Sold? Then the card is out of your binder too"],
-      nl: ["Leest je kaarten live uit Binderful, met hoeveel je er hebt", "Jouw regels: hoeveel je houdt en wat je vraagt", "Advertenties klaar voor eBay, met goedkope kaarten samen in één lot per set", "Een lijst om af te werken voor Cardmarket", "Een eigen winkelpagina die altijd klopt", "Verkocht? Dan is de kaart ook uit je map"],
+      en: ["Reads your cards live from Binderful, with how many you have", "A language, condition and price for every copy, and a name for every stamp", "Bulk never goes under the price you choose", "Ads ready for eBay, with cheap cards together in one lot per set", "A list to work through for Cardmarket", "A shop page of your own that is always up to date", "Sold? Then the card is out of your binder too"],
+      nl: ["Leest je kaarten live uit Binderful, met hoeveel je er hebt", "Een taal, conditie en prijs per exemplaar, en een naam voor elke stempel", "Bulk gaat nooit onder de prijs die jij kiest", "Advertenties klaar voor eBay, met goedkope kaarten samen in één lot per set", "Een lijst om af te werken voor Cardmarket", "Een eigen winkelpagina die altijd klopt", "Verkocht? Dan is de kaart ook uit je map"],
     },
     note: { nl: 'Een gratis fanproject, niet gemaakt, gesteund of goedgekeurd door Nintendo, Creatures, Game Freak, The Pokémon Company, eBay of Cardmarket. Pokémon en de kaarten zijn van hun eigenaars. Kaartfoto’s en gegevens komen van TCGdex, de Pokémon TCG API en Scrydex.', en: 'A free fan project, not made, sponsored or approved by Nintendo, Creatures, Game Freak, The Pokémon Company, eBay or Cardmarket. Pokémon and the cards belong to their owners. Card photos and data come from TCGdex, the Pokémon TCG API and Scrydex.' },
     name: 'Cardstand', band: '#8f1f2d', ink: '#ffffff',
@@ -118,8 +118,8 @@ globalThis.PROJECTS = [
     type: 'wide',
     shots: [
       { file: 'stand-shop', w: 1024, h: 992, nl: 'De winkelpagina die een koper ziet', en: 'The shop page a buyer sees' },
-      { file: 'stand-stock', w: 1365, h: 873, nl: 'Je aanbod: conditie, aantal en prijs per kaart', en: 'Your stock: condition, number and price per card' },
-      { file: 'stand-ebay', w: 1365, h: 873, nl: 'Advertenties klaar voor eBay', en: 'Ads ready for eBay' },
+      { file: 'stand-stock', w: 1024, h: 992, nl: 'Je aanbod: taal, conditie, aantal en prijs per kaart', en: 'Your stock: language, condition, number and price per card' },
+      { file: 'stand-ebay', w: 1024, h: 992, nl: 'Advertenties klaar voor eBay', en: 'Ads ready for eBay' },
     ],
   },
   {
