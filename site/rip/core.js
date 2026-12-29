@@ -6,6 +6,8 @@
   const UNLOCK = { pack: '', blister: 'tins', tin: 'tins', bundle: 'tins', etb: 'etb', collection: 'etb', box: 'box', display: 'case', case: 'case' };
   const ERAS = { me: '', sv: '', swsh: 'swsh', sm: 'sm', xy: 'xy', bw: 'bw', hgss: 'dp', dp: 'dp', ex: 'ex', ecard: 'wotc', wotc: 'wotc' }, SIZE = { 2867: 4 }, COND = [.8, .92, 1], STEPS = [[.25, .005], [.5, .01], [.75, .015], [1, .03]];
   const LIM = { aslv: [5, 2, 1, .5, .1], atop: [50, 20, 10, 5, 2], agrade: [200, 100, 50, 25], asell: [.25, 1, 3, 10, 25], multi: [1, 5, 10, 36, 100] };
+  // A pack with nothing but hits: a chance per box, as collectors report it
+  const GOD = { s12a: [.01, 'ar ar ar ar ar sar sar sar sar sar'], sv8a: [.0025, 'sar sar sar sar sar sar sar sar sar sar'], sv2a: [.0015, 'ar ar ar sar sar sar sar'], sv4a: [.004, 'sh sh sh shu shu shu shu shu sar sar'] };
   const fresh = () => ({ v: 1, cash: 20, fans: 0, up: {}, stock: {}, packs: [], c: {}, slabs: [], at: [], st: { packs: 0, spent: 0, tips: 0, sold: 0, best: null, by: {}, spentUp: 0, grades: {} }, hype: 0, goal: 0, full: {}, auto: {}, seen: 0, sid: 1, set: {}, bud: 1 });
   const round = (x) => Math.round(x * 100) / 100;
 
@@ -44,7 +46,7 @@
     unpack(key) {
       const p = this.prod.get(key); if (!p || !this.s.stock[key]) return null; if (!--this.s.stock[key]) delete this.s.stock[key];
       if (p.inner) { this.s.stock[p.inner] = (this.s.stock[p.inner] || 0) + p.n; return { p, inner: this.prod.get(p.inner), n: p.n }; }
-      const hits = p.set.lang !== 'en' && !p.set.tiers && p.kind === 'box' ? this.fillBox(p.set, p.n) : null; this.addPacks(p.set, p.n, hits, p.kind === 'pack' ? p.id : 0); return { p, n: p.n };
+      const hits = p.set.lang !== 'en' && !p.set.tiers && p.kind === 'box' ? this.fillBox(p.set, p.n) : null; const slv = p.kind === 'etb' ? 65 : 0; this.s.slv = (this.s.slv || 0) + slv; this.addPacks(p.set, p.n, hits, p.kind === 'pack' ? p.id : 0); return { p, n: p.n, slv };
     }
     addPacks(set, n, hits, pic) { const q = this.s.packs, last = q[q.length - 1]; if (!hits && last && last.k === set.key && !last.h && last.pic === (pic || 0)) last.n += n; else q.push({ k: set.key, n, ...(hits ? { h: hits } : {}), ...(pic ? { pic } : {}) }); }
     left() { return this.s.packs.reduce((a, q) => a + q.n, 0); }
@@ -54,6 +56,7 @@
     fillBox(set, n) {
       const { b } = Odds.jp(set), got = Array.from({ length: n }, () => []), roll = (x) => Math.floor(x) + (this.rnd() < x % 1 ? 1 : 0), add = (k) => { const min = Math.min(...got.map((g) => g.length)), free = got.filter((g) => g.length === min); free[Math.floor(this.rnd() * free.length)].push(k); };
       for (const k in b) if (k === 'top') { let r = this.rnd(); for (const j in b.top) if ((r -= b.top[j]) < 0) { add(j); break; } } else for (let i = roll(b[k]); i > 0; i--) add(k);
+      const god = GOD[set.prof]; if (god && this.rnd() < god[0]) got[Math.floor(this.rnd() * n)] = ['god'];
       return got.map((g) => g.join(' '));
     }
     jpRates(set) { const { b } = Odds.jp(set), o = {}; for (const k in b) if (k === 'top') for (const j in b.top) o[j] = (o[j] || 0) + b.top[j] / set.box[0]; else o[k] = (o[k] || 0) + b[k] / set.box[0]; return o; }
@@ -68,6 +71,7 @@
       const revs = () => { if (!rev.c && !rev.u && !rev.r) return one(['c', 'u', 'r', 'h']); let x = this.rnd() * 10; const k = x < 5.4 ? 'c' : x < 8.6 ? 'u' : x < 9.5 ? 'r' : 'h'; return put(rev[k] ? k : rev.c ? 'c' : 'r', 1); };
       if (set.tiers) { const any = (ks) => { const l = ks.map((k) => pool[k] || []), n = l.reduce((a, x) => a + x.length, 0); let i = Math.floor(this.rnd() * n); for (const x of l) if (i < x.length) { const c = x[i]; out.push({ c, r: 0 }); return; } else i -= x.length; }, size = set.box[1], [first, ...rest] = set.tiers, foil = size * (1 - first[0]), F = Math.floor(foil + 1e-6) + (this.rnd() < (foil + 1e-6) % 1 ? 1 : 0), all = rest.reduce((a, t) => a + t[0], 0); for (let i = 0; i < size - F; i++) any(first[1]); const got = []; for (let i = 0; i < F; i++) { let x = this.rnd() * all; const j = rest.findIndex((t) => (x -= t[0]) < 0); got.push(j < 0 ? 0 : j); } for (const j of got.sort()) any(rest[j][1]); return out; }
       if (set.lang !== 'en') {
+        if (hits === 'god') { for (const k of GOD[set.prof][1].split(' ')) one([k, 'sar', 'sr', 'rr']); out.god = true; return out; }
         const size = set.box[1], r = this.jpRates(set), h = hits != null ? hits.split(' ').filter(Boolean) : Object.keys(r).filter((k) => this.rnd() < r[k]), good = h.filter((k) => pool[k] || k === 'master' || k === 'sar').map((k) => pool[k] ? k : pool.sr ? 'sr' : 'rr').slice(0, size - 2);
         const extra = pool.pik ? ['pik'] : pool.ball && size > 5 ? ['ball'] : pool.mir ? ['mir'] : []; if (!good.length) extra.push(pool.r ? 'r' : pool.h ? 'h' : 'c'); const low = size - good.length - extra.length;
         for (let i = 0; i < low; i++) one(i < Math.ceil(low * .7) ? ['c', 'u'] : ['u', 'c']); for (const k of extra) one([k, 'c']); for (const k of good.sort((a, b) => RARE[a] - RARE[b])) one([k, 'r', 'c']); return out;
@@ -96,12 +100,12 @@
       if (q.h) q.h.shift(); if (!--q.n) this.s.packs.shift();
       const s = this.s, st = s.st, tip = this.tip(set), by = st.by[set.key] = st.by[set.key] || { n: 0 }; let fans = (set.pack / 5) ** .35, value = 0, sold = 0; by.n++; st.packs++;
       const cards = got.map(({ c, r }) => { const v = this.worth(set, c, r), k = r ? 'rev' : c.k; if (k !== 'c' && k !== 'u' && k !== 'rev') by[k] = (by[k] || 0) + 1; if (v > 1.5) fans += v ** .55 * (1 + .25 * this.lv('clip')); value += v; const x = this.take(set, c, r, v); sold += x.sold; if (!st.best || v > st.best.v) st.best = { k: set.key, id: c.id, r, v, n: c.n }; if (v >= 25 && this.lv('hype')) s.hype = Math.max(s.hype, 20 * this.lv('hype')); return { set, c, r, v, isNew: x.isNew, sold: x.sold, st: x.st }; });
-      const full = cards.some((x) => x.isNew) ? this.finish(set) : 0; fans *= this.fanUp(); s.fans += fans; s.cash += tip; st.tips += tip; return { set, cards, tip, fans, value, sold, pic: q.pic || set.pic, full };
+      const full = cards.some((x) => x.isNew) ? this.finish(set) : 0; fans *= this.fanUp(); s.fans += fans; s.cash += tip; st.tips += tip; return { set, cards, tip, fans, value, sold, pic: q.pic || set.pic, full, god: !!got.god };
     }
     take(set, c, r, v) {
       const s = this.s, book = s.c[set.key] = s.c[set.key] || {}, id = c.id + (r ? 'r' : ''), had = book[id], isNew = !had, n = had ? had[0] + had[1] + had[2] : 0; let st = 0;
       const ls = LIM.asell[this.lv('asell') - 1] || 0; if (n > 0 && v < ls && !s.set.noSell) { const sold = v * COND[this.lv('aslv') && v >= LIM.aslv[this.lv('aslv') - 1] ? 1 : 0] * this.rate(); s.cash += sold; s.st.sold += sold; return { isNew: false, sold, st: 0 }; }
-      if (this.lv('atop') && v >= LIM.atop[this.lv('atop') - 1] && s.cash >= .15) { st = 2; s.cash -= .15; } else if (this.lv('aslv') && v >= LIM.aslv[this.lv('aslv') - 1] && s.cash >= .02) { st = 1; s.cash -= .02; }
+      if (this.lv('atop') && v >= LIM.atop[this.lv('atop') - 1] && s.cash >= .15) { st = 2; s.cash -= .15; } else if (this.lv('aslv') && v >= LIM.aslv[this.lv('aslv') - 1] && (s.slv || s.cash >= .02)) { st = 1; if (s.slv) s.slv--; else s.cash -= .02; }
       const e = had || (book[id] = [0, 0, 0, 0]); e[st]++; e[3] = round(v); if (isNew) this.mark(set); if (this.sum.v != null) this.sum.v += v * COND[st];
       if (st === 2 && this.lv('agrade') && v >= LIM.agrade[this.lv('agrade') - 1] && n > 0) this.submit(set, c, r); return { isNew, sold: 0, st };
     }
@@ -127,7 +131,7 @@
     sell(set, id, st) { const e = this.s.c[set.key]?.[id]; if (!e || !e[st]) return 0; const x = e[3] * COND[st] * this.rate(); e[st]--; this.s.cash += x; this.s.st.sold += x; this.sum.v = null; if (!(e[0] + e[1] + e[2])) this.gone(set, id); return x; }
     doubles(max = Infinity, only) { let n = 0, v = 0; for (const k in this.s.c) if (!only || only.key === k) for (const id in this.s.c[k]) { const e = this.s.c[k][id], x = e[0] + e[1] + e[2]; if (x < 2 || e[3] >= max) continue; let keep = 1; for (const st of [2, 1, 0]) { const m = e[st] - Math.min(keep, e[st]); keep -= Math.min(keep, e[st]); n += m; v += m * e[3] * COND[st]; } } return { n, v: v * this.rate() }; }
     sellDoubles(max = Infinity, only) { const r = this.doubles(max, only); for (const k in this.s.c) if (!only || only.key === k) for (const id in this.s.c[k]) { const e = this.s.c[k][id]; if (e[0] + e[1] + e[2] < 2 || e[3] >= max) continue; let keep = 1; for (const st of [2, 1, 0]) { const m = Math.min(keep, e[st]); e[st] = m; keep -= m; } } this.s.cash += r.v; this.s.st.sold += r.v; this.sum.v = null; return r; }
-    protect(set, id, to) { const e = this.s.c[set.key]?.[id], cost = [0, .02, .15][to]; if (!e || !this.lv(['', 'slv', 'top'][to]) || this.s.cash < cost) return false; const from = to === 2 ? (e[1] ? 1 : 0) : 0; if (!e[from]) return false; e[from]--; e[to]++; this.s.cash -= cost; this.sum.v = null; return true; }
+    protect(set, id, to) { const e = this.s.c[set.key]?.[id], free = to === 1 && this.s.slv > 0, cost = free ? 0 : [0, .02, .15][to]; if (!e || !this.lv(['', 'slv', 'top'][to]) || this.s.cash < cost) return false; const from = to === 2 ? (e[1] ? 1 : 0) : 0; if (!e[from]) return false; e[from]--; e[to]++; if (free) this.s.slv--; this.s.cash -= cost; this.sum.v = null; return true; }
     // Everything above a price, in one go
     protectAll(to, min) { let n = 0; for (const k in this.s.c) for (const id in this.s.c[k]) if (this.s.c[k][id][3] >= min) while (this.protect(this.byKey.get(k), id, to)) n++; return n; }
     buyPrice(set, c, r) { return Math.max(.1, round(this.worth(set, c, r) * (1.25 - .05 * this.lv('sdeal')))); }
