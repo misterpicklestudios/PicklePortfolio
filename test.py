@@ -8,19 +8,33 @@ def cards(p):
     'Stands in for TCGdex, so the test needs no internet'
     svg='<svg xmlns="http://www.w3.org/2000/svg" width="245" height="337"><rect width="245" height="337" rx="11" fill="#b9c4d6"/></svg>'; a={'access-control-allow-origin':'*'}
     p.route('https://assets.tcgdex.net/**',lambda r:r.fulfill(content_type='image/svg+xml',body=svg)); p.route('https://api.tcgdex.net/**',lambda r:r.fulfill(json={'pricing':{'cardmarket':{'trend':12.5}}},headers=a)); return p
+def go(g,a):
+    'Opens a tab, a shelf or a project'
+    g.evaluate(f"location.hash='{a}'"); g.wait_for_timeout(300)
 s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='site'));threading.Thread(target=s.serve_forever,daemon=True).start()
 with sync_playwright() as p:
     b=p.chromium.launch()
     for w,hh,n in((1280,860,'d'),(390,844,'m')):
         g=cards(b.new_page(viewport=dict(width=w,height=hh),locale='nl-BE'));e=[];g.on('pageerror',lambda x:e.append(str(x)));g.on('response',lambda r:r.status>399 and e.append(r.url));g.goto(f'http://127.0.0.1:{s.server_port}/');g.wait_for_selector('#mascot svg')
-        expect(g.locator('html')).to_have_attribute('lang','en'); expect(g.locator('#contents')).to_have_text('Contents: 7 projects')
-        expect(g.locator('#fresh time')).to_contain_text('ago'); assert g.locator('.njar').count()==g.evaluate('NEWS.length') and g.evaluate("[...document.querySelectorAll('.ntag')].every(e=>e.getBoundingClientRect().height+20<e.parentElement.getBoundingClientRect().height)")
+        expect(g.locator('html')).to_have_attribute('lang','en'); expect(g.locator('#contents')).to_have_text('Contents: 9 projects')
+        expect(g.locator('#fresh time')).to_contain_text('ago'); assert g.locator('#news .njar').count()==g.evaluate('NEWS.length') and g.locator('#latest .njar').count()==3 and g.evaluate("[...document.querySelectorAll('.ntag')].filter(e=>e.offsetHeight).every(e=>e.getBoundingClientRect().height+20<e.parentElement.getBoundingClientRect().height)")
+        go(g,'news')
         assert g.locator('.way').count()==g.evaluate('CONTACT.filter(c=>c.url).length'); g.locator('#news').scroll_into_view_if_needed(); g.wait_for_timeout(400); g.screenshot(path=f'{out}/v-{n}-news.png'); g.evaluate('scrollTo(0,0)')
         d=g.evaluate("fetch('progress.json').then(r=>r.json())"); g.locator('#progress').scroll_into_view_if_needed(); assert g.locator('#progress h3 a').count()==8 and g.locator('.pbar').count()==(9 if d['now'] else 8)
         assert all(x['on'] in d['projects'] or x['on'] in('site','game') for x in d['done']); g.wait_for_timeout(1500); assert g.evaluate("[...document.querySelectorAll('.pbar')].every(b=>Math.abs(b.firstChild.getBoundingClientRect().width/b.clientWidth*100-b.getAttribute('aria-valuenow'))<3)"); g.screenshot(path=f'{out}/v-{n}-progress.png'); g.evaluate('scrollTo(0,0)')
+        # the shelves: every tile leads somewhere, and only one thing is on the page
+        shown=lambda: g.evaluate("[...document.querySelectorAll('#projects > article')].filter(a=>a.offsetHeight).map(a=>a.id).join()")
+        go(g,'top'); g.wait_for_timeout(600); g.screenshot(path=f'{out}/v-{n}-home.png',full_page=True)
+        for k,(a,c) in enumerate((('games',5),('pokemon',4))):
+            g.locator('.door').nth(k).click(); expect(g.locator('.pcard')).to_have_count(c); expect(g.locator('#tabs [aria-current]')).to_have_attribute('href','#'+a); assert shown()=='' and g.evaluate('scrollY')==0 and g.evaluate("document.documentElement.scrollWidth-innerWidth")<=0
+            assert g.evaluate("Promise.all([...document.querySelectorAll('.pcard img')].map(i=>i.decode())).then(()=>true)"); g.screenshot(path=f'{out}/v-{n}-{a}-shelf.png',full_page=True); go(g,'top')
+        g.locator('.door').nth(2).click(); g.wait_for_timeout(300); assert shown()=='display'; expect(g.locator('#sub')).to_be_hidden(); g.go_back(); g.wait_for_timeout(300); expect(g.locator('.hero')).to_be_visible()
+        go(g,'pokemon'); g.locator('.pcard').nth(1).click(); g.wait_for_timeout(300); assert shown()=='chase'; g.locator('#sub a').nth(2).click(); g.wait_for_timeout(300); assert shown()=='stand'; expect(g.locator('#sub [aria-current]')).to_have_text('Cardstand'); expect(g.locator('#tabs [aria-current]')).to_have_text('Pokémon')
+        go(g,'contact'); assert shown()=='stand','the contact link stays on the page'; go(g,'about'); expect(g.locator('#about')).to_be_visible(); go(g,'top')
         g.locator('#mascot').click(); g.wait_for_timeout(430); g.screenshot(path=f'{out}/v-{n}-hero.png')
         for a in ('earth','clever','chase','binder','display','coin'):
-            t=g.locator('#'+a); t.scroll_into_view_if_needed(); g.wait_for_timeout(900); t.locator('.buddy').click()
+            assert not e,e
+            go(g,a); t=g.locator('#'+a); g.wait_for_timeout(900); t.locator('.buddy').click()
             if a=='earth':
                 for _ in range(32): t.locator('.globe').click(position=dict(x=60,y=300),no_wait_after=True)
                 expect(t.locator('.result')).to_have_text('I am alive again!'); g.wait_for_timeout(1500)
@@ -39,19 +53,19 @@ with sync_playwright() as p:
             if a=='coin':
                 t.get_by_text('First dropper').click(); expect(t.locator('.bank')).to_contain_text('+0.8 per second'); g.wait_for_timeout(6500); t.get_by_text('Dropper Speed').click(); expect(t.locator('.bank')).to_contain_text('+1 per second')
             t.evaluate('e=>scrollTo({top:e.offsetTop-60,behavior:"instant"})'); g.wait_for_timeout(500); g.screenshot(path=f'{out}/v-{n}-{a}.png')
-        d=g.locator('#clever .story'); d.locator('summary').click(); expect(d).to_contain_text('500 deals'); assert g.locator('.story').count()==7 and g.locator('.tell a').count()==14; expect(g.locator('#about')).to_contain_text('I am a pickle'); g.locator('#about').scroll_into_view_if_needed(); g.wait_for_timeout(500); g.screenshot(path=f'{out}/v-{n}-about.png'); assert not g.evaluate('VISITS.on')
-        g.locator('.clip').first.scroll_into_view_if_needed(); g.wait_for_function("(v=>!v.paused&&v.currentTime>.2)(document.querySelector('.clip video'))"); g.locator('.hold').first.click(); assert g.evaluate("[...document.querySelectorAll('.clip video')].every(v=>v.paused)")
+        go(g,'clever'); d=g.locator('#clever .story'); d.locator('summary').click(); expect(d).to_contain_text('500 deals'); assert g.locator('.story').count()==7 and g.locator('.tell a').count()==14; expect(g.locator('#about')).to_contain_text('I am a pickle'); go(g,'about'); g.locator('#about').scroll_into_view_if_needed(); g.wait_for_timeout(500); g.screenshot(path=f'{out}/v-{n}-about.png'); assert not g.evaluate('VISITS.on')
+        go(g,'earth'); g.locator('.clip').first.scroll_into_view_if_needed(); g.wait_for_function("(v=>!v.paused&&v.currentTime>.2)(document.querySelector('.clip video'))"); g.locator('.hold').first.click(); assert g.evaluate("[...document.querySelectorAll('.clip video')].every(v=>v.paused)")
         g.locator('.clip .zoom').first.click(); expect(g.locator('dialog video')).to_be_visible(); g.keyboard.press('Escape'); expect(g.locator('dialog')).to_have_count(0)
-        g.locator('#chase .thumbs button').nth(1).click(); g.locator('#chase figure .zoom').click(); expect(g.locator('dialog img')).to_be_visible(); g.keyboard.press('Escape'); expect(g.locator('dialog')).to_have_count(0)
-        g.locator('#lang').click(); expect(g.locator('html')).to_have_attribute('lang','nl'); expect(g.locator('#binder .sleeve[aria-pressed=true]')).to_have_count(8); expect(g.locator('#binder .result')).to_contain_text('Nog 1 te gaan'); expect(g.locator('#chase .result')).to_contain_text('2 kaarten'); expect(g.locator('#coin .start')).to_have_count(0); expect(g.get_by_text('Open de pot')).to_be_attached(); g.reload(); expect(g.locator('html')).to_have_attribute('lang','nl')
+        go(g,'chase'); g.locator('#chase .thumbs button').nth(1).click(); g.locator('#chase figure .zoom').click(); expect(g.locator('dialog img')).to_be_visible(); g.keyboard.press('Escape'); expect(g.locator('dialog')).to_have_count(0)
+        g.locator('#lang').click(); expect(g.locator('html')).to_have_attribute('lang','nl'); expect(g.locator('#binder .sleeve[aria-pressed=true]')).to_have_count(8); expect(g.locator('#binder .result')).to_contain_text('Nog 1 te gaan'); expect(g.locator('#chase .result')).to_contain_text('2 kaarten'); expect(g.locator('#coin .start')).to_have_count(0); expect(g.get_by_text('Kies een plank')).to_be_attached(); g.reload(); expect(g.locator('html')).to_have_attribute('lang','nl')
         wide=g.evaluate('document.documentElement.scrollWidth-innerWidth'); assert wide<=0,wide; out_=g.evaluate("[...document.querySelectorAll('.toy,.label,.toy *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>e.className)"); assert not out_,out_; assert not e,e; g.locator('#lang').click(); g.wait_for_timeout(300); g.evaluate('scrollTo(0,0)'); g.wait_for_timeout(500); g.screenshot(path=f'{out}/v-{n}-full.png',full_page=True)
         # the living part: the hunt, Dilly and the scenes
-        g.evaluate("localStorage.removeItem('pickle.hunt')"); g.reload(); g.wait_for_selector('.gold'); assert g.locator('.gold').count()==12 and g.locator('.scene').count()==9
+        go(g,'top'); g.evaluate("localStorage.removeItem('pickle.hunt')"); g.reload(); g.wait_for_selector('.gold'); assert g.locator('.gold').count()==12 and g.locator('.scene').count()==9
         g.wait_for_timeout(1500); box=g.locator('.dilly').bounding_box(); X,Y=box['x']+20,box['y']+30; g.mouse.move(X,Y); g.mouse.down(); g.mouse.move(X-60 if X>120 else X+60,Y-160,steps=6); g.mouse.up(); g.wait_for_timeout(120); assert g.locator('.dilly').bounding_box()['y']<box['y']-30; g.wait_for_timeout(1800)
         for i in range(12): g.locator('.gold').first.dispatch_event('click')
         expect(g.locator('.g-card')).to_contain_text('officially pickled'); expect(g.locator('body')).to_have_class('golden'); g.locator('.g-card .btn').click(); assert not e,e
         # the game: its own tab, played from the first cucumber to the feast
-        g.evaluate("localStorage.removeItem('pickle.game')"); g.locator('.tabs a').nth(1).click(); expect(g.locator('#projects')).to_be_hidden(); expect(g.locator('#game h1')).to_have_text('Out of the Jar'); core='PickleGame.core'; res=lambda k: g.evaluate(f"{core}.s.res['{k}']")
+        g.evaluate("localStorage.removeItem('pickle.game')"); go(g,'games'); g.locator('.pcard').nth(4).click(); expect(g.locator('#projects')).to_be_hidden(); expect(g.locator('#game h1')).to_have_text('Out of the Jar'); core='PickleGame.core'; res=lambda k: g.evaluate(f"{core}.s.res['{k}']")
         g.wait_for_timeout(1800); g.locator('.cuke').first.click(); assert res('cuc')==1
         def rich(): g.evaluate(core+".s.res={cuc:3e16,pickle:6e15,coin:9e15,pearl:9e11,star:9e6}")
         expect(g.locator('.cuke svg').nth(1)).to_be_hidden(); rich(); g.locator('[data-up=plant]').click(); assert g.evaluate(core+'.s.slots.length')==2
@@ -78,7 +92,7 @@ with sync_playwright() as p:
         for k in range(5): rich(); g.locator('.table .btn').nth(k).click()
         expect(g.locator('.g-card')).to_contain_text('awake'); g.wait_for_timeout(400); g.screenshot(path=f'{out}/v-{n}-end.png'); g.locator('.g-card .btn').click()
         g.reload(); assert g.evaluate(core+'.s.done') and g.evaluate(core+'.s.sky')==8
-        g.locator('.tabs a').first.click(); expect(g.locator('#projects')).to_be_visible(); g.evaluate("()=>{const s=JSON.parse(localStorage['pickle.game']);s.at-=4*3600e3;s.up.snail=2;localStorage['pickle.game']=JSON.stringify(s)}"); g.locator('.tabs a').nth(1).click(); expect(g.locator('.g-card')).to_contain_text('away'); g.locator('.g-card .btn').click(); assert not e,e
+        g.locator('.tabs a').first.click(); expect(g.locator('.hero')).to_be_visible(); g.evaluate("()=>{const s=JSON.parse(localStorage['pickle.game']);s.at-=4*3600e3;s.up.snail=2;localStorage['pickle.game']=JSON.stringify(s)}"); go(g,'game'); expect(g.locator('.g-card')).to_contain_text('away'); g.locator('.g-card .btn').click(); assert not e,e
         # Earth Is Hungry: its page, and the game from the first toss to a habitable planet
         g.goto(f'http://127.0.0.1:{s.server_port}/earth/'); g.wait_for_timeout(500); g.locator('#toss').click(position=dict(x=w-60,y=200)); assert g.evaluate('document.documentElement.scrollWidth-innerWidth')<=0; g.screenshot(path=f'{out}/v-{n}-earth-page.png')
         g.locator('#years').fill('100'); expect(g.locator('#stage')).to_have_text('Home'); g.locator('#globe').scroll_into_view_if_needed(); g.wait_for_timeout(1500); g.locator('.heal').screenshot(path=f'{out}/v-{n}-heal.png'); g.evaluate('scrollTo(0,0)')
@@ -96,9 +110,9 @@ with sync_playwright() as p:
         g.reload(); assert g.evaluate(core+'.s.home') and g.evaluate(core+'.s.own[0]')>=1; assert not e,e
     # the visitor counter, with a stand-in for GoatCounter
     # the card source is down: no made-up sums
-    g=b.new_page(); g.route('https://*.tcgdex.net/**',lambda r:r.abort()); g.goto(f'http://127.0.0.1:{s.server_port}/'); g.locator('#chase .card').nth(1).click(); g.locator('#binder .sleeve').nth(4).click()
+    g=b.new_page(); g.route('https://*.tcgdex.net/**',lambda r:r.abort()); g.goto(f'http://127.0.0.1:{s.server_port}/#chase'); g.locator('#chase .card').nth(1).click(); go(g,'binder'); g.locator('#binder .sleeve').nth(4).click()
     expect(g.locator('#chase .result')).to_have_text('1 card on your list.'); expect(g.locator('#binder .result')).to_have_text('4 to go.'); g.close()
     g=cards(b.new_page()); hits=[]; g.expose_function('hit',lambda p:hits.append(p)); g.add_init_script("globalThis.VISITS_CODE='test'"); g.route('https://gc.zgo.at/**',lambda r:r.fulfill(content_type='text/javascript',body='globalThis.goatcounter={count:(o)=>hit(o.path)}')); g.goto(f'http://127.0.0.1:{s.server_port}/'); g.wait_for_timeout(500)
-    for x in ('earth','coin','about'): g.locator('#'+x).evaluate("e=>scrollTo({top:e.offsetTop,behavior:'instant'})"); g.wait_for_timeout(500)
+    for x in ('coin','about','earth'): go(g,x); g.wait_for_timeout(500)
     g.evaluate("addEventListener('click',e=>e.preventDefault())"); g.locator('#earth .links a').first.click(); g.wait_for_timeout(300); assert {'see/hero','see/earth','see/coin','see/about','open/earth/earth/play'}<=set(hits),hits; assert len(hits)==len(set(hits)); expect(g.locator('#counts')).to_contain_text('without cookies')
     print('all good')

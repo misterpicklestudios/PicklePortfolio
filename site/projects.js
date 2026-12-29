@@ -173,3 +173,28 @@ globalThis.PROJECTS = [
     ],
   },
 ];
+
+// The tabs. Every project lies on at least one shelf; Rip Room is a game and about cards, so it lies on two.
+// peek: which Mister Pickle looks over the edge. items: ids of projects, or of the two games below.
+globalThis.SHELVES = [
+  { id: 'games', band: '#8f2a1c', peek: 'clever', items: ['rip', 'earth', 'clever', 'coin', 'game'], en: ['Games', 'Open packs, feed a planet or grow cucumbers.'], nl: ['Games', 'Open pakjes, voed een planeet of kweek komkommers.'] },
+  { id: 'pokemon', band: '#23326f', peek: 'binder', items: ['binder', 'chase', 'stand', 'rip'], en: ['Pokémon', 'Keep, wish for and sell your cards.'], nl: ['Pokémon', 'Bewaar, wens en verkoop je kaarten.'] },
+  { id: 'software', band: '#17181f', peek: 'display', items: ['display'], en: ['Software', 'Handy tools for your PC.'], nl: ['Software', 'Handige programma’s voor je pc.'] },
+];
+// Games with a page of their own instead of a block on this site
+globalThis.EXTRAS = {
+  rip: { name: 'Rip Room', url: 'rip/', band: '#1d4526', img: 'rip-binder' },
+  game: { name: 'Out of the Jar', url: '#game', band: '#5f9e2f', img: 'jar-garden' },
+};
+// One line for on the shelf, and the photo there
+globalThis.TILES = {
+  rip: { en: 'Open real sealed packs with real odds and fill a binder for every set.', nl: 'Open echte pakjes met echte kansen en vul een map voor elke set.' },
+  game: { en: 'Grow cucumbers, fill jars and see how far a pickle can go.', nl: 'Kweek komkommers, vul potten en kijk hoe ver een augurk kan komen.' },
+  earth: { img: 'earth-oceans', en: 'Feed a burnt planet until the whales come home.', nl: 'Voed een verbrande planeet tot de walvissen weer thuis zijn.' },
+  clever: { img: 'clever-today', pos: '50% 38%', en: 'Four small games a day, the same for everyone.', nl: 'Vier kleine spelletjes per dag, voor iedereen dezelfde.' },
+  coin: { img: 'coin-spawn', en: 'From one bronze coin to a second world, on Roblox.', nl: 'Van één bronzen munt naar een tweede wereld, op Roblox.' },
+  binder: { img: 'binder-book', en: 'Your collection in a binder you can leaf through.', nl: 'Je verzameling in een map waar je door bladert.' },
+  chase: { img: 'chaselist-home', en: 'A wishlist of cards that you share with one link.', nl: 'Een wishlist van kaarten die je met één link deelt.' },
+  stand: { img: 'stand-shop', en: 'Turn your binder into ads and a shop page.', nl: 'Maak van je map advertenties en een winkelpagina.' },
+  display: { img: 'pc-volume', en: 'Your old phone becomes the control panel of your PC.', nl: 'Je oude telefoon wordt het bedieningspaneel van je pc.' },
+};
