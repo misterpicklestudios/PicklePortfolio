@@ -1,0 +1,19 @@
+name: pack data
+# The products, cards and prices of the pack opening game, once a week
+on: { schedule: [{ cron: '41 4 * * 2' }], workflow_dispatch: , push: { branches: [main], paths: ['tools/packs/**', '.github/workflows/packs.yml'] } }
+permissions: { contents: write }
+concurrency: { group: packs, cancel-in-progress: true }
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: gh release download packs -p raw.json.gz -D old && gunzip old/raw.json.gz || true
+      - run: node tools/packs/fetch.mjs raw.json old/raw.json && gzip -k9 raw.json
+      - run: |
+          gh release view packs >/dev/null 2>&1 || gh release create packs --title "Pack data" --notes "Products, cards and prices for the pack opening game. Made by a robot every week." --latest=false
+          gh release upload packs raw.json.gz --clobber
