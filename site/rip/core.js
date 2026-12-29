@@ -168,9 +168,14 @@
     fee(v) { return v > 1000 ? round(20 + v * .03) : 20; }
     slots() { return 5 + 5 * this.lv('gslot'); }
     time() { return 120 * .75 ** this.lv('gfast'); }
-    submit(set, c, r) { const id = c.id + (r ? 'r' : ''), e = this.s.c[set.key]?.[id]; if (!e || !e[2] || !this.lv('grade') || this.s.at.length >= this.slots() || this.s.cash < this.fee(e[3])) return false; this.s.cash -= this.fee(e[3]); e[2]--; this.s.at.push({ k: set.key, id, v: e[3], n: c.n, t: this.time() }); if (!(e[0] + e[1] + e[2])) { delete this.s.c[set.key][id]; } this.mark(set); this.sum.v = null; return true; }
+    // The first raw copy of a card belongs in the binder, so only doubles can be sent in
+    submit(set, c, r) { const id = c.id + (r ? 'r' : ''), e = this.s.c[set.key]?.[id]; if (!e || !e[2] || e[0] + e[1] + e[2] < 2 || !this.lv('grade') || this.s.at.length >= this.slots() || this.s.cash < this.fee(e[3])) return false; this.s.cash -= this.fee(e[3]); e[2]--; this.s.at.push({ k: set.key, id, v: e[3], n: c.n, t: this.time() }); if (!(e[0] + e[1] + e[2])) { delete this.s.c[set.key][id]; } this.mark(set); this.sum.v = null; return true; }
     back(x) { const set = this.byKey.get(x.k); let r = this.rnd(), g = 7; for (const [n, p] of this.gradeOdds(set)) if ((r -= p) < 0) { g = n; break; } const s = { sid: this.s.sid++, k: x.k, id: x.id, n: x.n, g, v: this.slab(set, x.v, g), raw: x.v }; this.s.slabs.push(s); this.s.st.grades[g] = (this.s.st.grades[g] || 0) + 1; this.mark(set); this.sum.v = null; return s; }
     sellSlab(sid) { const i = this.s.slabs.findIndex((x) => x.sid === sid); if (i < 0) return 0; const [x] = this.s.slabs.splice(i, 1), v = x.v * this.rate(); this.s.cash += v; this.s.st.sold += v; this.mark(this.byKey.get(x.k)); this.sum.v = null; return v; }
+
+    // Graded cards up to a grade and under a price. When there is no raw copy in the binder, the best slab stays
+    slabsTo(grade, max = Infinity) { const keep = new Map(); for (const x of this.s.slabs) if (!this.s.c[x.k]?.[x.id]) { const b = keep.get(x.k + x.id); if (!b || x.v > b.v) keep.set(x.k + x.id, x); } const l = this.s.slabs.filter((x) => x.g <= grade && x.v < max && keep.get(x.k + x.id) !== x); return { l, n: l.length, v: l.reduce((a, x) => a + x.v, 0) * this.rate() }; }
+    sellSlabs(grade, max) { const r = this.slabsTo(grade, max), out = new Set(r.l); if (!r.n) return r; this.s.slabs = this.s.slabs.filter((x) => !out.has(x)); this.s.cash += r.v; this.s.st.sold += r.v; for (const k of new Set(r.l.map((x) => x.k))) this.mark(this.byKey.get(k)); this.sum.v = null; return r; }
 
     // ---- upgrades
     cost(id) { const u = Tree.by[id], l = this.lv(id); return l >= u.max ? Infinity : Math.round(u.cost * u.grow ** l); }
