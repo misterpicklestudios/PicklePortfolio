@@ -50,7 +50,9 @@ for (const l of ['ja', 'en']) for (const g of raw.langs[l]) for (const [id, n] o
 // The print closest in time, Japanese first when it is not much further away
 const energy = (b, on) => (ENERGY.get(b.replace(/^Basic /, '')) || []).map(([d, id, l]) => [Math.abs(d - Date.parse(on)) + (l === 'en' ? 4e10 : 0), id]).sort((a, b) => a[0] - b[0])[0]?.[1];
 // Photos picked by hand: the English or another print of the same drawing
-const HAND = { 597800: 131008, 603740: 96059, 603744: 96060, 610735: 83865, 608037: 'l1hg_ja-46', 608110: 'l1hg_ja-46', 576309: 576308, 576337: 576338 };
+const HAND = { 597800: 131008, 603740: 96059, 603744: 96060, 610735: 83865, 608037: 'l1hg_ja-46', 608110: 'l1hg_ja-46', 576309: 576308, 576337: 576338,
+  // Basic energies: the plain card of their own years
+  605629: 714511, 684615: 714512, 605630: 714513, 684616: 714514, 605631: 714515, 605632: 714516, 684617: 714517, 605633: 714518, 605634: 714519, 617883: 708415, 617884: 708421, 617885: 708425, 617886: 708427, 617891: 708423 };
 function photos(s, cards) { for (const c of cards) { if (HAND[c[0]]) { c[6] = HAND[c[0]]; continue; } if (!NONE.has(c[0])) continue; const b = bare(c[1]), ok = cards.filter((x) => !NONE.has(x[0]) && bare(x[1]) === b), code = SCRY[s.id] || (OLD[s.id] && !noScry.has(s.id) ? OLD[s.id][0] + '_ja' : ''); const same = ok.find((x) => x[2] && x[2] === c[2]) || (/\(/.test(c[1]) && ok.find((x) => 'curh'.includes(x[3]))), n = parseInt(c[2]); const pic = same ? same[0] : code && n ? `${code}-${n}` : energy(b, s.on) || ok[0]?.[0]; if (pic) c[6] = pic; } for (const c of cards) if (c[7] && !c[6]) c[6] = 0; return cards; }
 // Names that the list cuts short, and a number it has wrong
 const NAME = {"604025": "M Mewtwo EX", "603842": "M Latios EX", "603251": "M Steelix EX", "603252": "M Steelix EX"}, NUM = { 608037: '046/070', 608110: '046/070' }; for (const g of raw.langs.ja) for (const c of g.cards) { if (NAME[c[0]]) c[1] = NAME[c[0]]; if (NUM[c[0]]) c[2] = NUM[c[0]]; }
