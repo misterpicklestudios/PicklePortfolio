@@ -8,7 +8,7 @@ globalThis.BOARD = (() => {
     en: { title: 'On the workbench', lead: 'How far every project is, and what is being made right now.', live: 'Working on this now', last: 'Last worked on', fin: 'This job is done', all: 'Whole project', job: 'This job', upd: 'updated', steps: (a, b) => `${a} of ${b} steps`, next: 'Next:', ready: 'Everything on the list is done', doneT: 'Just finished', how: 'Every bar counts the finished steps on that project’s list. New ideas make the list longer, so a bar can go down too.', list: 'See the list', yes: 'Done:', no: 'To do:' },
     nl: { title: 'Op de werkbank', lead: 'Hoe ver elk project is, en waar nu aan gewerkt wordt.', live: 'Hier wordt nu aan gewerkt', last: 'Laatst aan gewerkt', fin: 'Deze klus is klaar', all: 'Hele project', job: 'Deze klus', upd: 'bijgewerkt', steps: (a, b) => `${a} van ${b} stappen`, next: 'Volgende:', ready: 'Alles op de lijst is klaar', doneT: 'Net klaar', how: 'Elke balk telt de stappen die klaar zijn op de lijst van dat project. Nieuwe ideeën maken de lijst langer, dus een balk kan ook zakken.', list: 'Bekijk de lijst', yes: 'Klaar:', no: 'Nog te doen:' },
   };
-  const box = document.getElementById('progress'), open = new Set(), shown = new Map(); let data = null, tools = null, lang = 'en', raw = '';
+  const box = document.querySelector('#progress .fill'), open = new Set(), shown = new Map(); let data = null, tools = null, lang = 'en', raw = '';
   const share = (list) => list.reduce((n, s) => n + (s.done ? 1 : Math.min(1, s.p || 0)), 0) / list.length;
   function bar(h, key, k, label, cls) {
     const pct = Math.round(k * 100), from = shown.get(key) ?? 0, i = h('i', { style: `width:${from}%` }), b = h('span', { class: 'pbar ' + (cls || ''), role: 'progressbar', 'aria-label': label, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct }, i, h('b', {}, pct + '%'));
@@ -33,8 +33,8 @@ globalThis.BOARD = (() => {
     const go = () => requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach((b) => b.fill())));
     if (seen) go(); else { const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { seen = true; o.disconnect(); go(); } }, { threshold: .15 }); o.observe(box); }
   }
-  let seen = false;
-  async function look() { try { const r = await fetch('progress.json?t=' + Math.floor(Date.now() / 30000), { cache: 'no-store' }), s = await r.text(); if (!r.ok || s === raw) return; data = JSON.parse(s); raw = s; draw(); } catch { /* offline: keep what is there */ } }
+  let seen = false; const waits = [];
+  async function look() { try { const r = await fetch('progress.json?t=' + Math.floor(Date.now() / 30000), { cache: 'no-store' }), s = await r.text(); if (!r.ok || s === raw) return; data = JSON.parse(s); raw = s; draw(); waits.splice(0).forEach((f) => f()); } catch { /* offline: keep what is there */ } }
   setInterval(() => { if (!document.hidden) look(); }, 60000);
-  return { set(l, t) { lang = l; tools = t; draw(); if (!data) look(); }, T };
+  return { ready: (f) => (data ? f() : waits.push(f)), share: (id) => (data?.projects[id] ? Math.round(share(data.projects[id].map((s) => ({ done: !!s[2] }))) * 100) : null), set(l, t) { lang = l; tools = t; draw(); if (!data) look(); }, T };
 })();
