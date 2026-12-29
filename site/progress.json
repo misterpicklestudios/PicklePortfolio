@@ -201,6 +201,38 @@
     0
    ]
   ],
+  "stand": [
+   [
+    "Your collection live from Binderful",
+    "Je verzameling live uit Binderful",
+    1
+   ],
+   [
+    "Prices, condition and photos per card",
+    "Prijzen, conditie en foto's per kaart",
+    1
+   ],
+   [
+    "Files for eBay, with lots",
+    "Bestanden voor eBay, met loten",
+    1
+   ],
+   [
+    "A list for Cardmarket",
+    "Een lijst voor Cardmarket",
+    1
+   ],
+   [
+    "A shop page of your own",
+    "Een eigen winkelpagina",
+    1
+   ],
+   [
+    "Straight to eBay with one button",
+    "Met één knop rechtstreeks naar eBay",
+    0
+   ]
+  ],
   "display": [
    [
     "Volume per app",
@@ -272,6 +304,18 @@
   ]
  },
  "done": [
+  {
+   "at": "2026-12-29T16:38:35+01:00",
+   "on": "binder",
+   "en": "Binderful: quick add, a − and a + on every card",
+   "nl": "Binderful: snel toevoegen, een − en een + op elke kaart"
+  },
+  {
+   "at": "2026-12-29T16:38:35+01:00",
+   "on": "stand",
+   "en": "Cardstand: sell what is in Binderful on eBay, Cardmarket and a shop page of your own",
+   "nl": "Cardstand: verkoop wat in Binderful zit op eBay, Cardmarket en een eigen winkelpagina"
+  },
   {
    "at": "2026-12-29T15:22:26+01:00",
    "on": "rip",

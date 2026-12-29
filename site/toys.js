@@ -14,7 +14,7 @@ globalThis.TOYS = (function () {
   const CARD = (path) => `https://assets.tcgdex.net/en/${path}/low.webp`, asked = new Map();
   const priceOf = (id) => { if (!asked.has(id)) asked.set(id, fetch('https://api.tcgdex.net/v2/en/cards/' + id).then((r) => r.json()).then((c) => { const p = c.pricing?.cardmarket || {}; return [p.trend, p.avg30, p.avg].find((x) => x > 0) || 0; }).catch(() => { asked.delete(id); return 0; })); return asked.get(id); };
   // What you did in a sample stays when the page is drawn again in the other language
-  const keep = { chase: new Set(), binder: new Set([0, 1, 3, 6]), vol: [70, 85, 55, 40], muted: false, year: 1800, fed: 0, coin: { own: [0, 0, 0], have: 0, on: false } };
+  const keep = { chase: new Set(), binder: new Set([0, 1, 3, 6]), vol: [70, 85, 55, 40], muted: false, year: 1800, fed: 0, ask: 100, coin: { own: [0, 0, 0], have: 0, on: false } };
 
   return {
     // The real planet from the game: every bite heals it a little
@@ -74,6 +74,17 @@ globalThis.TOYS = (function () {
         line.textContent = !n ? t.all(add(true)) : n === 9 ? t.hint : t.left(n, add(true), add(false)); line.classList.toggle('won', !n); again.disabled = n === 9;
       }
       page.append(...slots); N.forEach((_, i) => priceOf(`sv03.5-00${i + 1}`).then((x) => { eur[i] = x; draw(); })); draw(); box.append(page, h('div', { class: 'under' }, line, again));
+    },
+
+    // Three real cards on the counter: choose what you ask, see what eBay leaves you
+    stand(box, l) {
+      const t = l === 'nl' ? { q: 'Wat vraag je?', of: (n) => `${n}% van de marktprijs`, sum: (a, b) => `Samen ${a}. Na de kosten van eBay hou je ongeveer ${b} over.`, off: 'De prijzen zijn even niet te bereiken.' } : { q: 'What do you ask?', of: (n) => `${n}% of the market price`, sum: (a, b) => `${a} together. After the fees of eBay you keep about ${b}.`, off: 'The prices cannot be reached right now.' };
+      const C = [['sv03.5-168', 'Charmander'], ['sv03.5-170', 'Squirtle'], ['sv03.5-166', 'Bulbasaur']], eur = [null, null, null], line = h('p', { class: 'result', role: 'status' }, '…'), pct = h('output', {}), slide = h('input', { type: 'range', min: 50, max: 150, step: 5, value: keep.ask, 'aria-label': t.q });
+      const tags = C.map(() => h('b', { class: 'ptag' }, '…')), fee = (n) => n * .1142 + (n > 10 ? .35 : .05);
+      const draw = () => { const k = keep.ask / 100, v = eur.map((x) => x && Math.round(x * k * 20) / 20); pct.textContent = t.of(keep.ask); tags.forEach((e, i) => { e.textContent = v[i] ? money(v[i], l) : v[i] === null ? '…' : '–'; }); line.textContent = v.some((x) => x === null) ? '…' : v.some((x) => !x) ? t.off : t.sum(money(v.reduce((a, b) => a + b, 0), l), money(v.reduce((a, b) => a + b - fee(b), 0), l)); };
+      slide.addEventListener('input', () => { keep.ask = +slide.value; draw(); });
+      C.forEach(([id], i) => priceOf(id).then((x) => { eur[i] = x || 0; draw(); })); draw();
+      box.append(h('div', { class: 'awn', 'aria-hidden': 'true' }), h('div', { class: 'stall' }, ...C.map(([id, name], i) => h('span', {}, h('img', { src: CARD(`sv/sv03.5/${id.slice(-3)}`), alt: name, loading: 'lazy', width: 245, height: 337 }), tags[i]))), h('label', { class: 'ask1' }, h('span', {}, t.q, ' ', pct), slide), line);
     },
 
     // A mixer: the bars dance as loud as you set them

@@ -94,6 +94,23 @@ globalThis.SCENES = (function () {
       };
     },
 
+    // An awning that moves in the wind, with price tags on strings under it. Tap: a gust.
+    stand() {
+      let tags = [], gust = 0; const TXT = ['€2', '€5', '€10', '€3', '€25', '€1', '€8'];
+      return {
+        init(w, h) { tags = Array.from({ length: Math.round(clamp(w / 120, 4, 13)) }, (_, i, a) => ({ a: (i + .5) * w / Math.round(clamp(w / 120, 4, 13)), l: 70 + R() * Math.min(300, h * .4), q: (R() - .5) * .4, v: 0, t: TXT[i % 7], z: .85 + R() * .5 })); },
+        draw(x, s) {
+          gust *= Math.exp(-s.dt * 1.4); const n = 62;
+          for (const p of tags) {
+            const by = 48 + p.l, near = s.near && Math.hypot(p.a + Math.sin(p.q) * p.l - s.px, by - s.py) < 110; p.v += (-p.q * 9 + Math.sin(s.t * 1.1 + p.a) * .5 + gust * (.7 + R() * .6) + (near ? Math.sign(p.a - s.px || 1) * 7 : 0)) * s.dt; p.v *= Math.exp(-s.dt * .9); p.q = clamp(p.q + p.v * s.dt, -1.3, 1.3);
+            x.save(); x.translate(p.a, 30); x.rotate(-p.q); x.strokeStyle = 'rgb(255 255 255 / .4)'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, p.l); x.stroke(); x.translate(0, p.l); x.scale(p.z, p.z); x.fillStyle = '#ffc93c'; x.globalAlpha = .85; x.beginPath(); x.moveTo(0, -8); x.lineTo(30, 14); x.lineTo(30, 62); x.lineTo(-30, 62); x.lineTo(-30, 14); x.closePath(); x.fill(); x.globalAlpha = 1; x.fillStyle = '#8f1f2d'; x.beginPath(); x.arc(0, 9, 5, 0, TAU); x.fill(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `400 ${p.t.length > 3 ? 15 : 20}px "Bowlby One", sans-serif`; x.fillText(p.t, 0, 40); x.restore();
+          }
+          for (let i = 0, a = 0; a < s.w; i++, a += n) { const d = 34 + Math.sin(s.t * 1.6 + i * .55) * 4 + Math.abs(gust) * 3 * Math.sin(s.t * 9 + i); x.fillStyle = i % 2 ? '#d62839' : '#fff'; x.globalAlpha = i % 2 ? .95 : .85; x.beginPath(); x.moveTo(a, 0); x.lineTo(a + n, 0); x.lineTo(a + n, d); x.arc(a + n / 2, d, n / 2, 0, Math.PI); x.closePath(); x.fill(); } x.globalAlpha = 1;
+        },
+        tap(a) { gust = a < innerWidth / 2 ? 9 : -9; },
+      };
+    },
+
     // Circuit board: pulses run along the copper, and towards your pointer
     display() {
       let lines = [], pulses = [], hue = 220, bars = []; const G = 46;

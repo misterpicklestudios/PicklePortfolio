@@ -36,6 +36,15 @@ globalThis.STORIES = {
       fix: 'Van elke kaart blijven 64 getallen over die bij slecht licht amper veranderen. Je telefoon berekent dezelfde getallen voor wat de camera ziet en zoekt de kaart die er het dichtst bij ligt, zonder ergens een foto naartoe te sturen.' },
     with: ['JavaScript', 'Cloudflare', 'TCGdex', 'Claude'],
   },
+  stand: {
+    en: { why: 'Chaselist is for the cards you want and Binderful for the cards you have. The cards you want to get rid of still had to be typed over one by one.',
+      hard: 'Most cards are worth less than the stamp. An ad for every single one would cost more than it brings in.',
+      fix: 'Cheap cards of the same set go together in one ad, and only once that lot is worth it. The two apps talk to each other behind the scenes, so what you sell disappears from your binder on every device.' },
+    nl: { why: 'Chaselist is voor de kaarten die je wil en Binderful voor de kaarten die je hebt. De kaarten die je kwijt wil, moest je nog altijd één voor één overtypen.',
+      hard: 'De meeste kaarten zijn minder waard dan de postzegel. Een advertentie voor elke kaart zou meer kosten dan ze opbrengt.',
+      fix: 'Goedkope kaarten van dezelfde set gaan samen in één advertentie, en pas als dat lot de moeite is. De twee apps praten achter de schermen met elkaar, dus wat je verkoopt verdwijnt op elk toestel uit je map.' },
+    with: ['JavaScript', 'Cloudflare', 'TCGdex', 'Claude'],
+  },
   display: {
     en: { why: 'An old phone was lying around, and I wanted to turn Discord down without leaving my game. It started with a few volume sliders and kept growing.',
       hard: 'Windows does not let a program put sound into your microphone, so a soundboard cannot simply play in your voice chat.',

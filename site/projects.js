@@ -101,6 +101,28 @@ globalThis.PROJECTS = [
     ],
   },
   {
+    id: 'stand',
+    says: {"en": "Everything must go! Except me. I am not for sale.", "nl": "Alles moet weg! Behalve ik. Ik ben niet te koop."},
+    points: {
+      en: ["Reads your cards live from Binderful, with how many you have", "Your rules: how many to keep and what to ask", "Ads ready for eBay, with cheap cards together in one lot per set", "A list to work through for Cardmarket", "A shop page of your own that is always up to date", "Sold? Then the card is out of your binder too"],
+      nl: ["Leest je kaarten live uit Binderful, met hoeveel je er hebt", "Jouw regels: hoeveel je houdt en wat je vraagt", "Advertenties klaar voor eBay, met goedkope kaarten samen in één lot per set", "Een lijst om af te werken voor Cardmarket", "Een eigen winkelpagina die altijd klopt", "Verkocht? Dan is de kaart ook uit je map"],
+    },
+    note: { nl: 'Een gratis fanproject, niet gemaakt, gesteund of goedgekeurd door Nintendo, Creatures, Game Freak, The Pokémon Company, eBay of Cardmarket. Pokémon en de kaarten zijn van hun eigenaars. Kaartfoto’s en gegevens komen van TCGdex, de Pokémon TCG API en Scrydex.', en: 'A free fan project, not made, sponsored or approved by Nintendo, Creatures, Game Freak, The Pokémon Company, eBay or Cardmarket. Pokémon and the cards belong to their owners. Card photos and data come from TCGdex, the Pokémon TCG API and Scrydex.' },
+    name: 'Cardstand', band: '#8f1f2d', ink: '#ffffff',
+    platform: { nl: 'Browser, op pc en telefoon', en: 'Browser, on computer and phone' },
+    text: {
+      nl: 'Verkoop de kaarten uit je map. Cardstand haalt je verzameling uit Binderful, zet er prijzen op en maakt de advertenties voor eBay, een lijst voor Cardmarket en een winkelpagina die je met één link deelt.',
+      en: 'Sell the cards in your binder. Cardstand takes your collection from Binderful, puts prices on it and makes the ads for eBay, a list for Cardmarket and a shop page you share with one link.',
+    },
+    links: [{ nl: 'Open je kraam', en: 'Open your stand', url: 'https://cardstand.misterpicklesstudios.workers.dev/' }],
+    type: 'wide',
+    shots: [
+      { file: 'stand-shop', w: 1024, h: 992, nl: 'De winkelpagina die een koper ziet', en: 'The shop page a buyer sees' },
+      { file: 'stand-stock', w: 1365, h: 873, nl: 'Je aanbod: conditie, aantal en prijs per kaart', en: 'Your stock: condition, number and price per card' },
+      { file: 'stand-ebay', w: 1365, h: 873, nl: 'Advertenties klaar voor eBay', en: 'Ads ready for eBay' },
+    ],
+  },
+  {
     id: 'display',
     says: {"en": "Louder. No, the other one. Louder!", "nl": "Luider. Nee, die andere. Luider!"},
     points: {
