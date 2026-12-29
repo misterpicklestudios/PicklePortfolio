@@ -2,3 +2,4 @@ node_modules/
 steam/desktop/game/
 steam/desktop/build/
 __pycache__/
+__pycache__

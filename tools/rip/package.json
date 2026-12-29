@@ -1,0 +1,1 @@
+{ "name": "rip-room-stage", "private": true, "type": "module", "scripts": { "build": "esbuild stage.js --bundle --minify --format=esm --legal-comments=eof --outfile=../../site/rip/stage.js" }, "devDependencies": { "esbuild": "0.28.2", "three": "0.188.0" } }

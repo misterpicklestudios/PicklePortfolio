@@ -16,7 +16,7 @@ with sync_playwright() as p:
         expect(g.locator('html')).to_have_attribute('lang','en'); expect(g.locator('#contents')).to_have_text('Contents: 6 projects')
         expect(g.locator('#fresh time')).to_contain_text('ago'); assert g.locator('.njar').count()==g.evaluate('NEWS.length') and g.evaluate("[...document.querySelectorAll('.ntag')].every(e=>e.getBoundingClientRect().height+20<e.parentElement.getBoundingClientRect().height)")
         assert g.locator('.way').count()==g.evaluate('CONTACT.filter(c=>c.url).length'); g.locator('#news').scroll_into_view_if_needed(); g.wait_for_timeout(400); g.screenshot(path=f'{out}/v-{n}-news.png'); g.evaluate('scrollTo(0,0)')
-        d=g.evaluate("fetch('progress.json').then(r=>r.json())"); g.locator('#progress').scroll_into_view_if_needed(); assert g.locator('#progress h3 a').count()==6 and g.locator('.pbar').count()==(7 if d['now'] else 6)
+        d=g.evaluate("fetch('progress.json').then(r=>r.json())"); g.locator('#progress').scroll_into_view_if_needed(); assert g.locator('#progress h3 a').count()==7 and g.locator('.pbar').count()==(8 if d['now'] else 7)
         assert all(x['on'] in d['projects'] or x['on'] in('site','game') for x in d['done']); g.wait_for_timeout(1500); assert g.evaluate("[...document.querySelectorAll('.pbar')].every(b=>Math.abs(b.firstChild.getBoundingClientRect().width/b.clientWidth*100-b.getAttribute('aria-valuenow'))<3)"); g.screenshot(path=f'{out}/v-{n}-progress.png'); g.evaluate('scrollTo(0,0)')
         g.locator('#mascot').click(); g.wait_for_timeout(430); g.screenshot(path=f'{out}/v-{n}-hero.png')
         for a in ('earth','clever','chase','binder','display','coin'):

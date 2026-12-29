@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rip Room: open real sealed Pokémon products</title>
+<meta name="description" content="Tear open real booster packs, boxes, Elite Trainer Boxes and cases in 3D, with real odds and prices. Fill a binder for every set. A free fan game by Mister Pickle Studios.">
+<meta property="og:title" content="Rip Room">
+<meta property="og:description" content="Open real sealed products in 3D, with real odds, and finish every master set.">
+<meta name="theme-color" content="#16321c">
+<link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../brand/icon-180.png">
+<link rel="preconnect" href="https://tcgplayer-cdn.tcgplayer.com" crossorigin>
+<link rel="stylesheet" href="rip.css">
+</head>
+<body>
+<header class="bar"><a class="home" href="../#top"><img src="../brand/icon.svg" alt="Mister Pickle Studios" width="40" height="40"></a><div class="tabs"><a href="../#top" data-t="home"></a><a href="../#game" data-t="jar"></a><a href="./" aria-current="page">Rip Room</a></div><button id="mute" type="button" aria-pressed="true"></button><button id="lang" type="button"></button></header>
+<section class="hud" id="hud"></section>
+<main id="main">
+  <section class="table" id="table">
+    <div class="stage" id="stage"><canvas id="gl"></canvas><div class="label" id="label" aria-live="polite"></div><button class="prompt" id="prompt" type="button" hidden></button><button class="skip" id="skip" type="button" hidden></button><div class="empty" id="empty" hidden></div></div>
+    <div class="tray" id="tray"></div>
+  </section>
+  <aside class="panel" id="panel"></aside>
+</main>
+<nav class="nav" id="nav"></nav>
+<div class="toasts" id="toasts" role="status"></div>
+<dialog id="dlg"></dialog>
+<script src="odds.js"></script>
+<script src="tree.js"></script>
+<script src="core.js"></script>
+<script src="text.js"></script>
+<script type="module" src="ui.js"></script>
+</body>
+</html>

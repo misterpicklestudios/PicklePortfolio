@@ -1,26 +1,29 @@
 {
  "now": {
-  "on": "site",
-  "updated": "2026-12-29T01:56:05+01:00",
+  "on": "rip",
+  "updated": "2026-12-29T03:22:54+01:00",
   "en": "A new game: open real sealed Pokémon products",
   "nl": "Een nieuwe game: echte verzegelde Pokémon-producten openen",
   "steps": [
    {
     "en": "Real products, cards, prices and odds",
     "nl": "Echte producten, kaarten, prijzen en kansen",
-    "p": 0.7
+    "done": true
    },
    {
     "en": "The game rules and upgrade tree",
-    "nl": "De spelregels en de upgradeboom"
+    "nl": "De spelregels en de upgradeboom",
+    "done": true
    },
    {
     "en": "3D boxes, seals and packs",
-    "nl": "Dozen, seals en pakjes in 3D"
+    "nl": "Dozen, seals en pakjes in 3D",
+    "done": true
    },
    {
     "en": "Shop, binders and grading",
-    "nl": "Winkel, mappen en grading"
+    "nl": "Winkel, mappen en grading",
+    "done": true
    },
    {
     "en": "Test it and put it online",
@@ -29,6 +32,48 @@
   ]
  },
  "projects": {
+  "rip": [
+   [
+    "Real products, cards and prices",
+    "Echte producten, kaarten en prijzen",
+    1
+   ],
+   [
+    "Real odds, printed or counted",
+    "Echte kansen, gedrukt of geteld",
+    1
+   ],
+   [
+    "Boxes, seals and packs in 3D",
+    "Dozen, seals en pakjes in 3D",
+    1
+   ],
+   [
+    "Shop, upgrade tree and grading",
+    "Winkel, upgradeboom en grading",
+    1
+   ],
+   [
+    "A binder for every set",
+    "Een map voor elke set",
+    1
+   ],
+   [
+    "Japan, Korea and China",
+    "Japan, Korea en China",
+    1
+   ],
+   [
+    "Online for everyone",
+    "Online voor iedereen",
+    0
+   ],
+   [
+    "More polish and balance",
+    "Verder afwerken en balanceren",
+    0
+   ]
+  ],
   "earth": [
    [
     "A living planet",

@@ -15,20 +15,20 @@ globalThis.BOARD = (() => {
     b.fill = () => { shown.set(key, pct); i.style.width = pct + '%'; }; return b;
   }
   function draw() {
-    if (!data || !tools) return; const { h, time, place } = tools, t = T[lang], n = data.now, name = (id) => PROJECTS.find((p) => p.id === id), L = (s) => s[lang === 'nl' ? 1 : 0];
+    if (!data || !tools) return; const { h, time, place } = tools, t = T[lang], n = data.now, ALL = [{ id: 'rip', name: 'Rip Room', band: '#1d4526', ink: '#ffffff', url: 'rip/' }, ...PROJECTS], name = (id) => ALL.find((p) => p.id === id), L = (s) => s[lang === 'nl' ? 1 : 0];
     const steps = (id) => data.projects[id].map((s) => ({ s, done: !!s[2] })), bars = [];
     const add = (...a) => { const b = bar(h, ...a); bars.push(b); return b; };
     const list = (id) => { const d = h('details', { class: 'plist' }, h('summary', {}, t.list), h('ul', {}, ...steps(id).map((x) => h('li', { class: x.done ? 'yes' : 'no' }, h('span', { class: 'sr' }, x.done ? t.yes : t.no), ' ' + L(x.s))))); d.open = open.has(id); d.addEventListener('toggle', () => (d.open ? open.add(id) : open.delete(id))); return d; };
     const count = (l) => t.steps(l.filter((x) => x.done).length, l.length);
     let big = null;
     if (n && name(n.on)) {
-      const p = name(n.on), ended = n.steps.every((s) => s.done), live = !ended && Date.now() - new Date(n.updated) < 3 * 36e5, all = steps(p.id), buddy = h('span', { class: 'pbuddy', 'aria-hidden': 'true' }); place(buddy, 'peek-' + p.id);
+      const p = name(n.on), ended = n.steps.every((s) => s.done), live = !ended && Date.now() - new Date(n.updated) < 3 * 36e5, all = steps(p.id), buddy = h('span', { class: 'pbuddy', 'aria-hidden': 'true' }); p.url ? buddy.append(h('img', { src: 'brand/icon.svg', alt: '', width: 84, height: 84 })) : place(buddy, 'peek-' + p.id);
       const at = n.steps.findIndex((s) => !s.done);
-      big = h('div', { class: 'pnow' + (live ? ' live' : ''), style: `--band:${p.band};--on:${p.ink}` }, buddy, h('p', { class: 'pstate' }, h('span', {}, live ? t.live : ended ? t.fin : t.last), ' ' + t.upd + ' ', time({ at: n.updated })), h('h3', {}, h('a', { href: '#' + p.id }, p.name)),
+      big = h('div', { class: 'pnow' + (live ? ' live' : ''), style: `--band:${p.band};--on:${p.ink}` }, buddy, h('p', { class: 'pstate' }, h('span', {}, live ? t.live : ended ? t.fin : t.last), ' ' + t.upd + ' ', time({ at: n.updated })), h('h3', {}, h('a', { href: p.url || '#' + p.id }, p.name)),
         h('div', { class: 'ptwo' }, h('div', {}, h('p', { class: 'plabel' }, h('strong', {}, t.all + ':'), ' ', count(all)), add('all:' + p.id, share(all), `${p.name}: ${t.all}`)), h('div', {}, h('p', { class: 'plabel' }, h('strong', {}, t.job + ':'), ' ', n[lang]), add('now:' + n.en, share(n.steps), `${t.job}: ${n[lang]}`, 'job'))),
         h('ol', { class: 'psteps' }, ...n.steps.map((s, i) => h('li', { class: s.done ? 'yes' : i === at ? 'at' : 'no' }, h('span', { class: 'sr' }, s.done ? t.yes : t.no), ' ' + s[lang]))), list(p.id));
     }
-    const rest = PROJECTS.filter((p) => data.projects[p.id] && p.id !== n?.on).map((p) => { const all = steps(p.id), next = all.find((x) => !x.done); return h('li', { style: `--band:${p.band};--on:${p.ink}` }, h('h3', {}, h('a', { href: '#' + p.id }, p.name)), add('all:' + p.id, share(all), p.name), h('p', {}, next ? h('strong', {}, t.next) : '', next ? ' ' + L(next.s) : t.ready), list(p.id)); });
+    const rest = ALL.filter((p) => data.projects[p.id] && p.id !== n?.on).map((p) => { const all = steps(p.id), next = all.find((x) => !x.done); return h('li', { style: `--band:${p.band};--on:${p.ink}` }, h('h3', {}, h('a', { href: p.url || '#' + p.id }, p.name)), add('all:' + p.id, share(all), p.name), h('p', {}, next ? h('strong', {}, t.next) : '', next ? ' ' + L(next.s) : t.ready), list(p.id)); });
     box.replaceChildren(h('div', { class: 'pin' }, h('h2', {}, t.title), h('p', { class: 'plead' }, t.lead), h('div', { class: 'pgrid' }, h('div', { class: 'pleft' }, big, h('ul', { class: 'prest' }, ...rest)), h('div', { class: 'pdone' }, h('h3', {}, t.doneT), h('ul', {}, ...data.done.slice(0, 8).map((d) => { const p = name(d.on); return h('li', { style: `--band:${p?.band || '#5f9e2f'}` }, h('strong', {}, d[lang]), h('small', {}, (p?.name || 'Mister Pickle Studios') + ', ', time(d))); })))), h('p', { class: 'phow' }, t.how)));
     const go = () => requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach((b) => b.fill())));
     if (seen) go(); else { const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { seen = true; o.disconnect(); go(); } }, { threshold: .15 }); o.observe(box); }
