@@ -1,6 +1,6 @@
 # Fetches product photos once, to measure where the front and side of each box are (see tools/packs/faces.py). The site itself does not host them.
 name: Pack photos
-on: { push: { branches: [main], paths: [tools/packs/images.txt] }, workflow_dispatch: {} }
+on: { push: { branches: [main], paths: [tools/packs/images.txt, .github/workflows/pack-photos.yml] }, workflow_dispatch: {} }
 permissions: { contents: write }
 jobs:
   photos:
@@ -10,7 +10,8 @@ jobs:
       - run: |
           mkdir img
           for id in $(grep -v '#' tools/packs/images.txt); do curl -sf -A 'MisterPickleStudios-RipRoom/1.0' -o img/$id.jpg https://tcgplayer-cdn.tcgplayer.com/product/${id}_400w.jpg || echo "none $id"; sleep 0.12; done
+          mkdir sx; for c in $(grep -oE '"[a-z]+[0-9]+[a-z]*"' tools/packs/older.json | tr -d '"' | sort -u); do curl -sfL -A 'MisterPickleStudios-RipRoom/1.0' -o sx/$c-logo https://images.scrydex.com/pokemon/${c}_ja-logo/logo || true; for k in s1 s2; do curl -sfL -A 'MisterPickleStudios-RipRoom/1.0' -o sx/$c-$k https://images.scrydex.com/pokemon/${c}_ja-$k/large || true; done; sleep 0.2; done
           curl -sf -o img/back.png https://images.scrydex.com/pokemon/sv10-9999/large || true
-          ls img | wc -l; tar cf photos.tar img
+          ls img | wc -l; tar cf photos.tar img sx
           gh release upload packs photos.tar --clobber -R ${{ github.repository }}
         env: { GH_TOKEN: '${{ github.token }}' }
