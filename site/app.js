@@ -117,6 +117,11 @@
     const t = T[lang];
     $('#doors').replaceChildren(h('div', { class: 'doors' }, ...SHELVES.map((s) => { const peek = h('span', { class: 'dpeek', 'aria-hidden': 'true' }); place(peek, 'peek-' + s.peek); return h('a', { class: 'door', href: '#' + s.id, style: `--band:${s.band}` }, peek, h('span', { class: 'dbody' }, h('strong', {}, s[lang][0]), h('span', {}, s[lang][1]), h('small', {}, s.items.map((i) => thing(i).name).join(', ')))); })));
   }
+  function premium() {
+    const p = PREMIUM[lang], buy = (x, q, cls) => h('a', { class: 'btn ' + cls, href: `${PREMIUM.url}?wanted=true&${q}=true` }, h('span', {}, x[0]), h('small', {}, `${x[1]} (${x[2]})`));
+    $('#premium').replaceChildren(h('div', { class: 'prem' }, h('div', { class: 'offer' }, h('h2', {}, p.title), h('p', {}, p.lead), h('div', { class: 'buys' }, buy(p.year, 'yearly', ''), buy(p.month, 'monthly', 'second')), h('p', { class: 'fine' }, p.small)),
+      h('div', { class: 'how' }, h('h3', {}, p.how), h('ol', {}, ...p.steps.map((x) => h('li', {}, x))), h('a', { href: PREMIUM.app }, p.have))));
+  }
   function shelfPage(s) {
     $('#shelfpage').style.setProperty('--band', s.band);
     $('#shelfpage').replaceChildren(h('div', { class: 'spage' }, h('h1', {}, s[lang][0]), h('p', {}, s[lang][1]), h('ul', { class: 'pcards' }, ...s.items.map((id) => { const p = thing(id); return h('li', {}, h('a', { class: 'pcard', href: p.url, style: `--band:${p.band}` + (p.pos ? `;--pos:${p.pos}` : '') }, h('img', { src: `img/${p.img}.webp`, alt: '', decoding: 'async' }), h('span', {}, h('strong', {}, p.name), h('span', {}, p[lang])))); }))));
@@ -168,7 +173,7 @@
       const view = stageScene(el, p.id); running.set(el, typeof run === 'function' ? Object.assign(() => run(), { back: view.frame }) : { ...run, back: view.frame }); watch.observe(el);
       return el;
     }));
-    news(); doors(); BOARD.set(lang, { h, time, place }); about(); contact(); shelf(); DILLY.set(lang);
+    news(); doors(); premium(); BOARD.set(lang, { h, time, place }); about(); contact(); shelf(); DILLY.set(lang);
   }
   $('#lang').addEventListener('click', () => { lang = lang === 'nl' ? 'en' : 'nl'; try { localStorage.setItem('pickle.lang', lang); } catch { /* blocked */ } draw(); route(); });
   draw();
@@ -181,7 +186,7 @@
 
   // ---- one thing at a time: home, a shelf, a project, the news or the game ----
   function route() {
-    let id = location.hash.slice(1), was = document.body.dataset.view + '/' + document.body.dataset.at; const spot = id === 'contact' || id === 'about' || id === 'progress' ? id : '';
+    let id = location.hash.slice(1), was = document.body.dataset.view + '/' + document.body.dataset.at; const spot = id === 'contact' || id === 'about' || id === 'progress' || id === 'premium' ? id : '';
     if (id === 'contact' && document.body.dataset.view) return;
     let shelf = SHELVES.find((s) => s.id === id); if (shelf?.items.length === 1) id = shelf.items[0];
     const p = PROJECTS.find((x) => x.id === id), view = id === 'game' ? 'game' : p ? 'project' : shelf ? 'shelf' : id === 'news' || id === 'progress' ? 'news' : 'home';
@@ -199,7 +204,7 @@
     if (was !== view + '/' + document.body.dataset.at) scrollTo({ top: 0, behavior: 'instant' });
     if (spot) document.getElementById(spot).scrollIntoView();
   }
-  watch.observe($('#latest')); watch.observe($('#news')); watch.observe($('#progress')); watch.observe($('#about'));
+  watch.observe($('#latest')); watch.observe($('#premium')); watch.observe($('#news')); watch.observe($('#progress')); watch.observe($('#about'));
   document.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a && !a.getAttribute('href').startsWith('#')) VISITS.tell('open/' + (a.closest('article')?.id || a.closest('section, footer, header')?.id || 'footer') + '/' + a.getAttribute('href').replace(/^(https?:\/\/|mailto:)/, '').replace(/\?.*/, '').replace(/\/$/, '')); });
   addEventListener('hashchange', route);
   route();

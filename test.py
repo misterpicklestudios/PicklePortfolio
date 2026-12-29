@@ -24,12 +24,13 @@ with sync_playwright() as p:
         assert all(x['on'] in d['projects'] or x['on'] in('site','game') for x in d['done']); g.wait_for_timeout(1500); assert g.evaluate("[...document.querySelectorAll('.pbar')].every(b=>Math.abs(b.firstChild.getBoundingClientRect().width/b.clientWidth*100-b.getAttribute('aria-valuenow'))<3)"); g.screenshot(path=f'{out}/v-{n}-progress.png'); g.evaluate('scrollTo(0,0)')
         # the shelves: every tile leads somewhere, and only one thing is on the page
         shown=lambda: g.evaluate("[...document.querySelectorAll('#projects > article')].filter(a=>a.offsetHeight).map(a=>a.id).join()")
-        go(g,'top'); g.wait_for_timeout(600); g.screenshot(path=f'{out}/v-{n}-home.png',full_page=True)
+        go(g,'premium'); g.wait_for_timeout(600); g.screenshot(path=f'{out}/v-{n}-premium.png'); go(g,'top'); g.wait_for_timeout(600); g.screenshot(path=f'{out}/v-{n}-home.png',full_page=True)
         for k,(a,c) in enumerate((('games',5),('pokemon',4))):
             g.locator('.door').nth(k).click(); expect(g.locator('.pcard')).to_have_count(c); expect(g.locator('#tabs [aria-current]')).to_have_attribute('href','#'+a); assert shown()=='' and g.evaluate('scrollY')==0 and g.evaluate("document.documentElement.scrollWidth-innerWidth")<=0
             assert g.evaluate("Promise.all([...document.querySelectorAll('.pcard img')].map(i=>i.decode())).then(()=>true)"); g.screenshot(path=f'{out}/v-{n}-{a}-shelf.png',full_page=True); go(g,'top')
         g.locator('.door').nth(2).click(); g.wait_for_timeout(300); assert shown()=='display'; expect(g.locator('#sub')).to_be_hidden(); g.go_back(); g.wait_for_timeout(300); expect(g.locator('.hero')).to_be_visible()
         go(g,'pokemon'); g.locator('.pcard').nth(1).click(); g.wait_for_timeout(300); assert shown()=='chase'; g.locator('#sub a').nth(2).click(); g.wait_for_timeout(300); assert shown()=='stand'; expect(g.locator('#sub [aria-current]')).to_have_text('Cardstand'); expect(g.locator('#tabs [aria-current]')).to_have_text('Pokémon')
+        assert g.locator('#premium').is_visible() and g.locator('#premium .buys a').nth(1).get_attribute('href').endswith('?wanted=true&monthly=true') and g.locator('#stand .links a').count()==2
         go(g,'contact'); assert shown()=='stand','the contact link stays on the page'; go(g,'about'); expect(g.locator('#about')).to_be_visible(); go(g,'top')
         g.locator('#mascot').click(); g.wait_for_timeout(430); g.screenshot(path=f'{out}/v-{n}-hero.png')
         for a in ('earth','clever','chase','binder','display','coin'):

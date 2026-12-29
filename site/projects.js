@@ -114,7 +114,7 @@ globalThis.PROJECTS = [
       nl: 'Verkoop de kaarten uit je map. Cardstand haalt je verzameling uit Binderful, zet er prijzen op en maakt de advertenties voor eBay, een lijst voor Cardmarket en een winkelpagina die je met één link deelt.',
       en: 'Sell the cards in your binder. Cardstand takes your collection from Binderful, puts prices on it and makes the ads for eBay, a list for Cardmarket and a shop page you share with one link.',
     },
-    links: [{ nl: 'Open je kraam', en: 'Open your stand', url: 'https://cardstand.misterpicklesstudios.workers.dev/' }],
+    links: [{ nl: 'Open je kraam', en: 'Open your stand', url: 'https://cardstand.misterpicklesstudios.workers.dev/' }, { nl: 'Haal je Premium-key', en: 'Get your Premium key', url: 'https://picklestudio.gumroad.com/l/pickle-premium' }],
     type: 'wide',
     shots: [
       { file: 'stand-shop', w: 1024, h: 992, nl: 'De winkelpagina die een koper ziet', en: 'The shop page a buyer sees' },
@@ -173,6 +173,13 @@ globalThis.PROJECTS = [
     ],
   },
 ];
+
+// What is for sale, with where to get the key and what to do with it
+globalThis.PREMIUM = {
+  url: 'https://picklestudio.gumroad.com/l/pickle-premium', app: 'https://cardstand.misterpicklesstudios.workers.dev/#/more',
+  en: { title: 'Pickle Premium', lead: 'Sell your Pokémon cards with Cardstand: an ad for every card, a file for eBay, a list for Cardmarket and a shop page of your own.', year: ['Get a key for a year', '€39.99 + VAT', '€48.38 in Belgium'], month: ['Get a key per month', '€4.99 + VAT', '€6.03 in Belgium'], how: 'How it works', steps: ['Choose a year or a month and pay on Gumroad.', 'Your key is on the page after paying, and in the mail with your receipt.', 'Open Cardstand, connect your Binderful binder, go to More and paste the key.'], have: 'I have a key, open Cardstand', small: 'You can stop any time. Looking at your cards and prices is free, without a key.' },
+  nl: { title: 'Pickle Premium', lead: 'Verkoop je Pokémonkaarten met Cardstand: een advertentie voor elke kaart, een bestand voor eBay, een lijst voor Cardmarket en een eigen winkelpagina.', year: ['Haal een key voor een jaar', '€ 39,99 + btw', '€ 48,38 in België'], month: ['Haal een key per maand', '€ 4,99 + btw', '€ 6,03 in België'], how: 'Zo werkt het', steps: ['Kies een jaar of een maand en betaal op Gumroad.', 'Je key staat op de pagina na het betalen, en in de mail met je aankoopbewijs.', 'Open Cardstand, koppel je Binderful-map, ga naar Meer en plak de key.'], have: 'Ik heb een key, open Cardstand', small: 'Je kan altijd stoppen. Je kaarten en prijzen bekijken is gratis, zonder key.' },
+};
 
 // The tabs. Every project lies on at least one shelf; Rip Room is a game and about cards, so it lies on two.
 // peek: which Mister Pickle looks over the edge. items: ids of projects, or of the two games below.
