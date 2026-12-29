@@ -57,13 +57,14 @@
     ['bind', 'sell', 4, 9, ['shelf'], 10, 2500, 3, ['Side-loading binders', 'Mappen met zijvakken'], ['The bonus of every set grows by 10%', 'De bonus van elke set wordt 10% groter']],
 
     ['touch', 'help', 1, 9, [], 6, 22, 2.8, ['Showmanship', 'Showtalent'], ['Swipe a whole pack by hand and viewers tip 30% more', 'Veeg een heel pakje met de hand en kijkers geven 30% meer fooi']],
-    ['swipe', 'help', 1, 10, [], 1, 55, 1, ['Auto-swiper', 'Autoveger'], ['Tears the pack you start and swipes its cards away for you', 'Scheurt het pakje dat je start open en veegt de kaarten voor je weg']],
-    ['fast', 'help', 2, 10, ['swipe'], 10, 70, 2.3, ['Quick hands', 'Snelle handen'], ['The auto-swiper takes 14% less time per card', 'De autoveger heeft 14% minder tijd nodig per kaart']],
+    ['swipe', 'help', 1, 10, [], 1, 90, 1, ['Autorip', 'Autorip'], ['A button that rips pack after pack for you, card by card, until you stop it', 'Een knop die pakje na pakje voor je opent, kaart per kaart, tot je hem stopt']],
+    ['fast', 'help', 2, 10, ['swipe'], 10, 70, 2.3, ['Quick hands', 'Snelle handen'], ['Autorip takes 14% less time per card', 'Autorip heeft 14% minder tijd nodig per kaart']],
     ['multi', 'help', 2, 11, ['swipe'], 7, 150, 6, ['More mats', 'Meer matten'], ['More packs open side by side: 2, 3, 4, 6, 8, 10, then 12', 'Meer pakjes naast elkaar: 2, 3, 4, 6, 8, 10 en dan 12']],
-    ['arip', 'help', 3, 11, ['multi'], 1, 750, 1, ['Autoripper', 'Autoripper'], ['Puts the next pack on every free mat, without you', 'Legt vanzelf het volgende pakje op elke vrije mat']],
-    ['bud', 'help', 3, 10, ['multi'], 20, 400, 2, ['Rip buddy', 'Riprobot'], ['A little robot in the corner that rips packs of its own', 'Een robotje in de hoek dat zelf ook pakjes openscheurt']],
-    ['unbox', 'help', 3, 10, ['bud'], 1, 1600, 1, ['Box cutter crew', 'Uitpakploeg'], ['Your buddy also unpacks sealed products', 'Je hulp pakt ook verzegelde producten uit']],
-    ['night', 'help', 3, 11, ['bud'], 8, 900, 2.6, ['Night shift', 'Nachtploeg'], ['Goes on for 2 more hours while the game is closed', 'Werkt 2 uur langer door als het spel dicht is']],
+    ['arip', 'help', 3, 11, ['multi'], 1, 750, 1, ['Warehouse', 'Magazijn'], ['Room for machines that buy the pack you pick and rip it by themselves', 'Plaats voor machines die het pakje dat jij kiest zelf kopen en openen']],
+    ['hall', 'help', 4, 12, ['arip'], 6, 4000, 4.2, ['Bigger hall', 'Grotere hal'], ['Room for 2 more machines', 'Plaats voor 2 machines meer']],
+    ['bud', 'help', 4, 10, ['arip'], 10, 1200, 2.4, ['Machine oil', 'Machineolie'], ['Every machine runs 5% faster', 'Elke machine draait 5% sneller']],
+    ['unbox', 'help', 5, 10, ['bud'], 1, 6000, 1, ['Unpacking line', 'Uitpaklijn'], ['Machines also take tins, bundles and boxes, often cheaper per pack', 'Machines nemen ook tins, bundles en dozen, vaak goedkoper per pakje']],
+    ['night', 'help', 4, 11, ['arip'], 8, 900, 2.6, ['Night shift', 'Nachtploeg'], ['The machines go on for 2 more hours while the game is closed', 'De machines draaien 2 uur langer door als het spel dicht is']],
   ].map(([id, branch, x, y, need, max, cost, grow, name, does, sets]) => ({ id, branch, x, y, need, max, cost, grow, name, does, sets }));
   const BRANCH = { stream: ['Stream', 'Stream', '#f0523d'], supply: ['Supply', 'Aanvoer', '#f0a020'], era: ['Eras and imports', 'Tijdperken en import', '#3b8fe0'], care: ['Protection and grading', 'Bescherming en grading', '#6bb12f'], sell: ['Shop and collection', 'Winkel en verzameling', '#a066e0'], help: ['Help at the table', 'Hulp aan tafel', '#19a08a'] };
   // Places around the middle, in pixels. Children sit further out than what they need, spread over the side of their branch

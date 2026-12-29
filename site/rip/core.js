@@ -16,11 +16,11 @@
     23237: [[1 / 1000, 'demi', 'c*3 u*3 r line']], 23821: [[1 / 1000, 'god', 'ball eevee'], [1 / 600, 'demi', 'ball*7 sir*3']], 24325: [[1 / 800, 'god', 'ir*9 sir']], 24326: [[1 / 800, 'god', 'ir*9 sir']], 24541: [[1 / 1500, 'god', 'mar*3 sir*7']],
   };
   const LINES = [['Bulbasaur', 'Ivysaur', 'Venusaur ex'], ['Charmander', 'Charmeleon', 'Charizard ex'], ['Squirtle', 'Wartortle', 'Blastoise ex']], EEV = ['Eevee', 'Vaporeon', 'Jolteon', 'Flareon', 'Espeon', 'Umbreon', 'Leafeon', 'Glaceon', 'Sylveon'].map((x) => x + ' ex');
-  const fresh = () => ({ v: 1, cash: 20, fans: 0, up: {}, stock: {}, packs: [], c: {}, slabs: [], at: [], st: { packs: 0, spent: 0, tips: 0, sold: 0, best: null, by: {}, spentUp: 0, grades: {} }, hype: 0, goal: 0, full: {}, auto: {}, seen: 0, sid: 1, set: {}, bud: 1 });
+  const fresh = () => ({ v: 1, cash: 20, fans: 0, up: {}, stock: {}, packs: [], c: {}, slabs: [], at: [], st: { packs: 0, spent: 0, tips: 0, sold: 0, best: null, by: {}, spentUp: 0, grades: {} }, hype: 0, goal: 0, full: {}, auto: {}, seen: 0, sid: 1, set: {}, mach: [], keep: 0 });
   const round = (x) => Math.round(x * 100) / 100;
 
   // Small aims, one at a time, each with a reward. Their texts are in text.js
-  const GOALS = [['rip1', 5, (g) => g.s.st.packs >= 1], ['cam', 6, (g) => g.lv('cam') >= 1], ['rip10', 12, (g) => g.s.st.packs >= 10], ['sell', 10, (g) => g.s.st.sold >= 5], ['sleeve', 15, (g) => g.lv('slv')], ['next1', 20, (g) => g.doneN() >= 1], ['tins', 25, (g) => g.lv('tins')], ['hit10', 25, (g) => g.s.st.best?.v >= 10], ['set25', 40, (g) => g.most() >= .25], ['era', 60, (g) => g.lv('swsh') || g.lv('ja')], ['etb', 80, (g) => g.lv('etb')], ['rip100', 100, (g) => g.s.st.packs >= 100], ['bud', 150, (g) => g.lv('bud')], ['hit50', 200, (g) => g.s.st.best?.v >= 50], ['box', 300, (g) => g.lv('box')], ['set50', 400, (g) => g.most() >= .5], ['grade', 500, (g) => g.lv('grade')], ['ten', 600, (g) => g.s.st.grades[10]], ['asia', 1000, (g) => g.lv('ja') && g.lv('ko') && g.lv('zh')], ['rip1000', 2500, (g) => g.s.st.packs >= 1000], ['case', 4000, (g) => g.lv('case')], ['hit250', 5000, (g) => g.s.st.best?.v >= 250], ['master', 1e4, (g) => g.s.full && Object.keys(g.s.full).length], ['fans', 15e3, (g) => g.s.fans >= 1e5], ['ex', 5e4, (g) => g.lv('ex')], ['wotc', 2e5, (g) => g.lv('wotc')], ['master5', 5e5, (g) => g.s.full && Object.keys(g.s.full).length >= 5], ['hit1000', 1e6, (g) => g.s.st.best?.v >= 1000], ['rip50k', 5e6, (g) => g.s.st.packs >= 5e4], ['master25', 5e7, (g) => g.s.full && Object.keys(g.s.full).length >= 25], ['all', 1e9, (g) => g.s.full && Object.keys(g.s.full).length >= g.sets.length]];
+  const GOALS = [['rip1', 5, (g) => g.s.st.packs >= 1], ['cam', 6, (g) => g.lv('cam') >= 1], ['rip10', 12, (g) => g.s.st.packs >= 10], ['sell', 10, (g) => g.s.st.sold >= 5], ['sleeve', 15, (g) => g.lv('slv')], ['next1', 20, (g) => g.doneN() >= 1], ['tins', 25, (g) => g.lv('tins')], ['hit10', 25, (g) => g.s.st.best?.v >= 10], ['set25', 40, (g) => g.most() >= .25], ['era', 60, (g) => g.lv('swsh') || g.lv('ja')], ['etb', 80, (g) => g.lv('etb')], ['rip100', 100, (g) => g.s.st.packs >= 100], ['bud', 150, (g) => g.s.mach.length], ['hit50', 200, (g) => g.s.st.best?.v >= 50], ['box', 300, (g) => g.lv('box')], ['set50', 400, (g) => g.most() >= .5], ['grade', 500, (g) => g.lv('grade')], ['ten', 600, (g) => g.s.st.grades[10]], ['asia', 1000, (g) => g.lv('ja') && g.lv('ko') && g.lv('zh')], ['rip1000', 2500, (g) => g.s.st.packs >= 1000], ['case', 4000, (g) => g.lv('case')], ['hit250', 5000, (g) => g.s.st.best?.v >= 250], ['master', 1e4, (g) => g.s.full && Object.keys(g.s.full).length], ['fans', 15e3, (g) => g.s.fans >= 1e5], ['ex', 5e4, (g) => g.lv('ex')], ['wotc', 2e5, (g) => g.lv('wotc')], ['master5', 5e5, (g) => g.s.full && Object.keys(g.s.full).length >= 5], ['hit1000', 1e6, (g) => g.s.st.best?.v >= 1000], ['rip50k', 5e6, (g) => g.s.st.packs >= 5e4], ['master25', 5e7, (g) => g.s.full && Object.keys(g.s.full).length >= 25], ['all', 1e9, (g) => g.s.full && Object.keys(g.s.full).length >= g.sets.length]];
 
   // Age of a set, and per age: how often a 10, then for each grade [times a loose $10 card, how that shrinks as the card gets dearer, at least, least dollars]
   const AGE = { wotc: 0, ecard: 0, ex: 1, dp: 1, hgss: 1, bw: 2, xy: 2, sm: 2, swsh: 3, sv: 3, me: 3 };
@@ -40,6 +40,9 @@
       this.dirty = true; this.sum = {}; this.news = []; this.map(); this.s.done = this.s.done || {};
       // Packs used to open by the dozen at once. Whoever had that keeps a machine for it
       if (!s.mats) { s.mats = 1; if (s.up.multi) { s.up.swipe = 1; if (s.up.multi > 1) s.up.arip = 1; } }
+      // The robot of before is now the first machine in the warehouse
+      if (s.bud != null) { delete s.bud; delete s.hand; if (s.up.bud) { s.up.arip = 1; s.up.bud = Math.min(10, s.up.bud); if (!s.mach.length) { const k = Object.keys(s.st.by).filter((x) => this.byKey.has(x)).pop(), q = k && this.shelf[this.byKey.get(k).i].find((x) => x.kind === 'pack'); s.mach.push(this.newMach(q?.key)); } } }
+      for (const m of s.mach) if (m.p && !this.prod.has(m.p)) { m.p = ''; m.q = 0; delete m.h; }
       // A save from before sets had to be unlocked: everything you started stays open
       if (!s.open) { s.open = {}; if (s.st.packs) { if (s.goal >= 5) s.goal++; for (const k of [...Object.keys(s.st.by), ...Object.keys(s.c), ...Object.keys(s.full), ...s.packs.map((q) => q.k), ...Object.keys(s.stock).map((q) => this.prod.get(q).set.key)]) if (this.byKey.has(k)) s.open[k] = 1; for (const k of Object.keys(s.full)) s.done[k] = 1; } }
       this.openSets(); this.news.length = 0;
@@ -151,12 +154,15 @@
     // Viewers pay a base that grows with your stream, and cover part of what the pack cost
     tip(set) { const l = (x) => this.lv(x), base = 5 * (1 + .25 * Math.log10(1 + this.s.fans / 60) + .05 * l('light') + .05 * l('mic') + .1 * l('chan') + .2 * l('fest')), share = .1 + .008 * (l('light') + l('mic')) + .03 * l('chan') + .04 * l('fest'); return (base * Math.min(1, (set.pack / 5) ** .7) * (1 + this.bonus()) + share * set.pack) * (this.s.hype > 0 ? 1.25 : 1) * (1 + .0004 * l('streak') * (this.s.run || 0)) * (1 + .0008 * l('club') * Math.min(100, this.doneN())); }
     // Rip the next pack in the pile. "peek" gives the cards; they are yours at once
-    rip(quiet) {
+    rip() {
       const q = this.s.packs[0]; if (!q) return null; const set = this.byKey.get(q.k), got = this.roll(set, q.h ? q.h[0] : null); if (!got) return null;
-      if (q.h) q.h.shift(); if (!--q.n) this.s.packs.shift();
-      const s = this.s, st = s.st, big = this.rnd() < .004 * this.lv('whale'), by = st.by[set.key] = st.by[set.key] || { n: 0 }; let tip = this.tip(set) * (big ? 10 : 1), fans = (set.pack / 5) ** .35, value = 0, sold = 0; s.run = Math.min(100, (s.run || 0) + 1); s.runT = 12; by.n++; st.packs++; for (const k of ['god', 'demi']) if (got[k]) { by[k] = (by[k] || 0) + 1; st[k] = (st[k] || 0) + 1; }
+      if (q.h) q.h.shift(); if (!--q.n) this.s.packs.shift(); this.s.run = Math.min(100, (this.s.run || 0) + 1); this.s.runT = 12; return this.keep(set, got, q.pic);
+    }
+    // What comes out of a pack is yours: cards, tips and fans. m: the machine that ripped it, if it was one
+    keep(set, got, pic, m) {
+      const s = this.s, st = s.st, big = this.rnd() < .004 * this.lv('whale'), by = st.by[set.key] = st.by[set.key] || { n: 0 }; let tip = this.tip(set) * (big ? 10 : 1), fans = (set.pack / 5) ** .35, value = 0, sold = 0; by.n++; st.packs++; for (const k of ['god', 'demi']) if (got[k]) { by[k] = (by[k] || 0) + 1; st[k] = (st[k] || 0) + 1; }
       const cards = got.map(({ c, r }) => { const v = this.worth(set, c, r), k = r ? 'rev' : c.k; if (k !== 'c' && k !== 'u' && k !== 'rev' && k !== 'g1') by[k] = (by[k] || 0) + 1; if (v > 1.5) fans += v ** .55 * (1 + .25 * this.lv('clip')); value += v; const x = this.take(set, c, r, v); sold += x.sold; if (x.isNew) tip += .04 * this.lv('first') * v; if (!st.best || v > st.best.v) st.best = { k: set.key, id: c.id, r, v, n: c.n }; if (v >= 25 && this.lv('hype')) s.hype = Math.max(s.hype, 20 * this.lv('hype')); return { set, c, r, v, isNew: x.isNew, sold: x.sold, st: x.st }; });
-      const more = this.rnd() < .01 * this.lv('extra'); if (more) { this.addPacks(set, 1, null, q.pic); st.extra = (st.extra || 0) + 1; } if (big) st.big = (st.big || 0) + 1; const full = cards.some((x) => x.isNew) ? this.finish(set) : 0; this.check(set); fans *= this.fanUp(); s.fans += fans; s.cash += tip; st.tips += tip; return { set, cards, tip, fans, value, sold, big, more, pic: q.pic || set.pic, full, god: !!got.god, demi: !!got.demi };
+      const more = this.rnd() < .01 * this.lv('extra'); if (more) { if (m) { m.q++; m.h?.push(null); } else this.addPacks(set, 1, null, pic); st.extra = (st.extra || 0) + 1; } if (big) st.big = (st.big || 0) + 1; const full = cards.some((x) => x.isNew) ? this.finish(set) : 0; this.check(set); fans *= this.fanUp(); s.fans += fans; s.cash += tip; st.tips += tip; return { set, cards, tip, fans, value, sold, big, more, pic: pic || set.pic, full, god: !!got.god, demi: !!got.demi };
     }
     take(set, c, r, v) {
       const s = this.s, book = s.c[set.key] = s.c[set.key] || {}, id = c.id + (r ? 'r' : ''), had = book[id], isNew = !had, n = had ? had[0] + had[1] + had[2] : 0; let st = 0;
@@ -229,14 +235,32 @@
     // ---- time
     value() { if (this.sum.v == null) { let v = 0; for (const k in this.s.c) for (const id in this.s.c[k]) { const e = this.s.c[k][id]; v += e[3] * (e[0] * COND[0] + e[1] * COND[1] + e[2]); } for (const x of this.s.slabs) v += x.v; for (const x of this.s.at) v += x.v; this.sum.v = v; } return this.sum.v; }
     perSec() { return ((this.lv('spons') ? .0025 * this.s.fans ** .6 * 1.35 ** (this.lv('spons') - 1) : 0) + (this.lv('shelf') ? 1.22 ** (this.lv('shelf') - 1) * .001 * this.value() ** .85 : 0) + this.setPay()) * (1 + this.bonus()); }
-    speed() { const l = this.lv('bud'); return l ? .08 * 1.25 ** (l - 1) : 0; }
+// Packs a second when you autorip on all your mats; every machine runs at a share of that
+    mySpeed() { return LIM.multi[this.lv('multi')] / (10 * this.swipe() * 1.15 + .9); }
+    places() { return this.lv('arip') ? 4 + 2 * this.lv('hall') : 0; }
+    machCost() { return Math.round(400 * 2.6 ** this.s.mach.length); }
+    newMach(p) { return { p: p || '', l: 1, on: 1, a: 0, q: 0, n: 0, sp: 0, got: 0, v: 0 }; }
+    buyMach() { const c = this.machCost(); if (this.s.mach.length >= this.places() || this.s.cash < c) return false; this.s.cash -= c; this.s.st.spentUp += c; const last = this.s.mach.at(-1)?.p || this.shelf[this.sets.findIndex((x) => x.key === (this.s.packs[0]?.k || Object.keys(this.s.st.by).filter((k) => this.s.open[k]).pop()))]?.find((x) => x.kind === 'pack')?.key || [...this.prod.values()].find((x) => x.kind === 'pack' && this.open(x))?.key; this.s.mach.push(this.newMach(last)); return true; }
+    machPct(m) { return (.1 + .05 * (m.l - 1)) * (1 + .05 * Math.min(10, this.lv('bud'))); }
+    machSpeed(m) { return this.mySpeed() * this.machPct(m); }
+    machUp(m) { return m.l >= 9 ? Infinity : Math.round(150 * 2.6 ** (m.l - 1)); }
+    upMach(i) { const m = this.s.mach[i], c = this.machUp(m); if (this.s.cash < c) return false; this.s.cash -= c; this.s.st.spentUp += c; m.l++; return true; }
+    // What a machine can take: packs, and with the unpacking line everything sealed that holds packs
+    takes(p) { return this.open(p) && (p.kind === 'pack' || this.lv('unbox') > 0 && !p.inner); }
+    // Packs already in the hopper go to your table
+    setMach(i, key) { const m = this.s.mach[i], p = this.prod.get(key); if (!p || !this.takes(p)) return; const old = this.prod.get(m.p); if (m.q && old && m.p !== key) this.addPacks(old.set, m.q, m.h); if (m.p !== key) { m.q = 0; delete m.h; } m.p = key; m.st = ''; }
+    // One pack out of a machine; it buys the next product by itself, but leaves you the money you want to keep
+    work(m, i) {
+      const p = this.prod.get(m.p), s = this.s; if (!p || !this.takes(p)) { m.st = 'cash'; return null; } if (!this.cards(p.set)) return null; if (!m.q) { const c = this.price(p); if (s.cash - c < (s.keep || 0)) { m.st = 'cash'; return null; } s.cash = round(s.cash - c); s.st.spent = round(s.st.spent + c); m.sp += c; m.q = p.n; if (p.set.lang !== 'en' && !p.set.tiers && p.kind === 'box') m.h = this.fillBox(p.set, p.n); else delete m.h; }
+      const got = this.roll(p.set, m.h ? m.h.shift() : null); if (!got) return null; m.q--; m.st = ''; const r = this.keep(p.set, got, p.id, m), best = r.cards.reduce((a, x) => x.v > a.v ? x : a); m.n++; m.got += r.tip + r.sold; m.v += r.value; if (!m.b || best.v > m.b.v) m.b = { k: p.set.key, id: best.c.id + (best.r ? 'r' : ''), n: best.c.n, v: best.v }; r.m = i; return r;
+    }
     // Lets time pass; "budget" is the most packs to open in this step
     tick(dt, budget = 200) {
       const s = this.s, ev = { money: this.perSec() * dt, ripped: [], back: [] }; s.cash += ev.money; s.hype = Math.max(0, s.hype - dt); if (s.run && (s.runT -= dt) <= 0) s.run = 0; if (this.lv('mail') && !s.gift) { s.mailT = (s.mailT ?? 60) - dt; if (s.mailT <= 0) { s.gift = this.parcel(); s.mailT = this.mailTime(); } }
       for (const x of s.at) x.t -= dt; for (let i = s.at.length - 1; i >= 0; i--) if (s.at[i].t <= 0) ev.back.push(this.back(s.at.splice(i, 1)[0]));
-      if (this.lv('stock')) for (const k in s.auto) { const p = this.prod.get(k); if (p && !s.stock[k] && s.packs.reduce((a, q) => a + (q.k === p.set.key ? q.n : 0), 0) < Math.max(1 + this.speed() * 4, LIM.multi[this.lv('multi')]) && s.cash >= this.price(p) * 1.05) this.buy(k, Math.max(1, Math.min(500, Math.floor(Math.max(this.speed() * 5, LIM.multi[this.lv('multi')] * 3) / this.packsIn(p))))); }
-      this.acc = (this.acc || 0) + (s.bud ? dt * this.speed() : 0);
-      while (this.acc >= 1 && budget-- > 0) { if (!s.packs.length && this.lv('unbox')) { const k = Object.keys(s.stock)[0]; if (k) this.unpack(k); if (!s.packs.length && k) { this.acc -= .2; continue; } } if (!s.packs.length) { this.acc = Math.min(this.acc, 1); break; } const r = this.rip(); if (!r) break; ev.ripped.push(r); this.acc--; } if (budget <= 0) this.acc = Math.min(this.acc, 1); return ev;
+      if (this.lv('stock')) for (const k in s.auto) { const p = this.prod.get(k); if (p && !s.stock[k] && s.packs.reduce((a, q) => a + (q.k === p.set.key ? q.n : 0), 0) < LIM.multi[this.lv('multi')] && s.cash >= this.price(p) * 1.05) this.buy(k, Math.max(1, Math.min(500, Math.floor(LIM.multi[this.lv('multi')] * 3 / this.packsIn(p))))); }
+s.mach.forEach((m, i) => { if (!m.on || !m.p) { m.a = 0; return; } m.a += dt * this.machSpeed(m); while (m.a >= 1) { if (budget-- <= 0) { m.a = Math.min(m.a, 1); break; } const r = this.work(m, i); if (!r) { m.a = Math.min(m.a, 1); break; } ev.ripped.push(r); m.a--; } });
+      return ev;
     }
     // A fan sends you something sealed. It waits on the table until you open it
     mailTime() { return 420 * .88 ** (this.lv('mail') - 1); }
