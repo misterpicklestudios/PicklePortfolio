@@ -63,3 +63,7 @@ dialog { margin: auto; border: 4px solid var(--ink); border-radius: 20px; backgr
 .stw { flex: none; display: flex; gap: .3rem; align-items: center; } .stw .all { white-space: nowrap; padding: .3rem .8rem; }
 .stw .go { display: grid; gap: .25rem; }
 .result.next, .result.next li { animation: none; } .godp { background: #ffe08a; animation: beat .7s infinite alternate; }
+
+/* Narrow phones: every choice stays in reach, names stay inside their box */
+@media (max-width: 560px) { .seg { width: 100%; } .seg button { flex: 1 1 auto; padding: .35rem .3rem; font-size: .84rem; min-width: 0; overflow-wrap: anywhere; } .bw { grid-template-columns: 1fr 1fr; } .bw .book { grid-column: 1 / -1; grid-row: 1; } .ar { grid-row: 2; height: 2.9rem; font-size: 1.5rem; } }
+.spine { grid-template-columns: minmax(0, 1fr); } .spine strong { max-width: 100%; overflow-wrap: anywhere; }
