@@ -273,6 +273,12 @@
  },
  "done": [
   {
+   "at": "2026-12-29T05:13:33+01:00",
+   "on": "rip",
+   "en": "Rip Room: open 5, 10, 36 or 100 boxes at once, and auto opens boxes by itself",
+   "nl": "Rip Room: open 5, 10, 36 of 100 dozen tegelijk, en auto opent dozen vanzelf"
+  },
+  {
    "at": "2026-12-29T05:10:26+01:00",
    "on": "rip",
    "en": "Rip Room: buy 100 or as many as you can pay, and open all your boxes at once",
