@@ -94,59 +94,10 @@ export class Stage {
     const v = V(rnd(5, 9), rnd(7, 10), rnd(4, 8)), p = strip.position.clone(); this.to(.9, (_, t) => { strip.position.set(p.x + v.x * t, p.y + v.y * t - 26 * t * t, p.z + v.z * t); strip.rotation.set(t * 5, t * 3, t * 7); }).then(() => { strip.visible = false; });
   }
 
-  // ---- cards
-  card(c) {
-    const g = new THREE.Group(), sh = new THREE.Shape(), w = CW / 2, h = CH / 2, r = .32; sh.moveTo(-w + r, -h); sh.lineTo(w - r, -h); sh.absarc(w - r, -h + r, r, -PI / 2, 0); sh.lineTo(w, h - r); sh.absarc(w - r, h - r, r, 0, PI / 2); sh.lineTo(-w + r, h); sh.absarc(-w + r, h - r, r, PI / 2, PI); sh.lineTo(-w, -h + r); sh.absarc(-w + r, -h + r, r, PI, PI * 1.5);
-    const geo = this.shape ||= (() => { const geo = new THREE.ShapeGeometry(sh, 6), p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / CW + .5, p.getY(i) / CH + .5); return geo; })(), tex = this.empty ||= Object.assign(this.tex(this.blank('#dcdccf')), { userData: { keep: true } }), F = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ map: tex, roughness: .55, clearcoat: c.rank > 1 ? .28 : .08, clearcoatRoughness: .3, envMapIntensity: .3 })), B = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ map: this.back, roughness: .6, envMapIntensity: .3 })); F.position.z = .016; B.position.z = -.016; B.rotation.y = PI; F.castShadow = true; F.userData.keep = B.userData.keep = true; g.add(F, B); const put = (k) => { if (g.userData.gone) return; F.material.map = this.tex(k); };
-    this.image(c.img, c.alt).then((i) => { put(this.fit(i, 734, 1024)); }).catch(() => { const k = this.blank('#efeede'), x = k.getContext('2d'); x.fillStyle = '#16321c'; x.font = '700 40px sans-serif'; x.textAlign = 'center'; x.fillText(c.name.slice(0, 22), 256, 340); x.fillText(c.num, 256, 400); put(k); });
-    if (c.foil) { const u = { t: { value: V(0, 0, 0) }, k: { value: c.foil }, r: { value: c.rank } }, foil = new THREE.Mesh(geo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: u, vertexShader: 'varying vec2 v;varying vec3 n,e;void main(){v=uv;n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);e=normalize(-p.xyz);gl_Position=projectionMatrix*p;}', fragmentShader: `varying vec2 v;varying vec3 n,e;uniform vec3 t;uniform float k,r;
-      vec3 hue(float h){return .5+.5*cos(6.2831*(h+vec3(0.,.33,.67)));} float hash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
-      void main(){vec2 q=v;float a=dot(n,e),s=q.x*.9+q.y*.55+t.x*.9+t.y*.6+(1.-a)*1.5;vec3 c=hue(s*1.6);float band=pow(.5+.5*sin(s*7.),3.);float m=1.;
-      if(k<1.5){float art=step(.075,q.x)*step(q.x,.925)*step(.46,q.y)*step(q.y,.89);m=mix(1.,.12,art);}            // reverse: everything but the picture
-      else if(k<2.5){float art=step(.075,q.x)*step(q.x,.925)*step(.46,q.y)*step(q.y,.89);m=art;}                    // holo: only the picture
-      else if(k<3.5){m=.75;}                                                                                        // whole card, smooth
-      else {float g=.5+.5*sin((q.x*cos(q.y*5.)+q.y*1.6)*260.);m=.55+.6*g;}                                         // etched texture
-      vec2 cell=floor(q*vec2(46.,64.));float sp=step(.975,hash(cell))*pow(.5+.5*sin(hash(cell+3.)*40.+s*22.),6.);
-      vec3 col=k>4.5?mix(c,vec3(1.,.78,.3),.72):c;gl_FragColor=vec4(col*(band*(k>2.5?.1:.17)+.015)*m+vec3(1.)*sp*m*.45,1.);}` })); foil.position.z = .024; foil.userData.keep = true; g.add(foil); g.userData.foil = u; }
-    g.userData.c = c; return g;
-  }
   sway(g, full = .3) { let amp = 0; const f = (dt, t) => { amp = full * (1 - (1 - Math.min(1, amp / full)) * Math.exp(-dt * 7)); g.rotation.y = g.userData.ry + this.ptr.sx * amp + Math.sin(t * .9) * .05 * amp / full; g.rotation.x = (g.userData.rx || 0) + this.ptr.sy * amp * .8 + Math.cos(t * .7) * .03 * amp / full; const u = g.userData.foil; if (u) u.t.value.set(this.ptr.sx + Math.sin(t * .6) * .25, this.ptr.sy + Math.cos(t * .5) * .2, 0); }; this.tick.push(f); return () => { this.tick = this.tick.filter((x) => x !== f); }; }
 
-  // Wait for a photo, but never long
-  soon(url, alt, ms = 1200) { if (this.speed > 7) return Promise.resolve(); return Promise.race([this.image(url, alt).catch(() => null), new Promise((ok) => setTimeout(ok, ms))]); }
-  // Rip one pack by hand. say(step, i) tells the page what is going on
-  async rip(d, say) {
-    this.clear(); if (d.fast) this.speed = 40; const run = this.run = {}, live = () => this.run === run; const img = await this.image(d.pic, d.picAlt), cards = d.cards.map((c) => this.card(c)); if (!live()) return; const g = this.pack(img), { H } = g.userData, home = this.at(31), tl = this.tilt, from = this.pile.position.clone().add(V(0, 1, 0)); g.position.copy(from); g.rotation.set(-1.4, 0, .3); g.scale.setScalar(.7); this.root.add(g); sfx.slide(); await this.move(g, { p: home, r: [tl, 0, 0], s: 1, arc: 3 }, .55, out); if (!live()) return; g.userData.ry = 0; g.userData.rx = tl;
-    let stop = this.sway(g, .22); say('tear'); let torn = 0, heard = 0; if (!d.auto) torn = await this.grab((v) => { this.peel(g, v); if (v - heard > .16) { heard = v; sfx.rip(.12); } }); else await this.to(.15, () => {}); if (!live()) return; stop(); await this.move(g, { r: [tl, 0, 0] }, .1); say('tearing'); await Promise.all([this.tear(g, torn), this.soon(d.cards[0].img, d.cards[0].alt)]); if (!live()) return;
-    const st = new THREE.Group(); this.root.add(st); cards.forEach((c, i) => { c.position.set(0, 0, (cards.length - i) * .05 - .3); if (d.cards[i].rank >= 3) { c.rotation.y = PI; } st.add(c); }); st.position.copy(home).add(V(0, -.5, 0)); st.rotation.x = tl; sfx.slide(); const up = V(0, Math.cos(tl), Math.sin(tl)), top = home.clone().addScaledVector(up, H * .26); this.move(st, { p: top }, .42, ease); await this.move(g, { p: home.clone().addScaledVector(up, -H * .5), r: [tl, 0, 0] }, .42); this.move(g, { p: home.clone().add(V(2, -26, 4)), r: [-.8, .3, .5] }, .55, (t) => t * t).then(() => { g.visible = false; }); await this.move(st, { p: this.at(this.narrow ? 24 : 25), r: [tl, 0, 0] }, .42, out); if (!live()) return;
-    for (let i = 0; i < cards.length; i++) {
-      const c = cards[i], info = d.cards[i]; c.userData.ry = c.rotation.y; let off = null; if (info.rank >= 3) { say('hit', i); this.glow.color.set(GLOW[info.rank]); this.glow.intensity = 60 + 90 * (info.rank - 2); sfx.charge(info.rank); await this.move(c, { p: V(0, 0, 2) }, .25, out); off = this.sway(c, .25); if (!d.auto) await this.click(); await this.soon(info.img, info.alt); if (!live()) return; off(); const y = c.rotation.y; this.glow.intensity = 170 + 60 * (info.rank - 2); sfx.hit(info.rank); if (info.rank >= 5) this.sparks(info.rank); await this.to(.42, (t) => { c.rotation.y = mix(y, 0, t); c.position.z = 2 + Math.sin(t * PI) * 2; c.rotation.x = 0; }, out); c.userData.ry = 0; }
-      say('card', i); if (info.rank < 3) { this.move(c, { p: V(0, 0, 1.5) }, .16, out); } off = this.sway(c, info.rank >= 3 ? .42 : .2); if (!d.auto) await this.click(); else await this.to(info.rank >= 3 ? .9 : .06, () => {}); if (!live()) return; off(); if (i === cards.length - 1 && !d.auto) { /* the last one also moves aside, then the row is shown */ } sfx.flick();
-      const k = i - (cards.length - 1) / 2, side = V(this.narrow ? Math.max(3.4, 8.2 * this.cam.aspect - 1.9) : Math.min(9.6, 6.7 * this.cam.aspect - 2.3) + i * .1, -3.6 + i * .05, -1.5 + i * .07); this.move(c, { p: side, r: [-.5, -.3, -.12 + rnd(-.07, .07)], s: .5, arc: 1 }, .26, out);
-    }
-    say('done'); await this.to(.3, () => {}); if (!live()) return; return true;
-  }
   // Hold still for a moment; a click goes on at once
   pause(sec) { if (this.early()) return Promise.resolve(); let d; const p = new Promise((r) => { d = r; }); this.hot.push(d); return Promise.race([this.to(sec, () => {}), p]).then(() => { this.hot = this.hot.filter((x) => x !== d); }); }
-  // Rays of light that turn behind a card
-  rays(rank) {
-    if (!this.rayTex) { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.translate(256, 256); for (let i = 0; i < 18; i++) { g.rotate(PI / 9); const w = i % 2 ? 15 : 27, r = g.createLinearGradient(0, 0, 0, -256); r.addColorStop(.1, 'rgba(255,255,255,.95)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.beginPath(); g.moveTo(-3, 0); g.lineTo(-w, -256); g.lineTo(w, -256); g.lineTo(3, 0); g.fill(); } this.rayTex = this.tex(c); this.rayTex.userData.keep = true; }
-    const m = new THREE.MeshBasicMaterial({ map: this.rayTex, color: rank < 3 ? '#ffe9a8' : GLOW[rank], transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false }), o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m), f = (dt) => { o.rotation.z += dt * .5; }; o.position.copy(this.at(27.5)); o.quaternion.copy(this.cam.quaternion); this.root.add(o); this.tick.push(f); const size = rank >= 5 ? 30 : rank >= 3 ? 25 : 20, full = rank >= 5 ? .85 : rank >= 3 ? .65 : .42;
-    this.to(.35, (t) => { o.scale.setScalar(size * mix(.3, 1, t)); m.opacity = full * t; }, out); return () => { this.to(.2, (t) => { m.opacity = full * (1 - t); }).then(() => { this.tick = this.tick.filter((x) => x !== f); this.root.remove(o); o.geometry.dispose(); m.dispose(); }); };
-  }
-  // Rare cards you never had before: each gets its moment
-  async fresh(d, say) {
-    this.clear(); const run = this.run = {}, live = () => this.run === run, tl = this.tilt, at = this.at(25);
-    for (let i = 0; i < d.cards.length; i++) {
-      const x = d.cards[i], rank = Math.min(8, x.rank), big = rank >= 3, c = this.card(x), end = await this.soon(x.img, x.alt).then(() => live() && this.rays(rank)); if (!live()) return; c.position.copy(this.at(30, 0, -13)); c.rotation.set(tl, big ? PI * 3 : PI, 0); c.scale.setScalar(.6); this.root.add(c); say('new', i); this.glow.color.set(rank < 3 ? '#ffe9a8' : GLOW[rank]); this.glow.intensity = big ? 90 + 50 * (rank - 2) : 70; big ? sfx.charge(rank) : sfx.slide();
-      await this.move(c, { p: at, r: [tl, 0, 0], s: 1.06 }, big ? .62 : .36, out); if (!live()) return; sfx.hit(Math.max(1, rank)); if (rank >= 5) this.sparks(rank); this.move(c, { s: 1 }, .16); c.userData.ry = 0; c.userData.rx = tl; const off = this.sway(c, .35); say('card', i); await this.pause(big ? 1.5 : .6); if (!live()) return; off(); end(); sfx.flick(); this.move(c, { p: V(this.narrow ? 9 : 17, 7, at.z - 4), r: [tl, -.8, -.3], s: .6 }, .24, (t) => t * t).then(() => { c.visible = false; });
-      if (i < d.cards.length - 1) await this.to(.1, () => {}); else await this.to(.24, () => {}); if (!live()) return;
-    }
-    say('done'); return true;
-  }
-  sparks(rank) { const O = this.at(25), n = 40 + rank * 14, geo = new THREE.BufferGeometry(), p = new Float32Array(n * 3), v = []; for (let i = 0; i < n; i++) { p.set([O.x, O.y, O.z], i * 3); const a = Math.random() * PI * 2, s = rnd(5, 17); v.push([Math.cos(a) * s, Math.sin(a) * s * .9 + 4, rnd(-3, 7)]); } geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); const m = new THREE.PointsMaterial({ color: GLOW[rank], size: .24, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), o = new THREE.Points(geo, m); this.root.add(o); this.to(1.2, (_, t) => { for (let i = 0; i < n; i++) p.set([O.x + v[i][0] * t * .8, O.y + v[i][1] * t * .8 - 8 * t * t, O.z + v[i][2] * t * .6], i * 3); geo.attributes.position.needsUpdate = true; m.opacity = 1 - t; }, (t) => t).then(() => { this.root.remove(o); geo.dispose(); m.dispose(); }); }
-
-
   // ---- sealed products
   paper(c, o = {}) { return new THREE.MeshPhysicalMaterial({ map: c ? this.tex(c) : null, roughness: .38, clearcoat: .35, clearcoatRoughness: .3, envMapIntensity: .6, ...o }); }
   // Gives { g, size, open(): what the lid does, wrap: is there shrink wrap }

@@ -6,7 +6,7 @@
   const UNLOCK = { pack: '', blister: 'tins', tin: 'tins', bundle: 'tins', etb: 'etb', collection: 'etb', box: 'box', display: 'case', case: 'case' };
   const ERAS = { me: '', sv: '', swsh: 'swsh', sm: 'sm', xy: 'xy', bw: 'bw', hgss: 'dp', dp: 'dp', ex: 'ex', ecard: 'wotc', wotc: 'wotc' }, SIZE = { 2867: 4 }, COND = [.8, .92, 1], STEPS = [[.25, .002], [.5, .005], [.75, .008], [1, .025]];
   const LINE = ['me', 'sv', 'swsh', 'sm', 'xy', 'bw', 'hgss', 'dp', 'ex', 'ecard', 'wotc'];
-  const LIM = { aslv: [5, 2, 1, .5, .1], atop: [50, 20, 10, 5, 2], agrade: [200, 100, 50, 25], asell: [.25, 1, 3, 10, 25], multi: [1, 5, 10, 36, 100] };
+  const LIM = { aslv: [5, 2, 1, .5, .1], atop: [50, 20, 10, 5, 2], agrade: [200, 100, 50, 25], asell: [.25, 1, 3, 10, 25], multi: [1, 2, 3, 4, 6, 8, 10, 12] };
   // A pack with nothing but hits: a chance per box, as collectors report it
   // God packs that collectors documented: [chance per pack, kind, cards]. Nobody prints these odds, so all are estimates from collectors.
   // line: a starter with its evolutions. eevee: every Eevee and evolution. eev3: three of those. Mainland China: none documented
@@ -38,6 +38,8 @@
       // The catalogue changes every week: forget what no longer exists
       const s = this.s; for (const k of Object.keys(s.stock)) if (!this.prod.has(k)) delete s.stock[k]; for (const k of Object.keys(s.c)) if (!this.byKey.has(k)) delete s.c[k]; s.packs = s.packs.filter((q) => this.byKey.has(q.k) && q.n > 0); this.tidy(); s.slabs = s.slabs.filter((x) => this.byKey.has(x.k)); s.at = s.at.filter((x) => this.byKey.has(x.k));
       this.dirty = true; this.sum = {}; this.news = []; this.map(); this.s.done = this.s.done || {};
+      // Packs used to open by the dozen at once. Whoever had that keeps a machine for it
+      if (!s.mats) { s.mats = 1; if (s.up.multi) { s.up.swipe = 1; if (s.up.multi > 1) s.up.arip = 1; } }
       // A save from before sets had to be unlocked: everything you started stays open
       if (!s.open) { s.open = {}; if (s.st.packs) { if (s.goal >= 5) s.goal++; for (const k of [...Object.keys(s.st.by), ...Object.keys(s.c), ...Object.keys(s.full), ...s.packs.map((q) => q.k), ...Object.keys(s.stock).map((q) => this.prod.get(q).set.key)]) if (this.byKey.has(k)) s.open[k] = 1; for (const k of Object.keys(s.full)) s.done[k] = 1; } }
       this.openSets(); this.news.length = 0;
@@ -142,6 +144,9 @@
     }
 
     // ---- ripping
+    // Seconds per card for the machine that swipes, and what an audience adds when you do a whole pack by hand
+    swipe() { return .55 * .86 ** this.lv('fast'); }
+    byHand(r) { const x = r.tip * .3 * this.lv('touch'); this.s.cash += x; this.s.st.tips += x; return x; }
     fanUp() { return (1 + .15 * this.lv('cam')) * 1.25 ** this.lv('fest'); }
     // Viewers pay a base that grows with your stream, and cover part of what the pack cost
     tip(set) { const l = (x) => this.lv(x), base = 5 * (1 + .25 * Math.log10(1 + this.s.fans / 60) + .05 * l('light') + .05 * l('mic') + .1 * l('chan') + .2 * l('fest')), share = .1 + .008 * (l('light') + l('mic')) + .03 * l('chan') + .04 * l('fest'); return (base * Math.min(1, (set.pack / 5) ** .7) * (1 + this.bonus()) + share * set.pack) * (this.s.hype > 0 ? 1.25 : 1) * (1 + .0004 * l('streak') * (this.s.run || 0)) * (1 + .0008 * l('club') * Math.min(100, this.doneN())); }

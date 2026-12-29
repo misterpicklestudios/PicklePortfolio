@@ -56,8 +56,12 @@
     ['club', 'sell', 5, 9, ['shelf'], 10, 5000, 2.9, ['Collector club', 'Verzamelclub'], ['0.08% more tips for every set whose goals you finished, up to 100 sets', '0,08% meer fooi per set waarvan je de doelen haalde, tot 100 sets']],
     ['bind', 'sell', 4, 9, ['shelf'], 10, 2500, 3, ['Side-loading binders', 'Mappen met zijvakken'], ['The bonus of every set grows by 10%', 'De bonus van elke set wordt 10% groter']],
 
-    ['multi', 'help', 1, 10, [], 4, 60, 7, ['Bigger table', 'Grotere tafel'], ['Rip 5, 10, 36 or 100 packs in one go', 'Open 5, 10, 36 of 100 pakjes in één keer']],
-    ['bud', 'help', 2, 10, ['multi'], 20, 260, 2, ['Rip buddy', 'Hulp bij het openen'], ['Opens packs on the side while you do something else', 'Opent pakjes terwijl jij iets anders doet']],
+    ['touch', 'help', 1, 9, [], 6, 22, 2.8, ['Showmanship', 'Showtalent'], ['Swipe a whole pack by hand and viewers tip 30% more', 'Veeg een heel pakje met de hand en kijkers geven 30% meer fooi']],
+    ['swipe', 'help', 1, 10, [], 1, 55, 1, ['Auto-swiper', 'Autoveger'], ['Tears the pack you start and swipes its cards away for you', 'Scheurt het pakje dat je start open en veegt de kaarten voor je weg']],
+    ['fast', 'help', 2, 10, ['swipe'], 10, 70, 2.3, ['Quick hands', 'Snelle handen'], ['The auto-swiper takes 14% less time per card', 'De autoveger heeft 14% minder tijd nodig per kaart']],
+    ['multi', 'help', 2, 11, ['swipe'], 7, 150, 6, ['More mats', 'Meer matten'], ['More packs open side by side: 2, 3, 4, 6, 8, 10, then 12', 'Meer pakjes naast elkaar: 2, 3, 4, 6, 8, 10 en dan 12']],
+    ['arip', 'help', 3, 11, ['multi'], 1, 750, 1, ['Autoripper', 'Autoripper'], ['Puts the next pack on every free mat, without you', 'Legt vanzelf het volgende pakje op elke vrije mat']],
+    ['bud', 'help', 3, 10, ['multi'], 20, 400, 2, ['Rip buddy', 'Riprobot'], ['A little robot in the corner that rips packs of its own', 'Een robotje in de hoek dat zelf ook pakjes openscheurt']],
     ['unbox', 'help', 3, 10, ['bud'], 1, 1600, 1, ['Box cutter crew', 'Uitpakploeg'], ['Your buddy also unpacks sealed products', 'Je hulp pakt ook verzegelde producten uit']],
     ['night', 'help', 3, 11, ['bud'], 8, 900, 2.6, ['Night shift', 'Nachtploeg'], ['Goes on for 2 more hours while the game is closed', 'Werkt 2 uur langer door als het spel dicht is']],
   ].map(([id, branch, x, y, need, max, cost, grow, name, does, sets]) => ({ id, branch, x, y, need, max, cost, grow, name, does, sets }));
