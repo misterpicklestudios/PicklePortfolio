@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const Odds = root.Odds || require('./odds.js'), Tree = root.Tree || require('./tree.js');
-  const RARE = { god: 8, demi: 7, g1: 0, g2: 1, g3: 3, g4: 5, g5: 7, c: 0, u: 0, r: 1, mir: 1, h: 2, ball: 2, pik: 2, rr: 3, v: 3, tr: 3, pri: 3, amz: 3, rad: 3, brk: 3, chr: 3, tg: 3, ace: 3, cc: 4, vmax: 4, rrr: 4, ar: 4, ir: 4, sh: 4, shh: 4, srt: 4, master: 5, fa: 5, ur: 5, sr: 5, csr: 5, shu: 5, mar: 5, alt: 6, sec: 6, hr: 6, sir: 7, sar: 7, altx: 7, mhr: 8, mur: 8, bwr: 8, fut: 8, rgb: 8 };
+  const RARE = { god: 8, demi: 7, g1: 0, g2: 1, g3: 3, g4: 5, g5: 7, c: 0, u: 0, r: 1, mir: 1, h: 2, ball: 2, pik: 2, rr: 3, v: 3, tr: 3, pri: 3, amz: 3, rad: 3, brk: 3, chr: 3, tg: 3, ace: 3, cc: 4, vmax: 4, rrr: 4, ar: 4, ir: 4, sh: 4, shh: 4, srt: 4, master: 5, fa: 5, ur: 5, sr: 5, csr: 5, shu: 5, mar: 5, alt: 6, sec: 6, hr: 6, sir: 7, sar: 7, altx: 7, star: 7, mhr: 8, mur: 8, bwr: 8, fut: 8, rgb: 8 };
   const UNLOCK = { pack: '', blister: 'tins', tin: 'tins', bundle: 'tins', etb: 'etb', collection: 'etb', box: 'box', display: 'case', case: 'case' };
   const ERAS = { me: '', sv: '', swsh: 'swsh', sm: 'sm', xy: 'xy', bw: 'bw', hgss: 'dp', dp: 'dp', ex: 'ex', ecard: 'wotc', wotc: 'wotc' }, SIZE = { 2867: 4 }, COND = [.8, .92, 1], STEPS = [[.25, .005], [.5, .01], [.75, .015], [1, .07]];
   const LIM = { aslv: [5, 2, 1, .5, .1], atop: [50, 20, 10, 5, 2], agrade: [200, 100, 50, 25], asell: [.25, 1, 3, 10, 25], multi: [1, 5, 10, 36, 100] };
@@ -21,9 +21,16 @@
   // Small aims, one at a time, each with a reward. Their texts are in text.js
   const GOALS = [['rip1', 5, (g) => g.s.st.packs >= 1], ['cam', 6, (g) => g.lv('cam') >= 1], ['rip10', 12, (g) => g.s.st.packs >= 10], ['sell', 10, (g) => g.s.st.sold >= 5], ['sleeve', 15, (g) => g.lv('slv')], ['tins', 25, (g) => g.lv('tins')], ['hit10', 25, (g) => g.s.st.best?.v >= 10], ['set25', 40, (g) => g.most() >= .25], ['era', 60, (g) => g.lv('swsh') || g.lv('ja')], ['etb', 80, (g) => g.lv('etb')], ['rip100', 100, (g) => g.s.st.packs >= 100], ['bud', 150, (g) => g.lv('bud')], ['hit50', 200, (g) => g.s.st.best?.v >= 50], ['box', 300, (g) => g.lv('box')], ['set50', 400, (g) => g.most() >= .5], ['grade', 500, (g) => g.lv('grade')], ['ten', 600, (g) => g.s.st.grades[10]], ['asia', 1000, (g) => g.lv('ja') && g.lv('ko') && g.lv('zh')], ['rip1000', 2500, (g) => g.s.st.packs >= 1000], ['case', 4000, (g) => g.lv('case')], ['hit250', 5000, (g) => g.s.st.best?.v >= 250], ['master', 1e4, (g) => g.s.full && Object.keys(g.s.full).length], ['fans', 15e3, (g) => g.s.fans >= 1e5], ['ex', 5e4, (g) => g.lv('ex')], ['wotc', 2e5, (g) => g.lv('wotc')], ['master5', 5e5, (g) => g.s.full && Object.keys(g.s.full).length >= 5], ['hit1000', 1e6, (g) => g.s.st.best?.v >= 1000], ['rip50k', 5e6, (g) => g.s.st.packs >= 5e4], ['master25', 5e7, (g) => g.s.full && Object.keys(g.s.full).length >= 25], ['all', 1e9, (g) => g.s.full && Object.keys(g.s.full).length >= g.sets.length]];
 
+  // Age of a set, and per age: how often a 10, then for each grade [times a loose $10 card, how that shrinks as the card gets dearer, at least, least dollars]
+  const AGE = { wotc: 0, ecard: 0, ex: 1, dp: 1, hgss: 1, bw: 2, xy: 2, sm: 2, swsh: 3, sv: 3, me: 3 };
+  const PSA = [
+    { gem: .099, 10: [30, -.07, 3, 25], 9: [4.9, -.04, 1.6, 14], 8: [2.4, -.05, 1.2, 10], 7: [1.2, -.03, .9, 8] },
+    { gem: .068, 10: [58, -.15, 3, 25], 9: [6.2, -.05, 1.6, 14], 8: [2.4, -.05, 1.2, 10], 7: [1.3, -.05, .9, 8] },
+    { gem: .304, 10: [27, -.24, 2, 20], 9: [3.6, -.09, 1.1, 12], 8: [1.5, -.08, .85, 9], 7: [.9, -.03, .7, 7] },
+    { gem: .46, 10: [8, -.25, 1.8, 18], 9: [1.9, -.25, 1, 10], 8: [1.5, -.2, .8, 8], 7: [1.05, -.1, .72, 6] }];
   class Game {
     constructor(data, opt = {}) {
-      this.sets = data.sets; this.products = data.products; this.rnd = opt.rnd || Math.random; this.files = new Map(); this.load = opt.load || (() => {}); this.s = opt.state ? { ...fresh(), ...opt.state, st: { ...fresh().st, ...opt.state.st } } : fresh();
+      this.graded = data.psa || {}; this.sets = data.sets; this.products = data.products; this.rnd = opt.rnd || Math.random; this.files = new Map(); this.load = opt.load || (() => {}); this.s = opt.state ? { ...fresh(), ...opt.state, st: { ...fresh().st, ...opt.state.st } } : fresh();
       this.sets.forEach((s, i) => { s.i = i; s.key = (s.ref ? s.lang : '') + s.id; }); this.byKey = new Map(this.sets.map((s) => [s.key, s])); this.prod = new Map(); this.shelf = this.sets.map(() => []);
       const packPrice = {}; for (const p of this.products) if (p[2] === 'pack' && (!packPrice[p[1]] || p[5] < packPrice[p[1]])) packPrice[p[1]] = p[5];
       for (const [id, i, kind, n, name, price, inner, est] of this.products) { const s = this.sets[i], o = { est: !!est, id, key: s.key + ':' + id, set: s, kind, n, name, price, inner: inner ? s.key + ':' + inner : '' }; s.pack = packPrice[i] || price / Math.max(1, n); this.prod.set(o.key, o); this.shelf[i].push(o); }
@@ -35,10 +42,12 @@
     cards(set) { const f = this.files.get(set.id); if (!f) this.load(set.id); return f || null; }
     // One set's cards, in pools per rarity
     addFile(id, list) {
-      const cards = list.map(([cid, n, num, k, p, rev, pic]) => ({ id: cid, n, num, k, p, rev, pic: pic ?? cid })), pool = {}, by = new Map(); for (const c of cards) { (pool[c.k] = pool[c.k] || []).push(c); by.set(String(c.id), c); }
+      const cards = list.map(([cid, n, num, k, p, rev, pic, est]) => ({ id: cid, n, num, k, p, rev, pic: pic || cid, est })), pool = {}, by = new Map(); for (const c of cards) { (pool[c.k] = pool[c.k] || []).push(c); by.set(String(c.id), c); }
       const rev = {}; for (const k of 'curh') if ((pool[k] || []).some((c) => c.rev)) rev[k] = pool[k].filter((c) => c.rev);
-      this.files.set(id, { cards, pool, rev, by, master: cards.reduce((a, c) => a + 1 + (c.rev ? 1 : 0), 0) }); this.dirty = true;
+      this.files.set(id, { cards, pool, rev, by, master: cards.reduce((a, c) => a + 1 + (c.rev ? 1 : 0), 0) }); this.dirty = true; this.reprice(id);
     }
+    // Cards you already have follow the price of today
+    reprice(id) { for (const set of this.sets) { if (set.id !== id) continue; const f = this.files.get(id), mine = this.s.c[set.key]; let hit = 0; for (const cid in mine) { const r = cid.endsWith('r'), c = f.by.get(r ? cid.slice(0, -1) : cid); if (!c) continue; const v = round(this.worth(set, c, r)); if (v !== mine[cid][3]) { mine[cid][3] = v; hit = 1; } } for (const x of this.s.slabs) if (x.k === set.key) { const r = x.id.endsWith('r'), c = f.by.get(r ? x.id.slice(0, -1) : x.id); if (c) x.raw = round(this.worth(set, c, r)); x.v = this.slab(set, x.raw ?? x.v, x.g, x.id); hit = 1; } if (hit) { this.mark(set); this.sum.v = null; } } }
     worth(set, c, r) { return Math.max(.01, (r ? c.rev : c.p) * (set.f || 1)); }
 
     // ---- shop
@@ -105,7 +114,7 @@
       } else {
         const wotc = era === 'wotc', com = wotc ? 7 : 5, unc = era === 'ex' || era === 'ecard' ? 2 : 3; for (let i = 0; i < com; i++) one(['c', 'u']); for (let i = 0; i < unc; i++) one(['u', 'c']);
         if (!wotc) { const a = draw(r, ['tg', 'sh', 'shh', 'rad', 'amz', 'pri', 'brk', 'ace']); a ? put(a) : revs(); }
-        put(draw(r, ['altx', 'sec', 'alt', 'fa', 'shu', 'cc', 'vmax', 'v', 'h'])) || one(['r', 'h', 'u']);
+        put(draw(r, ['altx', 'sec', 'alt', 'fa', 'shu', 'cc', 'vmax', 'star', 'v', 'h'])) || one(['r', 'h', 'u']);
       }
       return out;
     }
@@ -127,7 +136,7 @@
       const ls = LIM.asell[this.lv('asell') - 1] || 0; if (n > 0 && v < ls && !s.set.noSell) { const sold = v * COND[this.lv('aslv') && v >= LIM.aslv[this.lv('aslv') - 1] ? 1 : 0] * this.rate(); s.cash += sold; s.st.sold += sold; return { isNew: false, sold, st: 0 }; }
       if (this.lv('atop') && v >= LIM.atop[this.lv('atop') - 1] && s.cash >= .15) { st = 2; s.cash -= .15; } else if (this.lv('aslv') && v >= LIM.aslv[this.lv('aslv') - 1] && (s.slv || s.cash >= .02)) { st = 1; if (s.slv) s.slv--; else s.cash -= .02; }
       const e = had || (book[id] = [0, 0, 0, 0]); e[st]++; e[3] = round(v); if (isNew) this.mark(set); if (this.sum.v != null) this.sum.v += v * COND[st];
-      if (st === 2 && this.lv('agrade') && v >= LIM.agrade[this.lv('agrade') - 1] && n > 0) this.submit(set, c, r); return { isNew, sold: 0, st };
+      if (st === 2 && this.lv('agrade') && v >= LIM.agrade[this.lv('agrade') - 1] && n > 0 && this.worthIt(set, v, id) > 0) this.submit(set, c, r); return { isNew, sold: 0, st };
     }
 
     // ---- aims and finished sets
@@ -163,14 +172,20 @@
 
     // ---- grading
     old(set) { return ['wotc', 'ecard', 'ex', 'dp', 'hgss'].includes(set.era); }
-    gradeOdds(set) { const t = Math.min(.85, .38 + .04 * this.lv('eye')) * (this.old(set) ? .3 : 1); return [[10, t], [9, (1 - t) * .6], [8, (1 - t) * .29], [7, (1 - t) * .11]]; }
-    slab(set, v, g) { const o = this.old(set); return round(g === 10 ? v * (o ? 5 : 2.2) + 12 : g === 9 ? v * (o ? 1.8 : 1.1) + 3 : g === 8 ? v * (o ? 1 : .85) : v * (o ? .8 : .6)); }
-    fee(v) { return v > 1000 ? round(20 + v * .03) : 20; }
+    // What PSA really gives and what a graded card is worth next to a loose one, by age. Shares and rates: CardTrack, Pokémon card grading guide, 28 December 2026 (CC BY 4.0), 6,610 English cards; how it changes with price and for Japanese cards is fitted to their tables
+    psa(set) { return PSA[AGE[set.era] ?? 3]; }
+    gradeOdds(set) { const t = Math.min(.85, this.psa(set).gem * (1 + .1 * this.lv('eye'))); return [[10, t], [9, (1 - t) * .6], [8, (1 - t) * .29], [7, (1 - t) * .11]]; }
+    // id: a well-known card can have its own measured prices for a 10 and a 9
+    slab(set, v, g, id) { const own = !/r$/.test(id) && this.graded[id]; if (own && set.lang === 'en' && g > 8) return round(Math.max(v, own[10 - g])); const [at, pow, least, floor] = this.psa(set)[g] || this.psa(set)[7], far = set.lang === 'en' ? 1 : { 10: .42, 9: .62, 8: .75, 7: .85 }[g]; const x = Math.max(floor * (set.lang === 'en' ? 1 : .6), v * Math.max(least, at * (Math.max(v, .5) / 10) ** pow * far)); return round(own && set.lang === 'en' ? Math.min(x, own[1] * (g === 8 ? .85 : .7)) : x); }
+    // PSA asks more for dearer cards: its price levels of December 2026, shipping included; above the last level a share of the value
+    fee(v, set, id) { const top = this.slab(set, v, 10, id); return top <= 500 ? 39.99 : top <= 1000 ? 59.99 : top <= 1500 ? 79.99 : top <= 2500 ? 199 : round(Math.max(299, top * .04)); }
+    // On average, is sending this card in worth it?
+    worthIt(set, v, id) { return this.gradeOdds(set).reduce((a, [g, p]) => a + p * this.slab(set, v, g, id), 0) - this.fee(v, set, id) - v; }
     slots() { return 5 + 5 * this.lv('gslot'); }
     time() { return 120 * .75 ** this.lv('gfast'); }
     // The first raw copy of a card belongs in the binder, so only doubles can be sent in
-    submit(set, c, r) { const id = c.id + (r ? 'r' : ''), e = this.s.c[set.key]?.[id]; if (!e || !e[2] || e[0] + e[1] + e[2] < 2 || !this.lv('grade') || this.s.at.length >= this.slots() || this.s.cash < this.fee(e[3])) return false; this.s.cash -= this.fee(e[3]); e[2]--; this.s.at.push({ k: set.key, id, v: e[3], n: c.n, t: this.time() }); if (!(e[0] + e[1] + e[2])) { delete this.s.c[set.key][id]; } this.mark(set); this.sum.v = null; return true; }
-    back(x) { const set = this.byKey.get(x.k); let r = this.rnd(), g = 7; for (const [n, p] of this.gradeOdds(set)) if ((r -= p) < 0) { g = n; break; } const s = { sid: this.s.sid++, k: x.k, id: x.id, n: x.n, g, v: this.slab(set, x.v, g), raw: x.v }; this.s.slabs.push(s); this.s.st.grades[g] = (this.s.st.grades[g] || 0) + 1; this.mark(set); this.sum.v = null; return s; }
+    submit(set, c, r) { const id = c.id + (r ? 'r' : ''), e = this.s.c[set.key]?.[id]; if (!e || !e[2] || e[0] + e[1] + e[2] < 2 || !this.lv('grade') || this.s.at.length >= this.slots() || this.s.cash < this.fee(e[3], set, id)) return false; this.s.cash -= this.fee(e[3], set, id); e[2]--; this.s.at.push({ k: set.key, id, v: e[3], n: c.n, t: this.time() }); if (!(e[0] + e[1] + e[2])) { delete this.s.c[set.key][id]; } this.mark(set); this.sum.v = null; return true; }
+    back(x) { const set = this.byKey.get(x.k); let r = this.rnd(), g = 7; for (const [n, p] of this.gradeOdds(set)) if ((r -= p) < 0) { g = n; break; } const s = { sid: this.s.sid++, k: x.k, id: x.id, n: x.n, g, v: this.slab(set, x.v, g, x.id), raw: x.v }; this.s.slabs.push(s); this.s.st.grades[g] = (this.s.st.grades[g] || 0) + 1; this.mark(set); this.sum.v = null; return s; }
     sellSlab(sid) { const i = this.s.slabs.findIndex((x) => x.sid === sid); if (i < 0) return 0; const [x] = this.s.slabs.splice(i, 1), v = x.v * this.rate(); this.s.cash += v; this.s.st.sold += v; this.mark(this.byKey.get(x.k)); this.sum.v = null; return v; }
 
     // Graded cards up to a grade and under a price. When there is no raw copy in the binder, the best slab stays

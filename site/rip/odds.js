@@ -22,9 +22,11 @@
     2480: [SM(15.06, 4.87, 3.48, { sh: .212, shu: .1019 }), 1], 2534: [SM(11.93, 3.67, 12.5), 1],
   };
   EN[24326] = EN[24325];
-  const ERA = { me: ME, sv: SV, swsh: SW, sm: SM(10.5, 4.1, 2.2, { pri: .07 }), xy: { v: .11, fa: .045, sec: .012, brk: .08, h: .2 }, bw: { v: .083, fa: .04, sec: .014, ace: .028, h: .25 }, hgss: { v: .055, shh: .028, sec: .01, h: .26 }, dp: { v: .055, shh: .028, sec: .01, h: .26 }, ex: { v: .075, sec: .014, h: .3 }, ecard: { h: .33, sec: .02 }, wotc: { h: .333, sec: .012 } };
+  const ERA = { me: ME, sv: SV, swsh: SW, sm: SM(10.5, 4.1, 2.2, { pri: .07 }), xy: { v: .11, fa: .045, sec: .012, brk: .08, h: .2 }, bw: { v: .083, fa: .04, sec: .014, ace: .028, h: .25 }, hgss: { v: .055, shh: .028, sec: .01, h: .26 }, dp: { v: .055, shh: .028, sec: .01, h: .26 }, ex: { v: .075, star: .0139, sec: .014, h: .3 }, ecard: { h: .33, sec: .02 }, wotc: { h: .333, sec: .012 } };
   // Generations and Legendary Treasures: about half of the packs held a Radiant Collection card, an estimate
   EN[1728] = [{ ...ERA.xy, tg: .5 }, []]; EN[1409] = [{ ...ERA.bw, tg: .5 }, []];
+  // Gold Stars: about 1 in 72 packs by what openers of the time report (Elite Fourum), twice as many in Power Keepers
+  EN[1383] = [{ ...ERA.ex, star: .0278 }, []];
   const en = (s) => { const [r, m] = EN[s.id] || [ERA[s.era], []]; return { r, m: m === 1 ? ['v', 'fa', 'sec', 'pri', 'sh', 'shu', 'shh'] : m }; };
   // What a Japanese box holds: a number is that many per box, below 1 a chance per box
   const JP = {
@@ -32,7 +34,7 @@
     m6a: { rr: 5, ar: 4, sar: 1, fut: .25, cc: 2, rgb: .004 }, m2a: { rr: 10, ar: 3, srt: 1, mar: 1, sar: .4, mur: .02 }, sv8a: { rr: 9, ace: 1, sar: 1, ur: .065, sr: .4, master: 1 }, sv4a: { rr: 10, sh: 8, shu: 1, sr: .3, sar: .2, ar: 1, ur: .08 },
     s12a: { rr: 7, rrr: 3, ar: 3, sr: 1, rad: 1, sar: 1.2, ur: .1 }, s8b: { rr: 7, rrr: 3, chr: 10, csr: 1.5, sr: 1, ur: .15 }, s4a: { rr: 7, rrr: 3, sh: 8, shu: 1, sr: .6, amz: 1, ur: .15 }, sm: { rr: 4.5, tr: 1, pri: 1, chr: 1, rad: 1, top: { hr: .2, ur: .13, sr: .67 } }, smhc: { rr: 10, pri: 1, sr: 1.3, sh: 6, shu: 1, hr: .3, ur: .2 },
     s: { rr: 4, rrr: 2, rad: 1, chr: 2.5, amz: 1, csr: .3, top: { hr: .2, ur: .12, sr: .68 } }, old: { rr: 4, h: 7, sr: 1 },
-    oxy: { rr: 3, sr: .85, ur: .2, h: 5 }, obw: { rr: 2.5, sr: .9, ur: .3, h: 6 }, ohgss: { h: 7, sr: .8, sec: 1.2 }, odp: { h: 7, v: 1.6, sr: .5 }, oex: { h: 6, v: 1, sh: .12 }, oecard: { h: 11, sr: .6 }, owotc: { h: 20, rad: 2, sr: 1 },
+    oxy: { rr: 3, sr: .85, ur: .2, h: 5 }, obw: { rr: 2.5, sr: .9, ur: .3, h: 6 }, ohgss: { h: 7, sr: .8, sec: 1.2 }, odp: { h: 7, v: 1.6, sr: .5 }, oex: { h: 6, v: 1, star: .12 }, oecard: { h: 11, sr: .6 }, owotc: { h: 20, rad: 2, sr: 1 },
   };
   const COUNTED = { 24459: ['ar', 'srt', 'sar', 'mur'], 24653: ['ar', 'srt', 'sar', 'mur'], 24711: ['ar', 'srt', 'sar', 'mur'], 23599: ['ar', 'master', 'sar', 'ur'], 23909: ['sar', 'ur'], 23645: ['sar', 'ar', 'sr', 'ur', 'rad'], 24721: ['sar'] };
   const jp = (s) => ({ b: JP[s.prof] || JP.sv, m: COUNTED[s.id] || [] });

@@ -35,10 +35,10 @@
     ['top', 'care', 2, 6, ['slv'], 1, 75, 1, ['Toploaders', 'Toploaders'], ['15 cents each: full market value, and ready for grading', '15 cent per stuk: de volle marktwaarde, en klaar voor grading']],
     ['atop', 'care', 3, 7, ['top', 'aslv'], 5, 500, 3.2, ['Toploader station', 'Toploaderstation'], ['Toploads every new card worth more than $50, $20, $10, $5, $2', 'Doet elke nieuwe kaart boven $50, $20, $10, $5 of $2 in een toploader']],
     ['grade', 'care', 3, 6, ['top'], 1, 500, 1, ['Grading account', 'Account bij een grader'], ['Send cards in: a 10 is worth far more, a 7 less', 'Stuur kaarten op: een 10 is veel meer waard, een 7 minder']],
-    ['eye', 'care', 4, 6, ['grade'], 8, 1000, 2.5, ['Loupe and centering tool', 'Loep en centreermal'], ['Better at spotting a 10: +4% chance', 'Je herkent een 10 beter: +4% kans']],
+    ['eye', 'care', 4, 6, ['grade'], 8, 1000, 2.5, ['Loupe and centering tool', 'Loep en centreermal'], ['Better at spotting a 10: 10% more of them', 'Je herkent een 10 beter: 10% meer tienen']],
     ['gslot', 'care', 5, 6, ['eye'], 8, 2000, 2.8, ['Bigger submissions', 'Grotere zendingen'], ['5 more cards at the grader at once', '5 kaarten meer tegelijk bij de grader']],
     ['gfast', 'care', 5, 7, ['eye'], 6, 3500, 3.2, ['Express service', 'Snelle service'], ['Grading is 25% quicker', 'Graden gaat 25% sneller']],
-    ['agrade', 'care', 6, 6, ['gslot'], 4, 3e4, 4, ['Submission routine', 'Vaste inzending'], ['Sends in new cards worth more than $200, $100, $50, $25', 'Stuurt nieuwe kaarten boven $200, $100, $50 of $25 op']],
+    ['agrade', 'care', 6, 6, ['gslot'], 4, 3e4, 4, ['Submission routine', 'Vaste inzending'], ['Sends in new cards worth more than $200, $100, $50, $25, when grading pays', 'Stuurt nieuwe kaarten boven $200, $100, $50 of $25 op, als graden loont']],
 
     ['store', 'sell', 1, 8, [], 10, 40, 2.3, ['Online store', 'Webwinkel'], ['Cards sell for 2% more of their value', 'Kaarten brengen 2% meer van hun waarde op']],
     ['asell', 'sell', 2, 8, ['store'], 5, 120, 3.4, ['Bulk box', 'Bulkdoos'], ['Sells doubles under 25c, $1, $3, $10, $25 by itself', 'Verkoopt dubbele onder 25c, $1, $3, $10 of $25 vanzelf']],
