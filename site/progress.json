@@ -3,32 +3,32 @@
   "on": "rip",
   "en": "Rip Room: one shared shop with friends, and a new upgrade tree",
   "nl": "Rip Room: één gedeelde winkel met vrienden, en een nieuwe upgradeboom",
-  "updated": "2026-12-30T00:22:35+01:00",
+  "updated": "2026-12-30T00:55:53+01:00",
   "steps": [
    {
     "en": "Shared cash, binders, upgrades and machines",
     "nl": "Gedeeld geld, mappen, upgrades en machines",
-    "done": false
+    "done": true
    },
    {
     "en": "See live what your friends rip and buy",
     "nl": "Live zien wat je vrienden openen en kopen",
-    "done": false
+    "done": true
    },
    {
     "en": "More upgrades, at a better pace",
     "nl": "Meer upgrades, in een beter tempo",
-    "done": false
+    "done": true
    },
    {
     "en": "A clearer upgrade screen",
     "nl": "Een duidelijker upgradescherm",
-    "done": false
+    "done": true
    },
    {
     "en": "Tested with several players at once",
     "nl": "Getest met meerdere spelers tegelijk",
-    "done": false
+    "done": true
    }
   ]
  },
@@ -72,12 +72,12 @@
    [
     "More polish and balance",
     "Verder afwerken en balanceren",
-    0
+    1
    ],
    [
     "One shared shop with friends",
     "Eén gedeelde winkel met vrienden",
-    0
+    1
    ]
   ],
   "earth": [
@@ -341,6 +341,18 @@
   ]
  },
  "done": [
+  {
+   "at": "2026-12-30T00:55:53+01:00",
+   "on": "rip",
+   "en": "Rip Room: one shared shop with friends, live for everybody",
+   "nl": "Rip Room: één gedeelde winkel met vrienden, live voor iedereen"
+  },
+  {
+   "at": "2026-12-30T00:55:53+01:00",
+   "on": "rip",
+   "en": "Rip Room: 20 new upgrades, a better pace and a clearer upgrade screen",
+   "nl": "Rip Room: 20 nieuwe upgrades, een beter tempo en een duidelijker upgradescherm"
+  },
   {
    "at": "2026-12-29T23:31:00+01:00",
    "on": "stand",

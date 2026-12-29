@@ -13,5 +13,6 @@ The studio's website: every project with a playable sample, photos and links. En
 - The second tab, the game Out of the Jar: rules and prices in `site/gamecore.js`, drawings and screens in `site/game.js`, moving backdrops, bits and sounds in `site/gamefx.js`, all texts in `site/gametext.js`
 - Earth Is Hungry: page in `site/earth/`, game in `site/earth/play/` (`core.js` rules, `world.js` planet, `ui.js` panels, `audio.js` sound). Steam texts and images in `steam/`, images drawn by `tools/earth_art.py`. On itch.io: https://misterpickle.itch.io/earth-is-hungry, upload made by `tools/itch.py`. Windows version: `cd steam/desktop && npm install && npm run windows`
 - The living backdrops: `site/scenes.js` (add `?hour=22` to the address to see the night). Dilly and the golden gherkin hunt: `site/dilly.js`
+- Rip Room, the shared shop: `site/rip/shop.js` (what a change means; the same file as `rip/server/src/shop.js` in ChaseList), `site/rip/sync.js` (keeps a running game equal to the server), `site/rip/crew.js` (the page of the crew). `node tools/rip/shop.mjs` plays it at random with three people
 - `python3 test.py` opens the site and plays every sample
 - `site/pcdisplay/`: the PC Display website. Its download buttons switch on by themselves once `misterpicklestudios/pcdisplay` has a release with `PCDisplay-Windows.zip`
