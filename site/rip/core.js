@@ -46,7 +46,11 @@
     setOpen(s) { return (!ERAS[s.era] || this.lv(ERAS[s.era]) > 0) && (s.lang === 'en' || this.lv(s.lang === 'cn' ? 'zh' : s.lang) > 0); }
     needs(p) { return [ERAS[p.set.era], p.set.lang === 'en' ? '' : p.set.lang === 'cn' ? 'zh' : p.set.lang, UNLOCK[p.kind]].filter((x) => x && !this.lv(x)); }
     price(p) { return round(p.price * (1 - .03 * this.lv('whole'))); }
-    buy(key, n = 1) { const p = this.prod.get(key); if (!p || !this.open(p)) return 0; const each = this.price(p); n = Math.min(n, Math.floor(this.s.cash / each + 1e-9)); if (n < 1) return 0; this.s.cash = round(this.s.cash - n * each); this.s.st.spent = round(this.s.st.spent + n * each); this.s.stock[key] = (this.s.stock[key] || 0) + n; if (p.kind === 'pack') while (this.s.stock[key]) this.unpack(key); return n; }
+    buy(key, n = 1) { const p = this.prod.get(key); if (!p || !this.open(p)) return 0; const each = this.price(p); n = Math.min(n, this.most1(p)); if (n < 1) return 0; this.s.cash = round(this.s.cash - n * each); this.s.st.spent = round(this.s.st.spent + n * each); if (p.kind === 'pack') this.addPacks(p.set, n, null, p.id); else this.s.stock[key] = (this.s.stock[key] || 0) + n; return n; }
+    // As many as you can pay for, at most 10,000 at a time
+    most1(p) { return Math.min(1e4, Math.floor(this.s.cash / this.price(p) + 1e-9)); }
+    // Open every one you have of a product. What a Japanese box holds is written down pack by pack, so those go 200 at a time
+    unpackAll(key, max = 1e4) { const p = this.prod.get(key); if (!p) return 0; let n = Math.min(this.s.stock[key] || 0, p.set.lang !== 'en' && !p.set.tiers && p.kind === 'box' ? 200 : 1e4, max), k = 0; while (k < n && this.unpack(key)) k++; return k; }
     // Packs in a sealed product, all the way down through displays and cases
     packsIn(p) { return p.inner ? p.n * this.packsIn(this.prod.get(p.inner)) : p.n; }
     // Take one product apart: gives what came out
@@ -181,7 +185,7 @@
     tick(dt, budget = 200) {
       const s = this.s, ev = { money: this.perSec() * dt, ripped: [], back: [] }; s.cash += ev.money; s.hype = Math.max(0, s.hype - dt);
       for (const x of s.at) x.t -= dt; for (let i = s.at.length - 1; i >= 0; i--) if (s.at[i].t <= 0) ev.back.push(this.back(s.at.splice(i, 1)[0]));
-      if (this.lv('stock')) for (const k in s.auto) { const p = this.prod.get(k); if (p && !s.stock[k] && s.packs.reduce((a, q) => a + (q.k === p.set.key ? q.n : 0), 0) < 1 + this.speed() * 4 && s.cash >= this.price(p) * 1.05) this.buy(k, Math.max(1, Math.min(20, Math.floor(this.speed() * 5 / this.packsIn(p))))); }
+      if (this.lv('stock')) for (const k in s.auto) { const p = this.prod.get(k); if (p && !s.stock[k] && s.packs.reduce((a, q) => a + (q.k === p.set.key ? q.n : 0), 0) < Math.max(1 + this.speed() * 4, LIM.multi[this.lv('multi')]) && s.cash >= this.price(p) * 1.05) this.buy(k, Math.max(1, Math.min(500, Math.floor(Math.max(this.speed() * 5, LIM.multi[this.lv('multi')] * 3) / this.packsIn(p))))); }
       this.acc = (this.acc || 0) + (s.bud ? dt * this.speed() : 0);
       while (this.acc >= 1 && budget-- > 0) { if (!s.packs.length && this.lv('unbox')) { const k = Object.keys(s.stock)[0]; if (k) this.unpack(k); if (!s.packs.length && k) { this.acc -= .2; continue; } } if (!s.packs.length) { this.acc = Math.min(this.acc, 1); break; } const r = this.rip(); if (!r) break; ev.ripped.push(r); this.acc--; } if (budget <= 0) this.acc = Math.min(this.acc, 1); return ev;
     }
