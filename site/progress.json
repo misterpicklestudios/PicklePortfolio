@@ -1,29 +1,30 @@
 {
  "now": {
-  "on": "binder",
-  "updated": "2026-12-29T01:01:44+01:00",
-  "en": "A real booster pack and box for every Japanese set",
-  "nl": "Een echt boosterpakje en een echte doos voor elke Japanse set",
+  "on": "site",
+  "updated": "2026-12-29T01:56:05+01:00",
+  "en": "A new game: open real sealed Pokémon products",
+  "nl": "Een nieuwe game: echte verzegelde Pokémon-producten openen",
   "steps": [
    {
-    "en": "Find real photos of packs and boxes",
-    "nl": "Echte foto's van pakjes en dozen zoeken",
-    "done": true
+    "en": "Real products, cards, prices and odds",
+    "nl": "Echte producten, kaarten, prijzen en kansen",
+    "p": 0.7
    },
    {
-    "en": "Show them on the shelf, in the list and in the binder",
-    "nl": "Ze tonen op de plank, in de lijst en in de map",
-    "done": true
+    "en": "The game rules and upgrade tree",
+    "nl": "De spelregels en de upgradeboom"
    },
    {
-    "en": "Fill in the older sets",
-    "nl": "De oudere sets aanvullen",
-    "done": true
+    "en": "3D boxes, seals and packs",
+    "nl": "Dozen, seals en pakjes in 3D"
    },
    {
-    "en": "Check it all online",
-    "nl": "Alles online nakijken",
-    "done": true
+    "en": "Shop, binders and grading",
+    "nl": "Winkel, mappen en grading"
+   },
+   {
+    "en": "Test it and put it online",
+    "nl": "Testen en online zetten"
    }
   ]
  },

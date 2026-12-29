@@ -31,6 +31,7 @@ function kind(n, t, s, ja) {
   if (/booster bundle/i.test(n)) return ['bundle', 6]; if (/sleeved booster pack/i.test(n)) return ['pack', 1];
   if (/blister|checklane/i.test(n)) return ['blister', +(/(\d)[ -]pack/i.exec(n) || [])[1] || said(t) || 1]; if (/hanger/i.test(n)) return ['blister', 3];
   if (/booster pack/i.test(n)) return ['pack', 1]; if (/build & battle (box|kit)/i.test(n)) return ['collection', 4]; if (/mini tin/i.test(n)) return ['tin', 2]; if (/\btins?\b/i.test(n)) return ['tin', said(t) || 4];
+  if (/tech sticker/i.test(n)) return ['collection', /set of (\d)/i.test(n) ? 3 * /set of (\d)/i.exec(n)[1] : 3];
   if (/ultra-?premium|super-?premium/i.test(n)) return ['collection', said(t) || 16]; if (/collection|\bbox\b|premium|chest|bundle|binder/i.test(n)) { const k = said(t); return k ? ['collection', k] : null; }
   return null;
 }
