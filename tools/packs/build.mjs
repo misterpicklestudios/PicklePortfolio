@@ -36,6 +36,8 @@ function kind(n, t, s, ja) {
   return null;
 }
 // Japanese sets from before 2017: TCGplayer lists their cards but no sealed product. [Scrydex code for the logo, packs in a box, cards in a pack, profile]
+// Listed, but without a picture
+const NOPHOTO = new Set([646039, 649417, 497166, 497167, 486325, 486327, 704916, 637491, 637492, 610189, 610190]);
 const OLD = JSON.parse(fs.readFileSync(new URL('./older.json', import.meta.url), 'utf8')), OLDPRICE = { xy: 32, bw: 48, hgss: 65, dp: 85, ex: 190, ecard: 230, wotc: 95 };
 // What an unpriced pack is worth, by era, from the packs that do have a price
 const mid = (l) => l.sort((a, b) => a - b)[l.length >> 1], ERAPACK = {}; for (const lang of ['en', 'ja']) { const by = {}; for (const g of raw.langs[lang]) for (const x of g.sealed) if (/booster pack/i.test(x[1]) && !/sleeved|1st|bundle|set of|case|fun pack|art b|deluxe|mini|3-card/i.test(x[1]) && first(x[3])) (by[lang === 'ja' ? /^m/i.test(g.code) ? 'me' : /^sv/i.test(g.code) ? 'sv' : /^sm/i.test(g.code) ? 'sm' : 'swsh' : eraOf(g.on)] ||= []).push(first(x[3])); for (const e in by) ERAPACK[lang + e] = mid(by[e]); }
@@ -61,6 +63,7 @@ for (const lang of ['en', 'ja']) for (const g of raw.langs[lang]) {
   for (const m of mine.filter((x) => !x.c)) { const stem = m.n.replace(/ (bulk )?case\b.*$/i, '').replace(/ display\b.*$/i, '').replace(/ Collection (\w+ ex)$/i, ': $1 Collection').trim().toLowerCase(); const wantsDisplay = /display case/i.test(m.n), pool = mine.filter((x) => x !== m && x.k !== 'case' && (wantsDisplay ? x.k === 'display' : x.c));
     const inner = pool.find((x) => x.n.toLowerCase().replace(' display', '') === stem) || pool.filter((x) => x.n.toLowerCase().startsWith(stem)).sort((a, b) => a.p - b.p)[0] || pool.find((x) => stem.length > 14 && x.n.toLowerCase().includes(stem.split(' ').slice(-3).join(' '))); if (!inner) continue;
     const told = +(/(?:contains?|includes?|has|holds?)\D{0,40}?(\d{1,2})\b/i.exec(m.t) || /(\d{1,2}) (?:P[oO]k|x |copies|build)/.exec(m.t) || [])[1]; const std = { box: ja ? 12 : 6, etb: 10, bundle: 10, tin: 10, blister: 24, pack: 144, collection: 6, display: 6 }[inner.k]; let n = told > 1 && told <= 60 && told !== inner.c && told !== 10 * inner.c ? told : std; if (inner.k === 'pack' && n < 20) n = 144; const near = m.p / inner.p; if (m.p && inner.p && (n > near * 2.2 || n < near / 2.5)) n = Math.max(2, [2, 4, 6, 8, 10, 12, 20, 24, 25].reduce((a, b) => Math.abs(b - near) < Math.abs(a - near) ? b : a)); m.in = inner.id; m.c = n; }
+  for (const m of mine) if (NOPHOTO.has(m.id)) m.id = -m.id;
   const down = (m) => m.in ? m.c * down(mine.find((x) => x.id === m.in)) : m.c; for (const m of mine) if (!m.p && m.c && !((m.k === 'display' || m.k === 'case') && !m.in)) { m.p = cut(one * down(m) * ({ etb: 1.25, tin: 1.15, blister: 1.1, collection: 1.2, box: .93, case: .9, display: .92 }[m.k] || 1)); m.est = 1; }
   for (const m of mine) if (m.c && !(m.k === 'display' && !m.in) && !(m.k === 'case' && !m.in)) products.push([m.id, sets.length, m.k, m.c, m.n.replace(s.name + ' ', '').replace(/^SV\S*: /, ''), cut(m.p), m.in || 0, ...(m.est ? [1] : [])]);
   // A loose pack never costs less than one from a box: thinly traded packs have odd prices
