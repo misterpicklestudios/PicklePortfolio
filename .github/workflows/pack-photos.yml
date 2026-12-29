@@ -1,0 +1,16 @@
+# Fetches product photos once, to measure where the front and side of each box are (see tools/packs/faces.py). The site itself does not host them.
+name: Pack photos
+on: { push: { branches: [main], paths: [tools/packs/images.txt] }, workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir img
+          for id in $(grep -v '#' tools/packs/images.txt); do curl -sf -A 'MisterPickleStudios-RipRoom/1.0' -o img/$id.jpg https://tcgplayer-cdn.tcgplayer.com/product/${id}_400w.jpg || echo "none $id"; sleep 0.12; done
+          curl -sf -o img/back.png https://images.scrydex.com/pokemon/sv10-9999/large || true
+          ls img | wc -l; tar cf photos.tar img
+          gh release upload packs photos.tar --clobber -R ${{ github.repository }}
+        env: { GH_TOKEN: '${{ github.token }}' }
