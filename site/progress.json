@@ -305,6 +305,12 @@
  },
  "done": [
   {
+   "at": "2026-12-29T18:35:02+01:00",
+   "on": "stand",
+   "en": "Cardstand: a language and price per copy, names for every stamp, and bulk per card",
+   "nl": "Cardstand: taal en prijs per exemplaar, namen voor elke stempel, en bulk per kaart"
+  },
+  {
    "at": "2026-12-29T16:38:35+01:00",
    "on": "binder",
    "en": "Binderful: quick add, a − and a + on every card",
