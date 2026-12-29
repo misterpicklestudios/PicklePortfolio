@@ -29,12 +29,12 @@ globalThis.BOARD = (() => {
         h('ol', { class: 'psteps' }, ...n.steps.map((s, i) => h('li', { class: s.done ? 'yes' : i === at ? 'at' : 'no' }, h('span', { class: 'sr' }, s.done ? t.yes : t.no), ' ' + s[lang]))), list(p.id));
     }
     const rest = ALL.filter((p) => data.projects[p.id] && p.id !== n?.on).map((p) => { const all = steps(p.id), next = all.find((x) => !x.done); return h('li', { style: `--band:${p.band};--on:${p.ink}` }, h('h3', {}, h('a', { href: p.url || '#' + p.id }, p.name)), add('all:' + p.id, share(all), p.name), h('p', {}, next ? h('strong', {}, t.next) : '', next ? ' ' + L(next.s) : t.ready), list(p.id)); });
-    box.replaceChildren(h('div', { class: 'pin' }, h('h2', {}, t.title), h('p', { class: 'plead' }, t.lead), h('div', { class: 'pgrid' }, h('div', { class: 'pleft' }, big, h('ul', { class: 'prest' }, ...rest)), h('div', { class: 'pdone' }, h('h3', {}, t.doneT), h('ul', {}, ...data.done.slice(0, 8).map((d) => { const p = name(d.on); return h('li', { style: `--band:${p?.band || '#5f9e2f'}` }, h('strong', {}, d[lang]), h('small', {}, (p?.name || 'Mister Pickle Studios') + ', ', time(d))); })))), h('p', { class: 'phow' }, t.how)));
+    box.replaceChildren(h('div', { class: 'pin' }, h('h1', {}, t.title), h('p', { class: 'plead' }, t.lead), h('div', { class: 'pgrid' }, h('div', { class: 'pleft' }, big, h('ul', { class: 'prest' }, ...rest)), h('div', { class: 'pdone' }, h('h3', {}, t.doneT), h('ul', {}, ...data.done.slice(0, 8).map((d) => { const p = name(d.on); return h('li', { style: `--band:${p?.band || '#5f9e2f'}` }, h('strong', {}, d[lang]), h('small', {}, (p?.name || 'Mister Pickle Studios') + ', ', time(d))); })))), h('p', { class: 'phow' }, t.how)));
     const go = () => requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach((b) => b.fill())));
     if (seen) go(); else { const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { seen = true; o.disconnect(); go(); } }, { threshold: .15 }); o.observe(box); }
   }
-  let seen = false; const waits = [];
-  async function look() { try { const r = await fetch('progress.json?t=' + Math.floor(Date.now() / 30000), { cache: 'no-store' }), s = await r.text(); if (!r.ok || s === raw) return; data = JSON.parse(s); raw = s; draw(); waits.splice(0).forEach((f) => f()); } catch { /* offline: keep what is there */ } }
+  let seen = false;
+  async function look() { try { const r = await fetch('progress.json?t=' + Math.floor(Date.now() / 30000), { cache: 'no-store' }), s = await r.text(); if (!r.ok || s === raw) return; data = JSON.parse(s); raw = s; draw(); } catch { /* offline: keep what is there */ } }
   setInterval(() => { if (!document.hidden) look(); }, 60000);
-  return { ready: (f) => (data ? f() : waits.push(f)), share: (id) => (data?.projects[id] ? Math.round(share(data.projects[id].map((s) => ({ done: !!s[2] }))) * 100) : null), set(l, t) { lang = l; tools = t; draw(); if (!data) look(); }, T };
+  return { set(l, t) { lang = l; tools = t; draw(); if (!data) look(); }, T };
 })();
