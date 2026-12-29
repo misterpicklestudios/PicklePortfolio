@@ -21,7 +21,7 @@
       const packPrice = {}; for (const p of this.products) if (p[2] === 'pack' && (!packPrice[p[1]] || p[5] < packPrice[p[1]])) packPrice[p[1]] = p[5];
       for (const [id, i, kind, n, name, price, inner, est] of this.products) { const s = this.sets[i], o = { est: !!est, id, key: s.key + ':' + id, set: s, kind, n, name, price, inner: inner ? s.key + ':' + inner : '' }; s.pack = packPrice[i] || price / Math.max(1, n); this.prod.set(o.key, o); this.shelf[i].push(o); }
       // The catalogue changes every week: forget what no longer exists
-      const s = this.s; for (const k of Object.keys(s.stock)) if (!this.prod.has(k)) delete s.stock[k]; for (const k of Object.keys(s.c)) if (!this.byKey.has(k)) delete s.c[k]; s.packs = s.packs.filter((q) => this.byKey.has(q.k) && q.n > 0); s.slabs = s.slabs.filter((x) => this.byKey.has(x.k)); s.at = s.at.filter((x) => this.byKey.has(x.k));
+      const s = this.s; for (const k of Object.keys(s.stock)) if (!this.prod.has(k)) delete s.stock[k]; for (const k of Object.keys(s.c)) if (!this.byKey.has(k)) delete s.c[k]; s.packs = s.packs.filter((q) => this.byKey.has(q.k) && q.n > 0); this.tidy(); s.slabs = s.slabs.filter((x) => this.byKey.has(x.k)); s.at = s.at.filter((x) => this.byKey.has(x.k));
       this.dirty = true; this.sum = {};
     }
     lv(id) { return this.s.up[id] || 0; }
@@ -39,7 +39,7 @@
     setOpen(s) { return (!ERAS[s.era] || this.lv(ERAS[s.era]) > 0) && (s.lang === 'en' || this.lv(s.lang === 'cn' ? 'zh' : s.lang) > 0); }
     needs(p) { return [ERAS[p.set.era], p.set.lang === 'en' ? '' : p.set.lang === 'cn' ? 'zh' : p.set.lang, UNLOCK[p.kind]].filter((x) => x && !this.lv(x)); }
     price(p) { return round(p.price * (1 - .03 * this.lv('whole'))); }
-    buy(key, n = 1) { const p = this.prod.get(key); if (!p || !this.open(p)) return 0; const each = this.price(p); n = Math.min(n, Math.floor(this.s.cash / each + 1e-9)); if (n < 1) return 0; this.s.cash = round(this.s.cash - n * each); this.s.st.spent = round(this.s.st.spent + n * each); this.s.stock[key] = (this.s.stock[key] || 0) + n; return n; }
+    buy(key, n = 1) { const p = this.prod.get(key); if (!p || !this.open(p)) return 0; const each = this.price(p); n = Math.min(n, Math.floor(this.s.cash / each + 1e-9)); if (n < 1) return 0; this.s.cash = round(this.s.cash - n * each); this.s.st.spent = round(this.s.st.spent + n * each); this.s.stock[key] = (this.s.stock[key] || 0) + n; if (p.kind === 'pack') while (this.s.stock[key]) this.unpack(key); return n; }
     // Packs in a sealed product, all the way down through displays and cases
     packsIn(p) { return p.inner ? p.n * this.packsIn(this.prod.get(p.inner)) : p.n; }
     // Take one product apart: gives what came out
@@ -48,7 +48,10 @@
       if (p.inner) { this.s.stock[p.inner] = (this.s.stock[p.inner] || 0) + p.n; return { p, inner: this.prod.get(p.inner), n: p.n }; }
       const hits = p.set.lang !== 'en' && !p.set.tiers && p.kind === 'box' ? this.fillBox(p.set, p.n) : null; const slv = p.kind === 'etb' ? 65 : 0; this.s.slv = (this.s.slv || 0) + slv; this.addPacks(p.set, p.n, hits, p.kind === 'pack' ? p.id : 0); return { p, n: p.n, slv };
     }
-    addPacks(set, n, hits, pic) { const q = this.s.packs, last = q[q.length - 1]; if (!hits && last && last.k === set.key && !last.h && last.pic === (pic || 0)) last.n += n; else q.push({ k: set.key, n, ...(hits ? { h: hits } : {}), ...(pic ? { pic } : {}) }); }
+    // One pile for every set. h: what a Japanese box puts in each pack, null where nothing is set
+    addPacks(set, n, hits, pic) { const s = this.s, e = s.packs.find((q) => q.k === set.key); if (!e) { s.packs.push({ k: set.key, n, ...(hits ? { h: hits } : {}), ...(pic ? { pic } : {}) }); return; } if (hits || e.h) { e.h = [...(e.h || []), ...Array(e.n).fill(null)].slice(0, e.n).concat(hits || Array(n).fill(null)); if (e.h.every((x) => x == null)) delete e.h; } e.n += n; if (!e.pic && pic) e.pic = pic; }
+    front(k) { const q = this.s.packs, i = q.findIndex((x) => x.k === k); if (i > 0) q.unshift(q.splice(i, 1)[0]); }
+    tidy() { const old = this.s.packs; this.s.packs = []; for (const q of old) this.addPacks(this.byKey.get(q.k), q.n, q.h, q.pic); for (const k of Object.keys(this.s.stock)) if (this.prod.get(k)?.kind === 'pack') while (this.s.stock[k]) this.unpack(k); }
     left() { return this.s.packs.reduce((a, q) => a + q.n, 0); }
 
     // ---- what is inside
