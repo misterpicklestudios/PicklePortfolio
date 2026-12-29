@@ -4,7 +4,8 @@
   const Odds = root.Odds || require('./odds.js'), Tree = root.Tree || require('./tree.js');
   const RARE = { god: 8, demi: 7, g1: 0, g2: 1, g3: 3, g4: 5, g5: 7, c: 0, u: 0, r: 1, mir: 1, h: 2, ball: 2, pik: 2, rr: 3, v: 3, tr: 3, pri: 3, amz: 3, rad: 3, brk: 3, chr: 3, tg: 3, ace: 3, cc: 4, vmax: 4, rrr: 4, ar: 4, ir: 4, sh: 4, shh: 4, srt: 4, master: 5, fa: 5, ur: 5, sr: 5, csr: 5, shu: 5, mar: 5, alt: 6, sec: 6, hr: 6, sir: 7, sar: 7, altx: 7, star: 7, mhr: 8, mur: 8, bwr: 8, fut: 8, rgb: 8 };
   const UNLOCK = { pack: '', blister: 'tins', tin: 'tins', bundle: 'tins', etb: 'etb', collection: 'etb', box: 'box', display: 'case', case: 'case' };
-  const ERAS = { me: '', sv: '', swsh: 'swsh', sm: 'sm', xy: 'xy', bw: 'bw', hgss: 'dp', dp: 'dp', ex: 'ex', ecard: 'wotc', wotc: 'wotc' }, SIZE = { 2867: 4 }, COND = [.8, .92, 1], STEPS = [[.25, .005], [.5, .01], [.75, .015], [1, .07]];
+  const ERAS = { me: '', sv: '', swsh: 'swsh', sm: 'sm', xy: 'xy', bw: 'bw', hgss: 'dp', dp: 'dp', ex: 'ex', ecard: 'wotc', wotc: 'wotc' }, SIZE = { 2867: 4 }, COND = [.8, .92, 1], STEPS = [[.25, .002], [.5, .005], [.75, .008], [1, .025]];
+  const LINE = ['me', 'sv', 'swsh', 'sm', 'xy', 'bw', 'hgss', 'dp', 'ex', 'ecard', 'wotc'];
   const LIM = { aslv: [5, 2, 1, .5, .1], atop: [50, 20, 10, 5, 2], agrade: [200, 100, 50, 25], asell: [.25, 1, 3, 10, 25], multi: [1, 5, 10, 36, 100] };
   // A pack with nothing but hits: a chance per box, as collectors report it
   // God packs that collectors documented: [chance per pack, kind, cards]. Nobody prints these odds, so all are estimates from collectors.
@@ -19,7 +20,7 @@
   const round = (x) => Math.round(x * 100) / 100;
 
   // Small aims, one at a time, each with a reward. Their texts are in text.js
-  const GOALS = [['rip1', 5, (g) => g.s.st.packs >= 1], ['cam', 6, (g) => g.lv('cam') >= 1], ['rip10', 12, (g) => g.s.st.packs >= 10], ['sell', 10, (g) => g.s.st.sold >= 5], ['sleeve', 15, (g) => g.lv('slv')], ['tins', 25, (g) => g.lv('tins')], ['hit10', 25, (g) => g.s.st.best?.v >= 10], ['set25', 40, (g) => g.most() >= .25], ['era', 60, (g) => g.lv('swsh') || g.lv('ja')], ['etb', 80, (g) => g.lv('etb')], ['rip100', 100, (g) => g.s.st.packs >= 100], ['bud', 150, (g) => g.lv('bud')], ['hit50', 200, (g) => g.s.st.best?.v >= 50], ['box', 300, (g) => g.lv('box')], ['set50', 400, (g) => g.most() >= .5], ['grade', 500, (g) => g.lv('grade')], ['ten', 600, (g) => g.s.st.grades[10]], ['asia', 1000, (g) => g.lv('ja') && g.lv('ko') && g.lv('zh')], ['rip1000', 2500, (g) => g.s.st.packs >= 1000], ['case', 4000, (g) => g.lv('case')], ['hit250', 5000, (g) => g.s.st.best?.v >= 250], ['master', 1e4, (g) => g.s.full && Object.keys(g.s.full).length], ['fans', 15e3, (g) => g.s.fans >= 1e5], ['ex', 5e4, (g) => g.lv('ex')], ['wotc', 2e5, (g) => g.lv('wotc')], ['master5', 5e5, (g) => g.s.full && Object.keys(g.s.full).length >= 5], ['hit1000', 1e6, (g) => g.s.st.best?.v >= 1000], ['rip50k', 5e6, (g) => g.s.st.packs >= 5e4], ['master25', 5e7, (g) => g.s.full && Object.keys(g.s.full).length >= 25], ['all', 1e9, (g) => g.s.full && Object.keys(g.s.full).length >= g.sets.length]];
+  const GOALS = [['rip1', 5, (g) => g.s.st.packs >= 1], ['cam', 6, (g) => g.lv('cam') >= 1], ['rip10', 12, (g) => g.s.st.packs >= 10], ['sell', 10, (g) => g.s.st.sold >= 5], ['sleeve', 15, (g) => g.lv('slv')], ['next1', 20, (g) => g.doneN() >= 1], ['tins', 25, (g) => g.lv('tins')], ['hit10', 25, (g) => g.s.st.best?.v >= 10], ['set25', 40, (g) => g.most() >= .25], ['era', 60, (g) => g.lv('swsh') || g.lv('ja')], ['etb', 80, (g) => g.lv('etb')], ['rip100', 100, (g) => g.s.st.packs >= 100], ['bud', 150, (g) => g.lv('bud')], ['hit50', 200, (g) => g.s.st.best?.v >= 50], ['box', 300, (g) => g.lv('box')], ['set50', 400, (g) => g.most() >= .5], ['grade', 500, (g) => g.lv('grade')], ['ten', 600, (g) => g.s.st.grades[10]], ['asia', 1000, (g) => g.lv('ja') && g.lv('ko') && g.lv('zh')], ['rip1000', 2500, (g) => g.s.st.packs >= 1000], ['case', 4000, (g) => g.lv('case')], ['hit250', 5000, (g) => g.s.st.best?.v >= 250], ['master', 1e4, (g) => g.s.full && Object.keys(g.s.full).length], ['fans', 15e3, (g) => g.s.fans >= 1e5], ['ex', 5e4, (g) => g.lv('ex')], ['wotc', 2e5, (g) => g.lv('wotc')], ['master5', 5e5, (g) => g.s.full && Object.keys(g.s.full).length >= 5], ['hit1000', 1e6, (g) => g.s.st.best?.v >= 1000], ['rip50k', 5e6, (g) => g.s.st.packs >= 5e4], ['master25', 5e7, (g) => g.s.full && Object.keys(g.s.full).length >= 25], ['all', 1e9, (g) => g.s.full && Object.keys(g.s.full).length >= g.sets.length]];
 
   // Age of a set, and per age: how often a 10, then for each grade [times a loose $10 card, how that shrinks as the card gets dearer, at least, least dollars]
   const AGE = { wotc: 0, ecard: 0, ex: 1, dp: 1, hgss: 1, bw: 2, xy: 2, sm: 2, swsh: 3, sv: 3, me: 3 };
@@ -36,15 +37,36 @@
       for (const [id, i, kind, n, name, price, inner, est] of this.products) { const s = this.sets[i], o = { est: !!est, id, key: s.key + ':' + id, set: s, kind, n, name, price, inner: inner ? s.key + ':' + inner : '' }; s.pack = packPrice[i] || price / Math.max(1, n); this.prod.set(o.key, o); this.shelf[i].push(o); }
       // The catalogue changes every week: forget what no longer exists
       const s = this.s; for (const k of Object.keys(s.stock)) if (!this.prod.has(k)) delete s.stock[k]; for (const k of Object.keys(s.c)) if (!this.byKey.has(k)) delete s.c[k]; s.packs = s.packs.filter((q) => this.byKey.has(q.k) && q.n > 0); this.tidy(); s.slabs = s.slabs.filter((x) => this.byKey.has(x.k)); s.at = s.at.filter((x) => this.byKey.has(x.k));
-      this.dirty = true; this.sum = {};
+      this.dirty = true; this.sum = {}; this.news = []; this.map(); this.s.done = this.s.done || {};
+      // A save from before sets had to be unlocked: everything you started stays open
+      if (!s.open) { s.open = {}; if (s.st.packs) { if (s.goal >= 5) s.goal++; for (const k of [...Object.keys(s.st.by), ...Object.keys(s.c), ...Object.keys(s.full), ...s.packs.map((q) => q.k), ...Object.keys(s.stock).map((q) => this.prod.get(q).set.key)]) if (this.byKey.has(k)) s.open[k] = 1; for (const k of Object.keys(s.full)) s.done[k] = 1; } }
+      this.openSets(); this.news.length = 0;
     }
+    // ---- the road through the sets
+    // Per language and era the sets lie on a road, newest first. The goals of a set open the next two, so one dear set never blocks the way.
+    // The first set of an older era asks for a few finished sets of the era before it, and for its upgrade
+    map() { this.road = new Map(); for (const l of ['en', 'ja', 'ko', 'zh', 'cn']) { const eras = {}; let before = null; for (const e of LINE) { const r = this.sets.filter((s) => s.lang === l && s.era === e && this.shelf[s.i].length).sort((a, b) => a.on < b.on ? 1 : a.on > b.on ? -1 : a.i - b.i); if (!r.length) continue; eras[e] = r; r.forEach((s, i) => { s.at = i; s.road = r; s.before = before; }); before = r; } this.road.set(l, eras); } }
+    doneIn(r) { let n = 0; for (const s of r) if (this.s.done[s.key]) n++; return n; }
+    doneN() { let n = 0; for (const k in this.s.done) if (this.byKey.has(k)) n++; return n; }
+    // Why a set is still closed: upgrades to get, and sets whose goals to finish
+    gate(s) { const up = [ERAS[s.era], s.lang === 'en' ? '' : s.lang === 'cn' ? 'zh' : s.lang].filter((x) => x && !this.lv(x)), r = s.road; if (!r) return { up, any: [], n: 1, have: 0 }; if (s.at) { const any = [r[s.at - 1], r[s.at - 2]].filter(Boolean); return { up, any, n: 1, have: Math.min(1, this.doneIn(any)) }; } const n = s.before ? Math.min(3, s.before.length) : 0; return { up, any: s.before || [], era: 1, n, have: n ? Math.min(n, this.doneIn(s.before)) : 0 }; }
+    // The closed sets you can work towards right now: the next ones on every road, and the first era still closed
+    next(lang) { const out = []; let head = false; for (const r of Object.values(this.road.get(lang) || {})) for (const s of r) { if (this.s.open[s.key]) continue; if (!s.at) { if (!head) out.push(s); head = true; } else if (this.gate(s).any.some((x) => this.s.open[x.key])) out.push(s); } return out; }
+    openSets() { const out = []; for (const s of this.sets) { if (this.s.open[s.key] || !s.road) continue; const x = this.gate(s); if (!x.up.length && x.have >= x.n) { this.s.open[s.key] = 1; out.push(s); } } this.news.push(...out.map((s) => ['open', s])); return out; }
+    // The three goals of a set: open packs, collect different cards, pull a hit
+    aims(s) {
+      const f = this.files.get(s.id), by = this.s.st.by[s.key] || { n: 0 }; if (!f) return null; const less = 1 - .06 * this.lv('scout');
+      if (!s.aim) { const small = s.lang !== 'en', n = Math.max(3, Math.round((10 + 5 * Math.min(s.at || 0, 12) + 14 * LINE.indexOf(s.era) + { en: 0, ja: 25, ko: 60, zh: 80, cn: 60 }[s.lang]) * (small ? 1.5 : 1) * Math.min(1, (6 / s.pack) ** .38))), M = f.master, q = small ? (s.box?.[1] || 5) : SIZE[s.id] || 10, l = this.baseRates(s).filter(([k]) => RARE[k] > 1); let k = ''; for (const [x] of [...l].sort((a, b) => RARE[b[0]] - RARE[a[0]])) { const all = l.reduce((a, [y, p]) => a + (RARE[y] >= RARE[x] ? p : 0), 0); if (all * n >= 1.2) { k = x; break; } } if (k) { const same = l.filter(([y]) => RARE[y] === RARE[k]).sort((a, b) => b[1] - a[1]); k = same[0][0]; } s.aim = { n, c: Math.max(5, Math.round(M * (1 - Math.exp(-q * n / M)) * .72)), k }; }
+      const { n, c, k } = s.aim, N = Math.max(2, Math.round(n * less)), o = [{ t: 'rip', n: N, have: by.n }, { t: 'cards', n: Math.min(f.master, Math.max(4, Math.round(c * less))), have: this.owned(s) }]; if (k) { let h = 0; for (const y in by) if (RARE[y] >= RARE[k] && y !== 'n') h += by[y]; o.push({ t: 'hit', k, n: 1, have: h }); } for (const x of o) x.ok = x.have >= x.n; return o;
+    }
+    check(s) { if (this.s.done[s.key] || !this.s.open[s.key] || !s.road) return; const a = this.aims(s); if (!a || !a.every((x) => x.ok)) return; this.s.done[s.key] = 1; this.news.push(['done', s]); this.openSets(); }
     lv(id) { return this.s.up[id] || 0; }
     cards(set) { const f = this.files.get(set.id); if (!f) this.load(set.id); return f || null; }
     // One set's cards, in pools per rarity
     addFile(id, list) {
       const cards = list.map(([cid, n, num, k, p, rev, pic, est]) => ({ id: cid, n, num, k, p, rev, pic: pic || cid, est })), pool = {}, by = new Map(); for (const c of cards) { (pool[c.k] = pool[c.k] || []).push(c); by.set(String(c.id), c); }
       const rev = {}; for (const k of 'curh') if ((pool[k] || []).some((c) => c.rev)) rev[k] = pool[k].filter((c) => c.rev);
-      this.files.set(id, { cards, pool, rev, by, master: cards.reduce((a, c) => a + 1 + (c.rev ? 1 : 0), 0) }); this.dirty = true; this.reprice(id);
+      this.files.set(id, { cards, pool, rev, by, master: cards.reduce((a, c) => a + 1 + (c.rev ? 1 : 0), 0) }); this.dirty = true; this.reprice(id); for (const s of this.sets) if (s.id === id && this.s.st.by[s.key]) this.check(s);
     }
     // Cards you already have follow the price of today
     reprice(id) { for (const set of this.sets) { if (set.id !== id) continue; const f = this.files.get(id), mine = this.s.c[set.key]; let hit = 0; for (const cid in mine) { const r = cid.endsWith('r'), c = f.by.get(r ? cid.slice(0, -1) : cid); if (!c) continue; const v = round(this.worth(set, c, r)); if (v !== mine[cid][3]) { mine[cid][3] = v; hit = 1; } } for (const x of this.s.slabs) if (x.k === set.key) { const r = x.id.endsWith('r'), c = f.by.get(r ? x.id.slice(0, -1) : x.id); if (c) x.raw = round(this.worth(set, c, r)); x.v = this.slab(set, x.raw ?? x.v, x.g, x.id); hit = 1; } if (hit) { this.mark(set); this.sum.v = null; } } }
@@ -52,8 +74,8 @@
 
     // ---- shop
     open(p) { return this.setOpen(p.set) && (!UNLOCK[p.kind] || this.lv(UNLOCK[p.kind]) > 0); }
-    setOpen(s) { return (!ERAS[s.era] || this.lv(ERAS[s.era]) > 0) && (s.lang === 'en' || this.lv(s.lang === 'cn' ? 'zh' : s.lang) > 0); }
-    needs(p) { return [ERAS[p.set.era], p.set.lang === 'en' ? '' : p.set.lang === 'cn' ? 'zh' : p.set.lang, UNLOCK[p.kind]].filter((x) => x && !this.lv(x)); }
+    setOpen(s) { return !!this.s.open[s.key]; }
+    needs(p) { return [UNLOCK[p.kind]].filter((x) => x && !this.lv(x)); }
     price(p) { return round(p.price * (1 - .03 * this.lv('whole'))); }
     buy(key, n = 1) { const p = this.prod.get(key); if (!p || !this.open(p)) return 0; const each = this.price(p); n = Math.min(n, this.most1(p)); if (n < 1) return 0; this.s.cash = round(this.s.cash - n * each); this.s.st.spent = round(this.s.st.spent + n * each); if (p.kind === 'pack') this.addPacks(p.set, n, null, p.id); else this.s.stock[key] = (this.s.stock[key] || 0) + n; return n; }
     // As many as you can pay for, at most 10,000 at a time
@@ -122,14 +144,14 @@
     // ---- ripping
     fanUp() { return (1 + .15 * this.lv('cam')) * 1.25 ** this.lv('fest'); }
     // Viewers pay a base that grows with your stream, and cover part of what the pack cost
-    tip(set) { const l = (x) => this.lv(x), base = 5 * (1 + .25 * Math.log10(1 + this.s.fans / 60) + .05 * l('light') + .05 * l('mic') + .1 * l('chan') + .2 * l('fest')), share = .1 + .008 * (l('light') + l('mic')) + .03 * l('chan') + .04 * l('fest'); return (base * Math.min(1, (set.pack / 5) ** .7) * (1 + this.bonus()) + share * set.pack) * (this.s.hype > 0 ? 1.25 : 1); }
+    tip(set) { const l = (x) => this.lv(x), base = 5 * (1 + .25 * Math.log10(1 + this.s.fans / 60) + .05 * l('light') + .05 * l('mic') + .1 * l('chan') + .2 * l('fest')), share = .1 + .008 * (l('light') + l('mic')) + .03 * l('chan') + .04 * l('fest'); return (base * Math.min(1, (set.pack / 5) ** .7) * (1 + this.bonus()) + share * set.pack) * (this.s.hype > 0 ? 1.25 : 1) * (1 + .0004 * l('streak') * (this.s.run || 0)) * (1 + .0008 * l('club') * Math.min(100, this.doneN())); }
     // Rip the next pack in the pile. "peek" gives the cards; they are yours at once
     rip(quiet) {
       const q = this.s.packs[0]; if (!q) return null; const set = this.byKey.get(q.k), got = this.roll(set, q.h ? q.h[0] : null); if (!got) return null;
       if (q.h) q.h.shift(); if (!--q.n) this.s.packs.shift();
-      const s = this.s, st = s.st, tip = this.tip(set), by = st.by[set.key] = st.by[set.key] || { n: 0 }; let fans = (set.pack / 5) ** .35, value = 0, sold = 0; by.n++; st.packs++; for (const k of ['god', 'demi']) if (got[k]) { by[k] = (by[k] || 0) + 1; st[k] = (st[k] || 0) + 1; }
-      const cards = got.map(({ c, r }) => { const v = this.worth(set, c, r), k = r ? 'rev' : c.k; if (k !== 'c' && k !== 'u' && k !== 'rev' && k !== 'g1') by[k] = (by[k] || 0) + 1; if (v > 1.5) fans += v ** .55 * (1 + .25 * this.lv('clip')); value += v; const x = this.take(set, c, r, v); sold += x.sold; if (!st.best || v > st.best.v) st.best = { k: set.key, id: c.id, r, v, n: c.n }; if (v >= 25 && this.lv('hype')) s.hype = Math.max(s.hype, 20 * this.lv('hype')); return { set, c, r, v, isNew: x.isNew, sold: x.sold, st: x.st }; });
-      const full = cards.some((x) => x.isNew) ? this.finish(set) : 0; fans *= this.fanUp(); s.fans += fans; s.cash += tip; st.tips += tip; return { set, cards, tip, fans, value, sold, pic: q.pic || set.pic, full, god: !!got.god, demi: !!got.demi };
+      const s = this.s, st = s.st, big = this.rnd() < .004 * this.lv('whale'), by = st.by[set.key] = st.by[set.key] || { n: 0 }; let tip = this.tip(set) * (big ? 10 : 1), fans = (set.pack / 5) ** .35, value = 0, sold = 0; s.run = Math.min(100, (s.run || 0) + 1); s.runT = 12; by.n++; st.packs++; for (const k of ['god', 'demi']) if (got[k]) { by[k] = (by[k] || 0) + 1; st[k] = (st[k] || 0) + 1; }
+      const cards = got.map(({ c, r }) => { const v = this.worth(set, c, r), k = r ? 'rev' : c.k; if (k !== 'c' && k !== 'u' && k !== 'rev' && k !== 'g1') by[k] = (by[k] || 0) + 1; if (v > 1.5) fans += v ** .55 * (1 + .25 * this.lv('clip')); value += v; const x = this.take(set, c, r, v); sold += x.sold; if (x.isNew) tip += .04 * this.lv('first') * v; if (!st.best || v > st.best.v) st.best = { k: set.key, id: c.id, r, v, n: c.n }; if (v >= 25 && this.lv('hype')) s.hype = Math.max(s.hype, 20 * this.lv('hype')); return { set, c, r, v, isNew: x.isNew, sold: x.sold, st: x.st }; });
+      const more = this.rnd() < .01 * this.lv('extra'); if (more) { this.addPacks(set, 1, null, q.pic); st.extra = (st.extra || 0) + 1; } if (big) st.big = (st.big || 0) + 1; const full = cards.some((x) => x.isNew) ? this.finish(set) : 0; this.check(set); fans *= this.fanUp(); s.fans += fans; s.cash += tip; st.tips += tip; return { set, cards, tip, fans, value, sold, big, more, pic: q.pic || set.pic, full, god: !!got.god, demi: !!got.demi };
     }
     take(set, c, r, v) {
       const s = this.s, book = s.c[set.key] = s.c[set.key] || {}, id = c.id + (r ? 'r' : ''), had = book[id], isNew = !had, n = had ? had[0] + had[1] + had[2] : 0; let st = 0;
@@ -154,7 +176,7 @@
     owned(set) { const b = this.s.c[set.key]; let n = b ? Object.keys(b).length : 0; const seen = new Set(b ? Object.keys(b) : []); for (const x of this.s.slabs) if (x.k === set.key && !seen.has(x.id)) { seen.add(x.id); n++; } for (const x of this.s.at) if (x.k === set.key && !seen.has(x.id)) { seen.add(x.id); n++; } return n; }
     size(set) { const f = this.files.get(set.id); return f ? f.master : set.m || set.n; }
     progress(set) { this.done = this.done || {}; return this.done[set.key] ?? (this.done[set.key] = Math.min(1, this.owned(set) / this.size(set))); }
-    bonus() { if (this.dirty) { let b = 0, full = 0; const keys = new Set([...Object.keys(this.s.full || {}).filter((k) => this.byKey.has(k)), ...Object.keys(this.s.c), ...this.s.slabs.map((x) => x.k)]); for (const k of keys) { const p = this.s.full?.[k] ? 1 : this.progress(this.byKey.get(k)); for (const [at, x] of STEPS) if (p >= at) b += x; if (p >= 1) full++; } this.sum.b = b; this.sum.full = full; this.dirty = false; } return this.sum.b * (1 + .15 * this.lv('bind')); }
+    bonus() { if (this.dirty) { let b = 0, full = 0; const keys = new Set([...Object.keys(this.s.full || {}).filter((k) => this.byKey.has(k)), ...Object.keys(this.s.c), ...this.s.slabs.map((x) => x.k)]); for (const k of keys) { const p = this.s.full?.[k] ? 1 : this.progress(this.byKey.get(k)); for (const [at, x] of STEPS) if (p >= at) b += x; if (p >= 1) full++; } this.sum.b = b; this.sum.full = full; this.dirty = false; } return this.sum.b * (1 + .1 * this.lv('bind')); }
     has(set, id) { return !!this.s.c[set.key]?.[id] || this.s.slabs.some((x) => x.k === set.key && x.id === id) || this.s.at.some((x) => x.k === set.key && x.id === id); }
 
     // ---- selling and protecting
@@ -167,7 +189,7 @@
     // Everything above a price, in one go
     protectAll(to, min) { let n = 0; for (const k in this.s.c) for (const id in this.s.c[k]) if (this.s.c[k][id][3] >= min) while (this.protect(this.byKey.get(k), id, to)) n++; return n; }
     buyPrice(set, c, r) { return Math.max(.1, round(this.worth(set, c, r) * (1.25 - .05 * this.lv('sdeal')))); }
-    buySingle(set, c, r) { const p = this.buyPrice(set, c, r); if (!this.lv('single') || this.s.cash < p) return false; this.s.cash -= p; const id = c.id + (r ? 'r' : ''), b = this.s.c[set.key] = this.s.c[set.key] || {}; (b[id] = b[id] || [0, 0, 0, round(this.worth(set, c, r))])[1]++; this.mark(set); this.sum.v = null; return true; }
+    buySingle(set, c, r) { const p = this.buyPrice(set, c, r); if (!this.lv('single') || !this.setOpen(set) || this.s.cash < p) return false; this.s.cash -= p; const id = c.id + (r ? 'r' : ''), b = this.s.c[set.key] = this.s.c[set.key] || {}; (b[id] = b[id] || [0, 0, 0, round(this.worth(set, c, r))])[1]++; this.mark(set); this.sum.v = null; this.check(set); return true; }
     missing(set) { const f = this.cards(set), out = []; if (f) for (const c of f.cards) { if (!this.has(set, String(c.id))) out.push([c, 0]); if (c.rev && !this.has(set, c.id + 'r')) out.push([c, 1]); } return out; }
 
     // ---- grading
@@ -194,8 +216,10 @@
 
     // ---- upgrades
     cost(id) { const u = Tree.by[id], l = this.lv(id); return l >= u.max ? Infinity : Math.round(u.cost * u.grow ** l); }
-    ready(id) { return Tree.by[id].need.every((x) => this.lv(x)); }
-    upgrade(id) { const c = this.cost(id); if (!this.ready(id) || this.s.cash < c) return false; this.s.cash -= c; this.s.st.spentUp += c; this.s.up[id] = this.lv(id) + 1; return true; }
+    ready(id) { const u = Tree.by[id]; return u.need.every((x) => this.lv(x)) && this.setsFor(u) >= (u.sets?.[1] || 0); }
+    // Some upgrades ask for finished sets as well: of one era, or any at all
+    setsFor(u) { if (!u.sets) return 0; const [e, n] = u.sets, r = e ? this.road.get('en')[e] || [] : null; return Math.min(n, r ? this.doneIn(r) : this.doneN()); }
+    upgrade(id) { const c = this.cost(id); if (!this.ready(id) || this.s.cash < c) return false; this.s.cash -= c; this.s.st.spentUp += c; this.s.up[id] = this.lv(id) + 1; this.openSets(); if (id === 'scout') for (const s of this.sets) if (this.s.st.by[s.key]) this.check(s); return true; }
 
     // ---- time
     value() { if (this.sum.v == null) { let v = 0; for (const k in this.s.c) for (const id in this.s.c[k]) { const e = this.s.c[k][id]; v += e[3] * (e[0] * COND[0] + e[1] * COND[1] + e[2]); } for (const x of this.s.slabs) v += x.v; for (const x of this.s.at) v += x.v; this.sum.v = v; } return this.sum.v; }
@@ -203,16 +227,20 @@
     speed() { const l = this.lv('bud'); return l ? .08 * 1.25 ** (l - 1) : 0; }
     // Lets time pass; "budget" is the most packs to open in this step
     tick(dt, budget = 200) {
-      const s = this.s, ev = { money: this.perSec() * dt, ripped: [], back: [] }; s.cash += ev.money; s.hype = Math.max(0, s.hype - dt);
+      const s = this.s, ev = { money: this.perSec() * dt, ripped: [], back: [] }; s.cash += ev.money; s.hype = Math.max(0, s.hype - dt); if (s.run && (s.runT -= dt) <= 0) s.run = 0; if (this.lv('mail') && !s.gift) { s.mailT = (s.mailT ?? 60) - dt; if (s.mailT <= 0) { s.gift = this.parcel(); s.mailT = this.mailTime(); } }
       for (const x of s.at) x.t -= dt; for (let i = s.at.length - 1; i >= 0; i--) if (s.at[i].t <= 0) ev.back.push(this.back(s.at.splice(i, 1)[0]));
       if (this.lv('stock')) for (const k in s.auto) { const p = this.prod.get(k); if (p && !s.stock[k] && s.packs.reduce((a, q) => a + (q.k === p.set.key ? q.n : 0), 0) < Math.max(1 + this.speed() * 4, LIM.multi[this.lv('multi')]) && s.cash >= this.price(p) * 1.05) this.buy(k, Math.max(1, Math.min(500, Math.floor(Math.max(this.speed() * 5, LIM.multi[this.lv('multi')] * 3) / this.packsIn(p))))); }
       this.acc = (this.acc || 0) + (s.bud ? dt * this.speed() : 0);
       while (this.acc >= 1 && budget-- > 0) { if (!s.packs.length && this.lv('unbox')) { const k = Object.keys(s.stock)[0]; if (k) this.unpack(k); if (!s.packs.length && k) { this.acc -= .2; continue; } } if (!s.packs.length) { this.acc = Math.min(this.acc, 1); break; } const r = this.rip(); if (!r) break; ev.ripped.push(r); this.acc--; } if (budget <= 0) this.acc = Math.min(this.acc, 1); return ev;
     }
+    // A fan sends you something sealed. It waits on the table until you open it
+    mailTime() { return 420 * .88 ** (this.lv('mail') - 1); }
+    parcel() { const top = Math.max(12, this.tip(this.sets.find((s) => this.setOpen(s)) || this.sets[0]) * (6 + 3 * this.lv('mail'))), l = [...this.prod.values()].filter((p) => this.open(p) && p.price <= top).sort((a, b) => b.price - a.price).slice(0, 12); return l.length ? l[Math.floor(this.rnd() * l.length)].key : ''; }
+    takeGift() { const k = this.s.gift, p = this.prod.get(k); this.s.gift = ''; if (!p) return null; if (p.kind === 'pack') this.addPacks(p.set, 1, null, p.id); else this.s.stock[k] = (this.s.stock[k] || 0) + 1; this.s.st.gifts = (this.s.st.gifts || 0) + 1; return p; }
     nightHours() { return 1 + 2 * this.lv('night'); }
     broke() { if (this.s.packs.length || Object.keys(this.s.stock).length) return false; let min = Infinity; for (const p of this.prod.values()) if (p.kind === 'pack' && this.open(p)) min = Math.min(min, this.price(p)); return this.s.cash < min; }
     job() { const x = .5 + .02 * this.s.fans ** .5; this.s.cash += x; return x; }
   }
-  const O = { GOALS, Game, fresh, RARE, LIM, STEPS, COND, UNLOCK, ERAS };
+  const O = { LINE, GOALS, Game, fresh, RARE, LIM, STEPS, COND, UNLOCK, ERAS };
   if (typeof module !== 'undefined') module.exports = O; else root.Core = O;
 })(globalThis);
