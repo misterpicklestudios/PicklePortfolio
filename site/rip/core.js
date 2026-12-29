@@ -71,7 +71,7 @@
     addFile(id, list) {
       const cards = list.map(([cid, n, num, k, p, rev, pic, est]) => ({ id: cid, n, num, k, p, rev, pic: pic || cid, est })), pool = {}, by = new Map(); for (const c of cards) { (pool[c.k] = pool[c.k] || []).push(c); by.set(String(c.id), c); }
       const rev = {}; for (const k of 'curh') if ((pool[k] || []).some((c) => c.rev)) rev[k] = pool[k].filter((c) => c.rev);
-      this.files.set(id, { cards, pool, rev, by, master: cards.reduce((a, c) => a + 1 + (c.rev ? 1 : 0), 0) }); this.dirty = true; this.reprice(id); for (const s of this.sets) if (s.id === id && this.s.st.by[s.key]) this.check(s);
+      this.files.set(id, { cards, pool, rev, by, master: cards.reduce((a, c) => a + 1 + (c.rev ? 1 : 0), 0) }); this.dirty = true; this.tal = {}; this.reprice(id); for (const s of this.sets) if (s.id === id && this.s.st.by[s.key]) this.check(s);
     }
     // Cards you already have follow the price of today
     reprice(id) { for (const set of this.sets) { if (set.id !== id) continue; const f = this.files.get(id), mine = this.s.c[set.key]; let hit = 0; for (const cid in mine) { const r = cid.endsWith('r'), c = f.by.get(r ? cid.slice(0, -1) : cid); if (!c) continue; const v = round(this.worth(set, c, r)); if (v !== mine[cid][3]) { mine[cid][3] = v; hit = 1; } } for (const x of this.s.slabs) if (x.k === set.key) { const r = x.id.endsWith('r'), c = f.by.get(r ? x.id.slice(0, -1) : x.id); if (c) x.raw = round(this.worth(set, c, r)); x.v = this.slab(set, x.raw ?? x.v, x.g, x.id); hit = 1; } if (hit) { this.mark(set); this.sum.v = null; } } }
@@ -183,7 +183,11 @@
     setPay() { let x = 0; for (const k in this.s.inc || {}) x += this.s.inc[k]; return x; }
 
     // ---- sets
-    mark(set) { this.dirty = true; if (this.done) delete this.done[set.key]; }
+    // What you have of every rarity in a set: [rarity, have, total], the common ones first
+    tally(set) { this.tal = this.tal || {}; if (this.tal[set.key]) return this.tal[set.key]; const f = this.files.get(set.id); if (!f) return null; const own = new Set(Object.keys(this.s.c[set.key] || {})); for (const l of [this.s.slabs, this.s.at]) for (const x of l) if (x.k === set.key) own.add(x.id); const o = {}, add = (k, id) => { const e = o[k] = o[k] || [k, 0, 0]; e[2]++; if (own.has(id)) e[1]++; }; for (const c of f.cards) { add(c.k, String(c.id)); if (c.rev) add('rev', c.id + 'r'); } const at = (k) => k === 'rev' ? 1.5 : k === 'c' ? -2 : k === 'u' ? -1 : RARE[k]; return this.tal[set.key] = Object.values(o).sort((a, b) => at(a[0]) - at(b[0]) || b[2] - a[2]); }
+    // What the cards of one pack are worth on average, sold one by one
+    ev(set) { const f = this.files.get(set.id); if (!f) return null; if (set.mean == null) { let v = 0; for (const [k, x] of this.baseRates(set)) if (RARE[k] >= 3 && f.pool[k]) v += x * f.pool[k].reduce((a, c) => a + this.worth(set, c, 0), 0) / f.pool[k].length; let low = 0; for (let i = 0; i < 60; i++) for (const { c, r } of this.roll(set, null) || []) if (r || RARE[c.k] < 3) low += this.worth(set, c, r); set.mean = v + low / 60; } return set.mean * this.rate() * .8; }
+    mark(set) { this.dirty = true; if (this.tal) delete this.tal[set.key]; if (this.done) delete this.done[set.key]; }
     owned(set) { const b = this.s.c[set.key]; let n = b ? Object.keys(b).length : 0; const seen = new Set(b ? Object.keys(b) : []); for (const x of this.s.slabs) if (x.k === set.key && !seen.has(x.id)) { seen.add(x.id); n++; } for (const x of this.s.at) if (x.k === set.key && !seen.has(x.id)) { seen.add(x.id); n++; } return n; }
     size(set) { const f = this.files.get(set.id); return f ? f.master : set.m || set.n; }
     progress(set) { this.done = this.done || {}; return this.done[set.key] ?? (this.done[set.key] = Math.min(1, this.owned(set) / this.size(set))); }
@@ -252,7 +256,12 @@
     // One pack out of a machine; it buys the next product by itself, but leaves you the money you want to keep
     work(m, i) {
       const p = this.prod.get(m.p), s = this.s; if (!p || !this.takes(p)) { m.st = 'cash'; return null; } if (!this.cards(p.set)) return null; if (!m.q) { const c = this.price(p); if (s.cash - c < (s.keep || 0)) { m.st = 'cash'; return null; } s.cash = round(s.cash - c); s.st.spent = round(s.st.spent + c); m.sp += c; m.q = p.n; if (p.set.lang !== 'en' && !p.set.tiers && p.kind === 'box') m.h = this.fillBox(p.set, p.n); else delete m.h; }
-      const got = this.roll(p.set, m.h ? m.h.shift() : null); if (!got) return null; m.q--; m.st = ''; const r = this.keep(p.set, got, p.id, m), best = r.cards.reduce((a, x) => x.v > a.v ? x : a); m.n++; m.got += r.tip + r.sold; m.v += r.value; if (!m.b || best.v > m.b.v) m.b = { k: p.set.key, id: best.c.id + (best.r ? 'r' : ''), n: best.c.n, v: best.v }; r.m = i; return r;
+      const got = this.roll(p.set, m.h ? m.h.shift() : null); if (!got) return null; m.q--; m.st = ''; const r = this.keep(p.set, got, p.id, m), best = r.cards.reduce((a, x) => x.v > a.v ? x : a); m.n++; m.nw = (m.nw || 0) + r.cards.filter((x) => x.isNew).length; m.got += r.tip + r.sold; m.v += r.value; if (!m.b || best.v > m.b.v) m.b = { k: p.set.key, id: best.c.id + (best.r ? 'r' : ''), n: best.c.n, v: best.v }; r.m = i; if (m.then && !m.q && this.lv('fore')) this.moveOn(m, i); return r;
+    }
+    // The foreman sends a machine to the next set when its job is done
+    moveOn(m, i) {
+      const s = this.prod.get(m.p).set, ok = (x) => m.then === 'goals' ? this.s.done[x.key] : this.s.full[x.key]; if (!ok(s)) return; const busy = new Set(this.s.mach.map((x) => this.prod.get(x.p)?.set)), l = []; for (const x of this.sets) { if (!this.s.open[x.key] || ok(x)) continue; const p = this.shelf[x.i].filter((y) => y.kind === 'pack').sort((a, b) => a.price - b.price)[0]; if (p) l.push(p); }
+      l.sort((a, b) => busy.has(a.set) - busy.has(b.set) || (m.then === 'full' ? this.progress(b.set) - this.progress(a.set) : 0) || a.price - b.price); if (!l.length) return; this.setMach(i, l[0].key); this.news.push(['move', l[0].set, i]);
     }
     // Lets time pass; "budget" is the most packs to open in this step
     tick(dt, budget = 200) {

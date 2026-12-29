@@ -64,6 +64,7 @@
     ['hall', 'help', 4, 12, ['arip'], 6, 4000, 4.2, ['Bigger hall', 'Grotere hal'], ['Room for 2 more machines', 'Plaats voor 2 machines meer']],
     ['bud', 'help', 4, 10, ['arip'], 10, 1200, 2.4, ['Machine oil', 'Machineolie'], ['Every machine runs 5% faster', 'Elke machine draait 5% sneller']],
     ['unbox', 'help', 5, 10, ['bud'], 1, 6000, 1, ['Unpacking line', 'Uitpaklijn'], ['Machines also take tins, bundles and boxes, often cheaper per pack', 'Machines nemen ook tins, bundles en dozen, vaak goedkoper per pakje']],
+    ['fore', 'help', 5, 12, ['hall'], 1, 9000, 1, ['Foreman', 'Voorman'], ['Sends a machine to the next set by itself when the goals are finished, or the set is complete', 'Stuurt een machine vanzelf naar de volgende set als de doelen gehaald zijn, of de set compleet is']],
     ['night', 'help', 4, 11, ['arip'], 8, 900, 2.6, ['Night shift', 'Nachtploeg'], ['The machines go on for 2 more hours while the game is closed', 'De machines draaien 2 uur langer door als het spel dicht is']],
   ].map(([id, branch, x, y, need, max, cost, grow, name, does, sets]) => ({ id, branch, x, y, need, max, cost, grow, name, does, sets }));
   const BRANCH = { stream: ['Stream', 'Stream', '#f0523d'], supply: ['Supply', 'Aanvoer', '#f0a020'], era: ['Eras and imports', 'Tijdperken en import', '#3b8fe0'], care: ['Protection and grading', 'Bescherming en grading', '#6bb12f'], sell: ['Shop and collection', 'Winkel en verzameling', '#a066e0'], help: ['Help at the table', 'Hulp aan tafel', '#19a08a'] };
