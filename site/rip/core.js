@@ -2,12 +2,19 @@
 (function (root) {
   'use strict';
   const Odds = root.Odds || require('./odds.js'), Tree = root.Tree || require('./tree.js');
-  const RARE = { g1: 0, g2: 1, g3: 3, g4: 5, g5: 7, c: 0, u: 0, r: 1, mir: 1, h: 2, ball: 2, pik: 2, rr: 3, v: 3, tr: 3, pri: 3, amz: 3, rad: 3, brk: 3, chr: 3, tg: 3, ace: 3, cc: 4, vmax: 4, rrr: 4, ar: 4, ir: 4, sh: 4, shh: 4, srt: 4, master: 5, fa: 5, ur: 5, sr: 5, csr: 5, shu: 5, mar: 5, alt: 6, sec: 6, hr: 6, sir: 7, sar: 7, altx: 7, mhr: 8, mur: 8, bwr: 8, fut: 8, rgb: 8 };
+  const RARE = { god: 8, demi: 7, g1: 0, g2: 1, g3: 3, g4: 5, g5: 7, c: 0, u: 0, r: 1, mir: 1, h: 2, ball: 2, pik: 2, rr: 3, v: 3, tr: 3, pri: 3, amz: 3, rad: 3, brk: 3, chr: 3, tg: 3, ace: 3, cc: 4, vmax: 4, rrr: 4, ar: 4, ir: 4, sh: 4, shh: 4, srt: 4, master: 5, fa: 5, ur: 5, sr: 5, csr: 5, shu: 5, mar: 5, alt: 6, sec: 6, hr: 6, sir: 7, sar: 7, altx: 7, mhr: 8, mur: 8, bwr: 8, fut: 8, rgb: 8 };
   const UNLOCK = { pack: '', blister: 'tins', tin: 'tins', bundle: 'tins', etb: 'etb', collection: 'etb', box: 'box', display: 'case', case: 'case' };
   const ERAS = { me: '', sv: '', swsh: 'swsh', sm: 'sm', xy: 'xy', bw: 'bw', hgss: 'dp', dp: 'dp', ex: 'ex', ecard: 'wotc', wotc: 'wotc' }, SIZE = { 2867: 4 }, COND = [.8, .92, 1], STEPS = [[.25, .005], [.5, .01], [.75, .015], [1, .03]];
   const LIM = { aslv: [5, 2, 1, .5, .1], atop: [50, 20, 10, 5, 2], agrade: [200, 100, 50, 25], asell: [.25, 1, 3, 10, 25], multi: [1, 5, 10, 36, 100] };
   // A pack with nothing but hits: a chance per box, as collectors report it
-  const GOD = { s12a: [.01, 'ar ar ar ar ar sar sar sar sar sar'], sv8a: [.0025, 'sar sar sar sar sar sar sar sar sar sar'], sv2a: [.0015, 'ar ar ar sar sar sar sar'], sv4a: [.004, 'sh sh sh shu shu shu shu shu sar sar'] };
+  // God packs that collectors documented: [chance per pack, kind, cards]. Nobody prints these odds, so all are estimates from collectors.
+  // line: a starter with its evolutions. eevee: every Eevee and evolution. eev3: three of those. Mainland China: none documented
+  const GOD = {
+    23709: [[1 / 250, 'god', 'sr*10']], s4a: [[1 / 600, 'god', 'sh*7 shu*3']], s8b: [[1 / 1600, 'god', 'c sr*10'], [1 / 1600, 'god', 'c chr*10']], s12a: [[1 / 1000, 'god', 'ar*5 sar*5']],
+    sv2a: [[1 / 700, 'god', 'c line line']], sv4a: [[1 / 250, 'god', 'ar sh*6 shu*3']], sv8a: [[1 / 1000, 'god', 'c eevee'], [1 / 600, 'demi', 'mir*7 eev3']], sv11: [[1 / 800, 'god', 'ar*6 sar']], m2a: [[1 / 800, 'god', 'ar mar*5 sar*4']],
+    23237: [[1 / 1000, 'demi', 'c*3 u*3 r line']], 23821: [[1 / 1000, 'god', 'ball eevee'], [1 / 600, 'demi', 'ball*7 sir*3']], 24325: [[1 / 800, 'god', 'ir*9 sir']], 24326: [[1 / 800, 'god', 'ir*9 sir']], 24541: [[1 / 1500, 'god', 'mar*3 sir*7']],
+  };
+  const LINES = [['Bulbasaur', 'Ivysaur', 'Venusaur ex'], ['Charmander', 'Charmeleon', 'Charizard ex'], ['Squirtle', 'Wartortle', 'Blastoise ex']], EEV = ['Eevee', 'Vaporeon', 'Jolteon', 'Flareon', 'Espeon', 'Umbreon', 'Leafeon', 'Glaceon', 'Sylveon'].map((x) => x + ' ex');
   const fresh = () => ({ v: 1, cash: 20, fans: 0, up: {}, stock: {}, packs: [], c: {}, slabs: [], at: [], st: { packs: 0, spent: 0, tips: 0, sold: 0, best: null, by: {}, spentUp: 0, grades: {} }, hype: 0, goal: 0, full: {}, auto: {}, seen: 0, sid: 1, set: {}, bud: 1 });
   const round = (x) => Math.round(x * 100) / 100;
 
@@ -59,23 +66,29 @@
     fillBox(set, n) {
       const { b } = Odds.jp(set), got = Array.from({ length: n }, () => []), roll = (x) => Math.floor(x) + (this.rnd() < x % 1 ? 1 : 0), add = (k) => { const min = Math.min(...got.map((g) => g.length)), free = got.filter((g) => g.length === min); free[Math.floor(this.rnd() * free.length)].push(k); };
       for (const k in b) if (k === 'top') { let r = this.rnd(); for (const j in b.top) if ((r -= b.top[j]) < 0) { add(j); break; } } else for (let i = roll(b[k]); i > 0; i--) add(k);
-      const god = GOD[set.prof]; if (god && this.rnd() < god[0]) got[Math.floor(this.rnd() * n)] = ['god'];
       return got.map((g) => g.join(' '));
     }
     jpRates(set) { const { b } = Odds.jp(set), o = {}; for (const k in b) if (k === 'top') for (const j in b.top) o[j] = (o[j] || 0) + b.top[j] / set.box[0]; else o[k] = (o[k] || 0) + b[k] / set.box[0]; return o; }
     // The odds shown in the game: [rarity, chance per pack, counted or estimated]
     // Mainland China prints them on the box: each tier's share of all cards. Within a tier every card is taken to be equally common
     cnRates(set) { const f = this.files.get(set.id), o = {}; if (!f) return o; for (const [share, ks] of set.tiers) { const n = ks.reduce((a, k) => a + (f.pool[k]?.length || 0), 0); for (const k of ks) if (f.pool[k]) o[k] = share * set.box[1] * f.pool[k].length / n; } return o; }
-    rates(set) { if (set.tiers) return Object.entries(this.cnRates(set)).map(([k, x]) => [k, x, set.printed ? 2 : 0]).sort((a, b) => b[1] - a[1]); const f = this.files.get(set.id), e = set.lang === 'en' ? Odds.en(set) : { r: this.jpRates(set), m: set.lang === 'ja' ? Odds.jp(set).m : [] }; return Object.entries(e.r).filter(([k]) => !f || f.pool[k]).map(([k, x]) => [k, k === 'h' && f && !f.pool.r ? Math.max(x, .85) : x, e.m.includes(k)]).sort((a, b) => b[1] - a[1]); }
+    gods(set) { return set.tiers ? [] : GOD[set.id] || GOD[set.prof] || []; }
+    godPack(set, f, [, kind, spec]) {
+      const out = [], used = new Set(), sh = (l) => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; }, top = f.pool.sar || f.pool.sir || [], art = f.pool.ar || f.pool.ir || [], add = (c) => { if (c && !used.has(c.id)) { used.add(c.id); out.push({ c, r: 0 }); } }, lines = sh(LINES);
+      for (const t of spec.split(' ')) { const [k, n = 1] = t.split('*'); if (k === 'line') { const l = lines.pop(); l.forEach((x, i) => add((i < 2 ? art : top).find((c) => c.n === x))); } else if (k === 'eevee' || k === 'eev3') for (const x of sh(EEV).slice(0, k === 'eev3' ? 3 : 9)) add(top.find((c) => c.n === x)); else for (let i = 0; i < n; i++) { const l = f.pool[k]; if (l) out.push({ c: this.pick(l, used), r: 0 }); } }
+      out[kind] = true; return out;
+    }
+    rates(set) { const o = this.baseRates(set), by = {}; for (const [x, k] of this.gods(set)) by[k] = (by[k] || 0) + x; return [...o, ...Object.entries(by).map(([k, x]) => [k, x, 0])].sort((a, b) => b[1] - a[1]); }
+    baseRates(set) { if (set.tiers) return Object.entries(this.cnRates(set)).map(([k, x]) => [k, x, set.printed ? 2 : 0]).sort((a, b) => b[1] - a[1]); const f = this.files.get(set.id), e = set.lang === 'en' ? Odds.en(set) : { r: this.jpRates(set), m: set.lang === 'ja' ? Odds.jp(set).m : [] }; return Object.entries(e.r).filter(([k]) => !f || f.pool[k]).map(([k, x]) => [k, k === 'h' && f && !f.pool.r ? Math.max(x, .85) : x, e.m.includes(k)]).sort((a, b) => b[1] - a[1]); }
     pick(list, used) { for (let i = 0; i < 12; i++) { const c = list[Math.floor(this.rnd() * list.length)]; if (!used.has(c.id) || i === 11) { used.add(c.id); return c; } } }
     roll(set, hits) {
       const f = this.cards(set); if (!f) return null; const { pool, rev } = f, used = new Set(), out = [], put = (k, r) => { const l = r ? rev[k] : pool[k]; if (l) out.push({ c: this.pick(l, used), r: r ? 1 : 0 }); return !!l; }, one = (keys) => { for (const k of keys) if (put(k)) return true; return false; };
+      { let x = this.rnd(); for (const e of this.gods(set)) if ((x -= e[0]) < 0) return this.godPack(set, f, e); } if (hits === 'god') hits = null;
       const draw = (r, keys) => { let x = this.rnd(); for (const k of keys) if (r[k] && pool[k] && (x -= r[k]) < 0) return k; return ''; };
       const revs = () => { if (!rev.c && !rev.u && !rev.r) return one(['c', 'u', 'r', 'h']); let x = this.rnd() * 10; const k = x < 5.4 ? 'c' : x < 8.6 ? 'u' : x < 9.5 ? 'r' : 'h'; return put(rev[k] ? k : rev.c ? 'c' : 'r', 1); };
       if (set.tiers) { const any = (ks) => { const l = ks.map((k) => pool[k] || []), n = l.reduce((a, x) => a + x.length, 0); let i = Math.floor(this.rnd() * n); for (const x of l) if (i < x.length) { const c = x[i]; out.push({ c, r: 0 }); return; } else i -= x.length; }, size = set.box[1], [first, ...rest] = set.tiers, foil = size * (1 - first[0]), F = Math.floor(foil + 1e-6) + (this.rnd() < (foil + 1e-6) % 1 ? 1 : 0), all = rest.reduce((a, t) => a + t[0], 0); for (let i = 0; i < size - F; i++) any(first[1]); const got = []; for (let i = 0; i < F; i++) { let x = this.rnd() * all; const j = rest.findIndex((t) => (x -= t[0]) < 0); got.push(j < 0 ? 0 : j); } for (const j of got.sort()) any(rest[j][1]); return out; }
       if (set.lang !== 'en') {
-        if (hits === 'god') { for (const k of GOD[set.prof][1].split(' ')) one([k, 'sar', 'sr', 'rr']); out.god = true; return out; }
-        const size = set.box[1], r = this.jpRates(set), h = hits != null ? hits.split(' ').filter(Boolean) : Object.keys(r).filter((k) => this.rnd() < r[k]), good = h.filter((k) => pool[k] || k === 'master' || k === 'sar').map((k) => pool[k] ? k : pool.sr ? 'sr' : 'rr').slice(0, size - 2);
+                const size = set.box[1], r = this.jpRates(set), h = hits != null ? hits.split(' ').filter(Boolean) : Object.keys(r).filter((k) => this.rnd() < r[k]), good = h.filter((k) => pool[k] || k === 'master' || k === 'sar').map((k) => pool[k] ? k : pool.sr ? 'sr' : 'rr').slice(0, size - 2);
         const extra = pool.pik ? ['pik'] : pool.ball && size > 5 ? ['ball'] : pool.mir ? ['mir'] : []; if (!good.length) extra.push(pool.r ? 'r' : pool.h ? 'h' : 'c'); const low = size - good.length - extra.length;
         for (let i = 0; i < low; i++) one(i < Math.ceil(low * .7) ? ['c', 'u'] : ['u', 'c']); for (const k of extra) one([k, 'c']); for (const k of good.sort((a, b) => RARE[a] - RARE[b])) one([k, 'r', 'c']); return out;
       }
@@ -101,9 +114,9 @@
     rip(quiet) {
       const q = this.s.packs[0]; if (!q) return null; const set = this.byKey.get(q.k), got = this.roll(set, q.h ? q.h[0] : null); if (!got) return null;
       if (q.h) q.h.shift(); if (!--q.n) this.s.packs.shift();
-      const s = this.s, st = s.st, tip = this.tip(set), by = st.by[set.key] = st.by[set.key] || { n: 0 }; let fans = (set.pack / 5) ** .35, value = 0, sold = 0; by.n++; st.packs++;
+      const s = this.s, st = s.st, tip = this.tip(set), by = st.by[set.key] = st.by[set.key] || { n: 0 }; let fans = (set.pack / 5) ** .35, value = 0, sold = 0; by.n++; st.packs++; for (const k of ['god', 'demi']) if (got[k]) { by[k] = (by[k] || 0) + 1; st[k] = (st[k] || 0) + 1; }
       const cards = got.map(({ c, r }) => { const v = this.worth(set, c, r), k = r ? 'rev' : c.k; if (k !== 'c' && k !== 'u' && k !== 'rev' && k !== 'g1') by[k] = (by[k] || 0) + 1; if (v > 1.5) fans += v ** .55 * (1 + .25 * this.lv('clip')); value += v; const x = this.take(set, c, r, v); sold += x.sold; if (!st.best || v > st.best.v) st.best = { k: set.key, id: c.id, r, v, n: c.n }; if (v >= 25 && this.lv('hype')) s.hype = Math.max(s.hype, 20 * this.lv('hype')); return { set, c, r, v, isNew: x.isNew, sold: x.sold, st: x.st }; });
-      const full = cards.some((x) => x.isNew) ? this.finish(set) : 0; fans *= this.fanUp(); s.fans += fans; s.cash += tip; st.tips += tip; return { set, cards, tip, fans, value, sold, pic: q.pic || set.pic, full, god: !!got.god };
+      const full = cards.some((x) => x.isNew) ? this.finish(set) : 0; fans *= this.fanUp(); s.fans += fans; s.cash += tip; st.tips += tip; return { set, cards, tip, fans, value, sold, pic: q.pic || set.pic, full, god: !!got.god, demi: !!got.demi };
     }
     take(set, c, r, v) {
       const s = this.s, book = s.c[set.key] = s.c[set.key] || {}, id = c.id + (r ? 'r' : ''), had = book[id], isNew = !had, n = had ? had[0] + had[1] + had[2] : 0; let st = 0;
