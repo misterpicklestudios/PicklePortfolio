@@ -59,3 +59,4 @@ dialog { margin: auto; border: 4px solid var(--ink); border-radius: 20px; backgr
 
 .pile .auto-b.on, .pile .auto-b.on:hover { background: var(--gold); }
 @media (max-width: 999px) { .odds td:nth-of-type(2) { display: none; } }
+.pays { color: var(--leaf); font-weight: 800; } .will { font-weight: 700; } .spine { grid-template-rows: auto 1fr auto auto auto auto; }
