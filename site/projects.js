@@ -80,8 +80,8 @@ globalThis.PROJECTS = [
     id: 'binder',
     says: {"en": "Do not ask what I paid for number seven.", "nl": "Vraag niet wat ik voor nummer zeven betaalde."},
     points: {
-      en: ["English and Japanese sets, as set, master set and grandmaster set", "Tick a card and it slides into its own pocket", "A vault with every card you own, doubles too", "Phone and PC stay in step while you scan", "See what your cards are worth, and what the rest would cost"],
-      nl: ["Engelse en Japanse sets, als set, master set en grandmaster set", "Vink een kaart aan en ze schuift in haar vakje", "Een kluis met al je kaarten, ook je dubbele", "Telefoon en pc lopen gelijk terwijl je scant", "Wat je kaarten waard zijn, en wat de rest zou kosten"],
+      en: ["English and Japanese sets, as set, master set and grandmaster set", "Tick a card and it slides into its own pocket", "Vaults with your own names, to keep your collection apart from what you sell", "Phone and PC stay in step while you scan", "See what your cards are worth, and what the rest would cost"],
+      nl: ["Engelse en Japanse sets, als set, master set en grandmaster set", "Vink een kaart aan en ze schuift in haar vakje", "Kluizen met je eigen namen, om je verzameling apart te houden van wat je verkoopt", "Telefoon en pc lopen gelijk terwijl je scant", "Wat je kaarten waard zijn, en wat de rest zou kosten"],
     },
     note: { nl: 'Een gratis fanproject, niet gemaakt, gesteund of goedgekeurd door Nintendo, Creatures, Game Freak of The Pokémon Company. Pokémon en de kaarten zijn van hun eigenaars. Kaartfoto’s en gegevens komen van TCGdex, de Pokémon TCG API en Scrydex.', en: 'A free fan project, not made, sponsored or approved by Nintendo, Creatures, Game Freak or The Pokémon Company. Pokémon and the cards belong to their owners. Card photos and data come from TCGdex, the Pokémon TCG API and Scrydex.' },
     name: 'Binderful', band: '#0f4a47', ink: '#ffffff',

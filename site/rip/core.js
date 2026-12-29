@@ -152,7 +152,7 @@
     byHand(r) { const x = r.tip * .3 * this.lv('touch'); this.s.cash += x; this.s.st.tips += x; return x; }
     fanUp() { return (1 + .15 * this.lv('cam')) * 1.25 ** this.lv('fest'); }
     // Viewers pay a base that grows with your stream, and cover part of what the pack cost
-    tip(set) { const l = (x) => this.lv(x), base = 5 * (1 + .25 * Math.log10(1 + this.s.fans / 60) + .05 * l('light') + .05 * l('mic') + .1 * l('chan') + .2 * l('fest')), share = .1 + .008 * (l('light') + l('mic')) + .03 * l('chan') + .04 * l('fest'); return (base * Math.min(1, (set.pack / 5) ** .7) * (1 + this.bonus()) + share * set.pack) * (this.s.hype > 0 ? 1.25 : 1) * (1 + .0004 * l('streak') * (this.s.run || 0)) * (1 + .0008 * l('club') * Math.min(100, this.doneN())); }
+    tip(set) { const l = (x) => this.lv(x), base = 5 * (1 + .25 * Math.log10(1 + this.s.fans / 60) + .05 * l('light') + .05 * l('mic') + .1 * l('chan') + .2 * l('fest')), share = .1 + .008 * (l('light') + l('mic')) + .03 * l('chan') + .04 * l('fest'); return (base * Math.min(1, (set.pack / 5) ** .7) * (1 + this.bonus()) + share * set.pack) * (this.s.hype > 0 ? 1.25 : 1) * (1 + .0004 * l('streak') * (this.s.run || 0)) * (1 + .0008 * l('club') * Math.min(100, this.doneN())) * (1 + (this.crew || 0)); }
     // Rip the next pack in the pile. "peek" gives the cards; they are yours at once
     rip() {
       const q = this.s.packs[0]; if (!q) return null; const set = this.byKey.get(q.k), got = this.roll(set, q.h ? q.h[0] : null); if (!got) return null;
@@ -238,7 +238,7 @@
 
     // ---- time
     value() { if (this.sum.v == null) { let v = 0; for (const k in this.s.c) for (const id in this.s.c[k]) { const e = this.s.c[k][id]; v += e[3] * (e[0] * COND[0] + e[1] * COND[1] + e[2]); } for (const x of this.s.slabs) v += x.v; for (const x of this.s.at) v += x.v; this.sum.v = v; } return this.sum.v; }
-    perSec() { return ((this.lv('spons') ? .0025 * this.s.fans ** .6 * 1.35 ** (this.lv('spons') - 1) : 0) + (this.lv('shelf') ? 1.22 ** (this.lv('shelf') - 1) * .001 * this.value() ** .85 : 0) + this.setPay()) * (1 + this.bonus()); }
+    perSec() { return ((this.lv('spons') ? .0025 * this.s.fans ** .6 * 1.35 ** (this.lv('spons') - 1) : 0) + (this.lv('shelf') ? 1.22 ** (this.lv('shelf') - 1) * .001 * this.value() ** .85 : 0) + this.setPay()) * (1 + this.bonus()) * (1 + (this.crew || 0)); }
 // Packs a second when you autorip on all your mats; every machine runs at a share of that
     mySpeed() { return LIM.multi[this.lv('multi')] / (10 * this.swipe() * 1.15 + .9); }
     places() { return this.lv('arip') ? 4 + 2 * this.lv('hall') : 0; }
