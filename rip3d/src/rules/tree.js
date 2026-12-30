@@ -12,8 +12,28 @@
     ['work', 'life', [], 6, 90, 2, ['Promotion at work', 'Promotie op je werk'], ['Your pay every morning grows by $8', 'Je loon elke ochtend stijgt met $8']],
     ['hands', 'life', [], 6, 35, 1.8, ['Quick fingers', 'Vlugge vingers'], ['Cards go into the binder 25% faster', 'Kaarten gaan 25% sneller in de map']],
     ['ship', 'life', [], 4, 60, 2.1, ['Courier contract', 'Contract met de koerier'], ['Parcels arrive 20% sooner', 'Pakjes komen 20% sneller aan']],
-    ['room', 'life', ['work'], 1, 1000, 1, ['Second room', 'Tweede kamer'], ['Breaks through the wall: a whole extra room for your collection', 'Breekt de muur door: een hele extra kamer voor je verzameling']],
-    ['arip', 'life', ['room'], 1, 2500, 1, ['Pack machine', 'Pakjesmachine'], ['Unlocks a machine for your room that opens the packs you put in it', 'Speelt een machine voor je kamer vrij die de pakjes opent die je erin legt']],
+    ['room', 'life', ['work'], 1, 350, 1, ['Second room', 'Tweede kamer'], ['Breaks through the wall: a whole extra room for your collection', 'Breekt de muur door: een hele extra kamer voor je verzameling']],
+
+    ['botw', 'bots', ['ship'], 1, 110, 1, ['Bot workshop', ''], ['Unlocks bots: little robots that do chores when you ask. Starts with the Courier bot', '']],
+    ['bfile', 'bots', ['botw'], 1, 220, 1, ['Filing bot', ''], ['A bot that puts the cards you give it in their binders', '']],
+    ['bsale', 'bots', ['botw', 'store'], 1, 380, 1, ['Sales and post bots', ''], ['One lists your doubles, the other brings what you sold to the mailbox', '']],
+    ['arip', 'bots', ['bfile'], 1, 600, 1, ['Rip bot', ''], ['A robot at its own table that rips the packs you give it', '']],
+    ['bspd', 'bots', ['botw'], 6, 90, 1.9, ['Better motors', ''], ['Bots work 20% faster', '']],
+    ['bbag', 'bots', ['bfile'], 5, 120, 2, ['Bigger backpacks', ''], ['Bots carry more: 20 more cards, and one more parcel', '']],
+    ['bauto', 'bots', ['bsale'], 1, 1200, 1, ['A mind of their own', ''], ['Bots start by themselves when there is work, you no longer have to ask', '']],
+
+    ['hall', 'fact', ['room', 'botw'], 1, 1100, 1, ['Factory hall', ''], ['A big hall behind the second room. Build your own line with belts, buying robots, rippers, bulk bins and crates', '']],
+    ['fsplit', 'fact', ['hall'], 1, 350, 1, ['Junctions', ''], ['Splitters, crossings and buffers', '']],
+    ['fpow', 'fact', ['hall'], 6, 300, 1.9, ['Thicker cables', ''], ['8 more power for the factory, and pickle batteries that you can place', '']],
+    ['fopen', 'fact', ['hall', 'etb'], 1, 900, 1, ['Unboxing line', ''], ['A press that takes boxes apart, and a dock that fetches your parcels', '']],
+    ['fsort', 'fact', ['fsplit'], 1, 900, 1, ['Smart sorting', ''], ['Sorters: by what you miss, by value, by hit, by kind', '']],
+    ['ffile', 'fact', ['fsort', 'bfile'], 1, 1600, 1, ['Binder robot', ''], ['Files the cards you miss, straight from the belt', '']],
+    ['fslv', 'fact', ['fsort', 'slv'], 1, 1200, 1, ['Sleeving station', ''], ['Sleeves and toploaders on the line, so cards sell for more', '']],
+    ['fsell', 'fact', ['fsort', 'bsale'], 1, 2200, 1, ['Mail order', ''], ['A listing robot for real buyers, and a tube to the mailbox', '']],
+    ['fgrade', 'fact', ['fslv', 'grade'], 1, 5000, 1, ['Grading line', ''], ['Sends in what is worth grading, by itself', '']],
+    ['fspeed', 'fact', ['hall'], 8, 500, 1.85, ['Fine tuning', ''], ['Belts and machines run 12% faster', '']],
+    ['fshow', 'fact', ['fopen'], 1, 1500, 1, ['Scoreboard', ''], ['A big screen with the numbers of your factory. Brings 10% more fans', '']],
+    ['fboost', 'fact', ['ffile', 'fpow'], 1, 7000, 1, ['Overclocking', ''], ['A block that makes the machines around it 40% faster', '']],
 
     ['tins', 'supply', [], 1, 45, 1, ['Shop account', 'Klant bij de winkel'], ['Blisters, tins and bundles', 'Blisters, tins en bundles']],
     ['etb', 'supply', ['tins'], 1, 130, 1, ['Loyalty card', 'Klantenkaart'], ['Elite Trainer Boxes, collections and UPCs', 'Elite Trainer Boxes, collecties en UPC’s']],
@@ -46,7 +66,7 @@
     ['ko', 'era', ['ja'], 1, 700, 1, ['Import from Korea', 'Import uit Korea'], ['Korean packs and boxes', 'Koreaanse pakjes en dozen'], ['', 6]],
     ['zh', 'era', ['ko'], 1, 1400, 1, ['Import from China', 'Import uit China'], ['Packs and boxes from Taiwan and from the mainland', 'Pakjes en dozen uit Taiwan en van het vasteland'], ['', 10]],
   ].map(([id, branch, need, max, cost, grow, name, does, sets]) => ({ id, branch, need, max, cost, grow, name, does, sets }));
-  const BRANCH = { life: ['You and your room', 'Jij en je kamer', '#19a08a'], supply: ['Supply', 'Aanvoer', '#f0a020'], era: ['Eras and imports', 'Tijdperken en import', '#3b8fe0'], stream: ['Stream', 'Stream', '#f0523d'], sell: ['Selling', 'Verkopen', '#a066e0'], care: ['Protection and grading', 'Bescherming en grading', '#6bb12f'] };
+  const BRANCH = { bots: ['Bots', '', '#2f8f9d'], fact: ['Factory', '', '#7a6a55'], life: ['You and your room', 'Jij en je kamer', '#19a08a'], supply: ['Supply', 'Aanvoer', '#f0a020'], era: ['Eras and imports', 'Tijdperken en import', '#3b8fe0'], stream: ['Stream', 'Stream', '#f0523d'], sell: ['Selling', 'Verkopen', '#a066e0'], care: ['Protection and grading', 'Bescherming en grading', '#6bb12f'] };
   const O = { T, BRANCH, by: Object.fromEntries(T.map((u) => [u.id, u])) };
   if (typeof module !== 'undefined') module.exports = O; else root.Tree = O;
 })(globalThis);
