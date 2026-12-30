@@ -52,7 +52,7 @@ export const Orders = {
   // What lies in your room for an order: doubles and packs
   ohave(o) { let n = 0; for (const [, , m] of this.ofrom(o)) n += m; return n; },
   ofrom(o) {
-    const out = [], left = new Map(o.l.map((l) => [l, l.n - l.g])), d = o.l.some((l) => l.k !== 'p') ? this.dupes(0).reverse() : []; for (const l of o.l) if (l.k === 'p') { const q = this.s.packs.find((p) => p.k === l.s), m = Math.min(q?.n || 0, left.get(l)); if (m) out.push([l, { p: l.s }, m]); }
+    const out = [], left = new Map(o.l.map((l) => [l, l.n - l.g])), d = o.l.some((l) => l.k !== 'p') ? this.dupes(0).reverse() : []; for (const l of o.l) if (l.k === 'p') { const m = Math.min(this.packN(l.s), left.get(l)); if (m) out.push([l, { p: l.s }, m]); }
     for (const x of d) { let n = x.n; for (const l of o.l) { if (!n || l.k === 'p' || !left.get(l)) continue; const st = this.best(x.k, x.id); if (!this.ofits(l, { k: x.k }, x.id, x.v, st)) continue; const m = Math.min(n, left.get(l)); left.set(l, left.get(l) - m); n -= m; out.push([l, x, m]); } } return out;
   },
 };
@@ -62,7 +62,7 @@ export const OACT = {
   odrop({ oid }) { const c = this.co, i = c.act.findIndex((o) => o.oid === oid); if (i < 0) return { no: 'gone' }; c.act.splice(i, 1); return {}; },
   oauto({ on }) { this.co.auto = on ? 1 : 0; return {}; },
   ohand({ oid }) {
-    const o = this.co.act.find((x) => x.oid === oid); if (!o) return { no: 'gone' }; let n = 0; for (const [l, x, m] of this.ofrom(o)) { if (x.p) { const q = this.s.packs.find((p) => p.k === x.p); if (!q) continue; q.n -= m; if (q.h) { q.h.splice(0, m); if (!q.h.length) delete q.h; } if (q.n <= 0) this.s.packs.splice(this.s.packs.indexOf(q), 1); l.g += m; } else for (let j = 0; j < m; j++) { this.drop1(x.k, x.id); l.g++; if (l.f) l.v = round(l.v + x.v); } n += m; }
+    const o = this.co.act.find((x) => x.oid === oid); if (!o) return { no: 'gone' }; let n = 0; for (const [l, x, m] of this.ofrom(o)) { if (x.p) { this.usePacks(x.p, m); l.g += m; } else for (let j = 0; j < m; j++) { this.drop1(x.k, x.id); l.g++; if (l.f) l.v = round(l.v + x.v); } n += m; }
     if (!n) return { no: 'none' }; this.ofin(); return { n };
   },
 };
