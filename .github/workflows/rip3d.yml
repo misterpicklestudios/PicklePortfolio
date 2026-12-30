@@ -2,6 +2,8 @@ name: Rip Room 3D
 # Plays the game with the real photos, makes the Windows installer, and on main puts it in the release "rip3d"
 on: { push: { branches: [main, rip3d], paths: ['rip3d/**', '.github/workflows/rip3d.yml'] }, workflow_dispatch: {} }
 permissions: { contents: write }
+# Every build has its own, higher version: that is how an installed game knows that there is a newer one
+env: { V: '0.2.${{ github.run_number }}' }
 concurrency: { group: 'rip3d-${{ github.ref }}', cancel-in-progress: true }
 jobs:
   play:
@@ -29,12 +31,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm ci && npm run windows && ls -la out
+      - run: npm ci && npm version $V --no-git-tag-version && npm run windows && ls -la out && cat out/latest.yml
       # Install it like a player would, start it, and look whether the game comes up
       - run: |
           ./out/Rip-Room-3D-Setup.exe //S && sleep 25 && ls "$LOCALAPPDATA/Programs" && node test/installed.mjs "$LOCALAPPDATA/Programs/rip-room-3d/Rip Room 3D.exe"
+      # Then let that installed game update itself to a pretend newer one
+      - run: |
+          npx electron-builder --win --publish never -c.extraMetadata.version=9.9.9 -c.directories.output=newer
+          node test/update.mjs "$LOCALAPPDATA/Programs/rip-room-3d/Rip Room 3D.exe" newer 9.9.9
       - uses: actions/upload-artifact@v4
-        with: { name: windows, path: rip3d/out/Rip-Room-3D-Setup.exe, retention-days: 3 }
+        with: { name: windows, path: "rip3d/out/Rip-Room-3D-Setup.exe\nrip3d/out/latest.yml", retention-days: 3 }
   release:
     if: github.ref == 'refs/heads/main'
     needs: [play, windows]
@@ -44,8 +50,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: windows }
       - run: |
-          v=$(node -p "require('./rip3d/package.json').version")
           gh release view rip3d >/dev/null 2>&1 || gh release create rip3d --latest=false -t "Rip Room 3D" -n "x"
-          gh release edit rip3d -t "Rip Room 3D $v" -n "Download **Rip-Room-3D-Setup.exe** for Windows 10 or 11 and open it. Windows may say that it does not know the maker: choose More info, then Run anyway. A free fan game by Mister Pickle Studios, not made or approved by Nintendo or The Pokémon Company."
-          gh release upload rip3d Rip-Room-3D-Setup.exe --clobber
+          gh release edit rip3d -t "Rip Room 3D $V" -n "Download **Rip-Room-3D-Setup.exe** for Windows 10 or 11 and open it. From then on the game updates itself. Windows may say that it does not know the maker: choose More info, then Run anyway. A free fan game by Mister Pickle Studios, not made or approved by Nintendo or The Pokémon Company."
+          # The installer first: latest.yml tells the games that it is there
+          gh release upload rip3d Rip-Room-3D-Setup.exe --clobber && gh release upload rip3d latest.yml --clobber
         env: { GH_TOKEN: '${{ github.token }}' }
