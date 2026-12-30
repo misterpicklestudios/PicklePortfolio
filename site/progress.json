@@ -352,6 +352,12 @@
  },
  "done": [
   {
+   "at": "2026-12-30T21:01:02+01:00",
+   "on": "rip",
+   "en": "Rip Room 3D: auto open in three speeds, and no more stutter when you rip fast",
+   "nl": "Rip Room 3D: automatisch openen in drie snelheden, en geen gehaper meer als je snel opent"
+  },
+  {
    "at": "2026-12-30T20:11:44+01:00",
    "on": "rip",
    "en": "Rip Room 3D: see what fans pay per pack, by hand and in the factory",

@@ -13,7 +13,7 @@ export function makeBench(aspect = 1.78) {
 const T = new Map(); let bench = null; export const setBench = (b) => { bench = b; };
 const grey = (() => { const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.fillStyle = '#d9d6cb'; g.fillRect(0, 0, 4, 4); return c; });
 export function useTex(url, alt, text) {
-  let e = T.get(url || 'x' + text); if (!e) { const t = new THREE.CanvasTexture(url ? grey() : named(text)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; e = { t, n: 0 }; T.set(url || 'x' + text, e); t.userData.keep = true; if (url) e.ready = bench.image(url, alt || undefined).catch(() => named(text)).then((i) => { t.dispose(); t.image = i.naturalWidth || i.width ? toCanvas(i) : named(text); t.needsUpdate = true; }); }
+  let e = T.get(url || 'x' + text); if (!e) { const t = new THREE.CanvasTexture(url ? grey() : named(text)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; e = { t, n: 0 }; T.set(url || 'x' + text, e); t.userData.keep = true; if (url) e.ready = bench.image(url, alt || undefined).catch(() => named(text)).then((i) => (i.decode ? i.decode().then(() => i, () => i) : i)).then((i) => { t.dispose(); t.image = i.naturalWidth || i.width ? toCanvas(i) : named(text); t.needsUpdate = true; }); }
   e.n++; e.at = performance.now(); return e.t;
 }
 export const texReady = (url) => T.get(url)?.ready || Promise.resolve();
