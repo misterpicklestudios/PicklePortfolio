@@ -1,34 +1,42 @@
 name: Rip Room 3D
-# Plays the game with the real photos, makes the Windows installer, and on main puts it in the release "rip3d"
-on: { push: { branches: [main, rip3d], paths: ['rip3d/**', '.github/workflows/rip3d.yml'] }, workflow_dispatch: {} }
-permissions: { contents: write }
+# The game itself lives in the private repo rip-room-3d. This makes a new version for players from its main branch, and only when the owner asks: Actions, Rip Room 3D, Run workflow
+# RIP3D_READ: a token that can only read that one repo. The jobs that run the game's own code get no rights here
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
 # Every build has its own, higher version: that is how an installed game knows that there is a newer one
 env: { V: '0.2.${{ github.run_number }}' }
-concurrency: { group: 'rip3d-${{ github.ref }}', cancel-in-progress: true }
+concurrency: { group: rip3d }
 jobs:
   play:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    defaults: { run: { working-directory: rip3d } }
+    defaults: { run: { working-directory: game } }
+    outputs: { sha: '${{ steps.sha.outputs.sha }}' }
     steps:
       - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { repository: misterpicklestudios/rip-room-3d, ref: main, path: game, token: '${{ secrets.RIP3D_READ }}', persist-credentials: false }
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # The same cards, prices and fonts as the website has now
+      - run: rm -rf shared/data && cp -r ../site/rip/data shared/data && cp ../site/fonts/bowlby-one.woff2 ../site/fonts/figtree.woff2 shared/fonts/
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci && node build.mjs && node test/rules.mjs && node test/bulk.mjs && node test/factory.mjs && node test/orders.mjs && node test/fuzz.mjs 1 && node test/fuzz.mjs 2
       - run: pip install playwright && playwright install --with-deps chromium
       - run: mkdir -p shots && python3 test/two.py shots && python3 test/binder.py shots && python3 test/play.py shots real
-      - if: github.ref != 'refs/heads/main'
-        run: python3 test/look.py shots real && python3 test/plant.py shots real
-      - if: always() && github.ref != 'refs/heads/main'
-        run: |
-          cd shots && ls -la && git init -q -b rip3d-shots && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm shots
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" rip3d-shots
   windows:
+    needs: play
     runs-on: windows-latest
     timeout-minutes: 45
-    defaults: { run: { working-directory: rip3d, shell: bash } }
+    defaults: { run: { working-directory: game, shell: bash } }
     steps:
       - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { repository: misterpicklestudios/rip-room-3d, ref: '${{ needs.play.outputs.sha }}', path: game, token: '${{ secrets.RIP3D_READ }}', persist-credentials: false }
+      - run: rm -rf shared/data && cp -r ../site/rip/data shared/data && cp ../site/fonts/bowlby-one.woff2 ../site/fonts/figtree.woff2 shared/fonts/
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci && npm version $V --no-git-tag-version && npm run windows && ls -la out && cat out/latest.yml
@@ -40,11 +48,11 @@ jobs:
           npx electron-builder --win --publish never -c.extraMetadata.version=9.9.9 -c.directories.output=newer
           node test/update.mjs "$LOCALAPPDATA/Programs/rip-room-3d/Rip Room 3D.exe" newer 9.9.9
       - uses: actions/upload-artifact@v4
-        with: { name: windows, path: "rip3d/out/Rip-Room-3D-Setup.exe\nrip3d/out/latest.yml", retention-days: 3 }
+        with: { name: windows, path: "game/out/Rip-Room-3D-Setup.exe\ngame/out/latest.yml", retention-days: 3 }
   release:
-    if: github.ref == 'refs/heads/main'
     needs: [play, windows]
     runs-on: ubuntu-latest
+    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -54,4 +62,5 @@ jobs:
           gh release edit rip3d -t "Rip Room 3D $V" -n "Download **Rip-Room-3D-Setup.exe** for Windows 10 or 11 and open it. From then on the game updates itself. Windows may say that it does not know the maker: choose More info, then Run anyway. A free fan game by Mister Pickle Studios, not made or approved by Nintendo or The Pokémon Company."
           # The installer first: latest.yml tells the games that it is there
           gh release upload rip3d Rip-Room-3D-Setup.exe --clobber && gh release upload rip3d latest.yml --clobber
+          echo "Rip Room 3D $V, made from rip-room-3d ${{ needs.play.outputs.sha }}" >> "$GITHUB_STEP_SUMMARY"
         env: { GH_TOKEN: '${{ github.token }}' }
