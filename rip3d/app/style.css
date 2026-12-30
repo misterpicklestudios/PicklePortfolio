@@ -135,3 +135,5 @@ textarea, input[type=text], input[type=search], select { background: #fff; color
 #win.arcw { width: min(790px, 94vw); background: #2a1748; color: #fffdf2; } .arcw canvas { width: 100%; border-radius: 12px; cursor: none; } .arcw .row p { flex: 1; font-weight: 600; }
 .pc nav button { white-space: nowrap; } @media (max-width: 1250px) { .pc nav button { padding: 11px 10px; } .pc nav { gap: 0; } } .pc1.pr b { color: var(--leaf); }
 body.pc #toasts { top: auto; bottom: 7vh; right: 7vw; }
+.asks { display: grid; gap: 11px; } .asks .got { box-shadow: 0 0 0 3px var(--leaf); } .asks .pc1 b { color: var(--leaf); font-size: 18px; } .asks .pc1 button { margin-top: auto; }
+#see img { height: 74px; max-width: 220px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .7)); }

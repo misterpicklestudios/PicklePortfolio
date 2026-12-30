@@ -35,7 +35,7 @@ export const FURN = {
 // Older saves count in this order
 const OLDQ = 'order fetch unbox rip1 file show rip10 ship cam next1 tins set25 decor hit25 etb rip100 era ten box set50 room grade hit100 rip500 master sets25 hit500 wotc'.split(' ');
 export const QUESTS = [['order', 0], ['fetch', 0], ['unbox', 0], ['rip1', 5], ['file', 5], ['show', 8], ['rip10', 10], ['ship', 12], ['cam', 10], ['next1', 20], ['tins', 20], ['set25', 30], ['decor', 25], ['hit25', 30], ['etb', 40], ['rip100', 50], ['era', 60], ['bot1', 60], ['ten', 75], ['box', 80], ['set50', 100], ['room', 150], ['hall', 250], ['fput5', 100], ['fac1', 150], ['grade', 100], ['hit100', 150], ['rip500', 200], ['fac100', 400], ['master', 500], ['sets25', 750], ['fac1000', 1500], ['hit500', 1000], ['wotc', 2500]];
-const START = () => ({ min: 9 * HOUR, nid: 1, parcels: [], pile: [], furn: [{ id: 'a', t: 'shelf', x: -2.6, y: 1.55, z: 3.9, r: Math.PI, s: [] }, { id: 'b', t: 'rug', x: .4, y: 0, z: .4, r: 0, s: [] }, { id: 'c', t: 'plant', x: -4.55, y: 0, z: 3.5, r: 0, s: [] }], loose: {}, list: [], out: [], bag: {}, q: 0, n: {}, wall: 0, lamp: 1, name: '', fb: [], fs: { t: 0, in: 0, out: 0, packs: 0, h: [] }, fn: 0, bots: [], st: [], qv: 2 });
+const START = () => ({ min: 9 * HOUR, nid: 1, parcels: [], pile: [], furn: [{ id: 'a', t: 'shelf', x: -2.6, y: 1.55, z: 3.9, r: Math.PI, s: [] }, { id: 'b', t: 'rug', x: .4, y: 0, z: .4, r: 0, s: [] }, { id: 'c', t: 'plant', x: -4.55, y: 0, z: 3.5, r: 0, s: [] }], loose: {}, list: [], out: [], bag: {}, q: 0, n: {}, wall: 0, lamp: 1, name: '', fb: [], fs: { t: 0, in: 0, out: 0, packs: 0, h: [] }, fn: 0, bots: [], st: [], req: [], qv: 2 });
 
 export class World extends Game {
   constructor(data, opt = {}) {
@@ -86,7 +86,7 @@ export class World extends Game {
   // ---- time
   tick(dt, skip = 0) {
     const w = this.w, before = w.min; w.min += dt * PACE + skip; const now = w.min; this.s.hype = 0; if (this.s.run && (this.s.runT -= dt) <= 0) this.s.run = 0;
-    for (let d = Math.floor((before - 8 * HOUR) / DAY) + 1; d <= Math.floor((now - 8 * HOUR) / DAY); d++) { const x = this.wage(); this.s.cash += x; this.say('wage', { x }); }
+    for (let d = Math.floor((before - 8 * HOUR) / DAY) + 1; d <= Math.floor((now - 8 * HOUR) / DAY); d++) { const x = this.wage(); this.s.cash += x; this.say('wage', { x }); this.ask1(); }
     for (const p of w.parcels) if (p.at === 'way' && p.t <= now) { p.at = 'porch'; delete p.t; p.n = this.porch(); this.say('van', { id: p.id }); }
     for (let i = w.list.length - 1; i >= 0; i--) if (w.list[i].t <= now) { const [x] = w.list.splice(i, 1); w.out.push({ ...x, t: undefined }); this.say('sold', { k: x.k, id: x.id, g: x.g, v: x.v }); }
     const back = this.s.at.filter((x) => x.t <= now && !x.way); if (back.length) { for (const x of back) x.way = 1; this.parcel({ grade: back.map((x) => x.gid) }, 1); }
@@ -105,6 +105,12 @@ export class World extends Game {
   met(id) { const n = this.w.n, s = this.s, st = s.st; switch (id) { case 'order': return n.order; case 'fetch': return n.grab; case 'unbox': return n.open; case 'rip1': return st.packs >= 1; case 'file': return n.file >= 5; case 'show': return n.show; case 'rip10': return st.packs >= 10; case 'ship': return n.ship; case 'decor': return n.furn >= 1; case 'next1': return this.doneN() >= 1; case 'set25': return this.most() >= .25; case 'set50': return this.most() >= .5; case 'hit25': return st.best?.v >= 25; case 'hit100': return st.best?.v >= 100; case 'hit500': return st.best?.v >= 500; case 'rip100': return st.packs >= 100; case 'rip500': return st.packs >= 500; case 'era': return this.lv('swsh') || this.lv('ja'); case 'ten': return this.doneN() >= 10; case 'sets25': return this.doneN() >= 25; case 'master': return Object.keys(s.full).length; case 'bot1': return n.bot >= 1 || this.lv('arip'); case 'fput5': return n.fput >= 5; case 'fac1': return n.fac >= 1; case 'fac100': return n.fac >= 100; case 'fac1000': return n.fac >= 1000; default: return this.lv(id); } }
   quests() { const x = this.quest(); if (x && this.met(x.id)) { this.w.q++; this.s.cash = round(this.s.cash + x.pay); this.say('quest', { id: x.id, x: x.pay }); } while (this.news.length) { const [e, set] = this.news.shift(); if (e === 'open' || e === 'done') this.say(e, { k: set.key }); } }
 
+  // Every morning a few people ask for one card in particular, and pay well over its price. They wait three days
+  ask1() {
+    const w = this.w, day = this.day(); w.req = w.req.filter((r) => r.till > day); const l = this.sets.filter((s) => this.files.has(s.id) && this.setOpen(s) && (this.s.c[s.key] || this.s.packs.some((p) => p.k === s.key))), n0 = w.req.length; if (!l.length) return;
+    for (let i = 0; i < 30 && w.req.length < 4 && w.req.length < n0 + 2; i++) { const s = l[Math.floor(this.rnd() * l.length)], cs = this.files.get(s.id).cards, c = cs[Math.floor(this.rnd() * cs.length)], v = this.worth(s, c, 0); if (!(v >= .25 && v <= 60) || w.req.some((r) => r.k === s.key && r.id === String(c.id))) continue; w.req.push({ rid: this.id(), k: s.key, id: String(c.id), v: round(Math.max(1, v * (1.5 + this.rnd() * .7))), till: day + 3, who: Math.floor(this.rnd() * 12) }); } if (w.req.length > n0) this.say('ask', { n: w.req.length - n0 });
+  }
+  wanted(k, id) { return this.w.req.some((r) => r.k === k && r.id === String(id)); }
   // How long until somebody buys a card
   waits(v) { return this.w.min + (25 + -Math.log(1 - this.rnd() * .97) * 110 * (v > 50 ? 1.7 : 1)) / (1 + .3 * this.lv('ads')); }
   // A card in its binder, from the pile, a bot or the factory. st0: the sleeve it already has
@@ -175,6 +181,8 @@ const ACTS = {
       for (let j = Math.floor(num(many, 0, 99)); j > 0 && this.free(k, id) > 0; j--) { const st = this.best(k, id), v = this.worthCard(k, id); this.drop1(k, id, st); w.list.push({ k, id, st, raw: v, v: round(Math.max(.01, v * COND[st] * this.rate())), t: wait(v) }); n++; }
     } return { n };
   },
+  // The card somebody asked for goes to the post at once. The last one may go too: you choose
+  deal({ rid }) { const w = this.w, i = w.req.findIndex((r) => r.rid === rid), r = w.req[i]; if (!r || !this.byKey.get(r.k)) return { no: 'gone' }; if (this.free(r.k, r.id) < 1) return { no: 'none' }; this.drop1(r.k, r.id); w.req.splice(i, 1); w.out.push({ k: r.k, id: r.id, v: r.v }); this.s.fans += 15; this.bump('deal'); return { v: r.v }; },
   unlist({ i, k, id }) { const w = this.w, x = Number.isInteger(i) && w.list[i]; if (!x || x.k !== k || x.id !== id) return { no: 'gone' }; w.list.splice(i, 1); if (x.slab) { this.s.slabs.push(x.slab); this.mark(this.byKey.get(k)); } else { const b = this.s.c[k] = this.s.c[k] || {}, e = b[id] || (b[id] = [0, 0, 0, x.raw]); e[x.st]++; this.mark(this.byKey.get(k)); } this.sum.v = null; return {}; },
   // Cheap doubles go to the card shop in one box
   bulk({ max }) { const l = this.dupes(0, num(max, 0, 2)); let n = 0, v = 0; for (const x of l) for (let i = 0; i < x.n; i++) { v += x.v * .45; n++; this.drop1(x.k, x.id); } if (!n) return { no: 'none' }; this.w.out.push({ bulk: n, v: round(Math.max(.01, v)) }); return { n, v: round(v) }; },
