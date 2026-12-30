@@ -38,6 +38,8 @@ if __name__=='__main__':
             p.keyboard.press('Space'); p.wait_for_timeout(350)
             if i==6: shot(p,'13-cards',200)
         shot(p,'14-sum',500); assert not p.errs,p.errs
+        # what you pulled stays in sight, and comes up large under the mouse
+        p.wait_for_selector('#pulls:not([hidden]) ol li'); assert A(p,'w.tops.length')==3 and abs(A(p,'w.pulls[0].v-w.pullv'))<.01; p.hover('#pulls ol li'); p.wait_for_selector('#peek:not([hidden]) strong'); p.mouse.move(700,20); until(p,"document.querySelector('#peek').hidden")
         # into the binder, by the bookcase
         p.wait_for_timeout(3000); p.keyboard.press('q'); until(p,"a.mode==='walk'"); stand(p,-4.6,-2.9,.3,-.1); until(p,"a.now?.p?.includes('Master')"); print(A(p,'a.now.h')); shot(p,'15-case',600); p.keyboard.press('e'); until(p,"a.mode==='binder'&&a.binder.set",30000); shot(p,'16-binder',3000); p.keyboard.down('Space'); until(p,'w.w.pile.length===0',90000); p.keyboard.up('Space'); shot(p,'17-filed',1500); assert A(p,'Object.keys(w.s.c[Object.keys(w.s.c)[0]]).length')>=8
         x=A(p,"(()=>{const s=a.binder.L.userData.slots?.find(s=>s.mesh)||a.binder.R.userData.slots.find(s=>s.mesh),v=s.mesh.getWorldPosition(new s.mesh.position.constructor()).project(a.fgCam);return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2]})()"); p.mouse.click(*x); shot(p,'18-zoom',2500); p.keyboard.press('Escape'); p.keyboard.press('Escape'); until(p,"a.mode==='walk'")
