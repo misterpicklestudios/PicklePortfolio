@@ -83,6 +83,11 @@
     "Rip Room 3D, to download",
     "Rip Room 3D, om te downloaden",
     1
+   ],
+   [
+    "Set, master set and grandmaster set in 3D",
+    "Set, master set en grandmaster set in 3D",
+    1
    ]
   ],
   "earth": [
@@ -346,6 +351,12 @@
   ]
  },
  "done": [
+  {
+   "at": "2026-12-30T04:56:11+01:00",
+   "on": "rip",
+   "en": "Rip Room 3D: every promo with its set, master and grandmaster sets, and new ways to show cards",
+   "nl": "Rip Room 3D: elke promo bij haar set, master en grandmaster sets, en nieuwe manieren om kaarten te tonen"
+  },
   {
    "at": "2026-12-30T02:15:46+01:00",
    "on": "rip",
