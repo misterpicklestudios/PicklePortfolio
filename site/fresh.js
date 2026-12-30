@@ -1,0 +1,11 @@
+// Notices a new version while the page is open, and offers it. The number is a fingerprint of the files, put in the page when it goes online
+(() => {
+  'use strict'; const me = document.currentScript, mine = me?.dataset.v; if (!mine || mine === 'dev') return; const nl = () => (document.documentElement.lang || 'en').startsWith('nl'); let at = Date.now(), bar = null, busy = false;
+  const look = async () => { if (bar || busy || Date.now() - at < 6e4) return; at = Date.now(); busy = true; try { const r = await fetch(location.pathname, { cache: 'no-store' }), v = r.ok && (await r.text()).match(/fresh\.js[^>]*data-v="([^"]+)"/)?.[1]; if (v && v !== mine && v !== 'dev') show(); } catch { /* offline: next time */ } busy = false; };
+  const el = (t, css, text) => { const e = document.createElement(t); e.style.cssText = css; if (text) e.textContent = text; return e; };
+  const show = () => {
+    bar = el('div', 'position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px);box-sizing:border-box;padding:11px 12px 11px 18px;border-radius:14px;background:#12241a;color:#fffdf2;font:600 16px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)'); bar.id = 'fresh'; bar.setAttribute('role', 'status'); const B = 'min-height:44px;border:0;border-radius:10px;cursor:pointer;font:700 16px system-ui,sans-serif;', go = el('button', B + 'padding:0 18px;background:#dfe88f;color:#16321c;white-space:nowrap', nl() ? 'Werk bij' : 'Update'), no = el('button', B + 'width:44px;background:transparent;color:#fffdf2;font-size:22px', '×');
+    go.type = no.type = 'button'; no.setAttribute('aria-label', 'Later'); go.onclick = () => { go.disabled = true; location.reload(); }; no.onclick = () => { bar.remove(); at = Date.now() + 36e5; bar = null; }; bar.append(el('span', '', nl() ? 'Er is een nieuwe versie.' : 'There is a new version.'), go, no); document.body.append(bar);
+  };
+  setInterval(() => document.visibilityState === 'visible' && look(), 3e5); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && look()); addEventListener('focus', look);
+})();

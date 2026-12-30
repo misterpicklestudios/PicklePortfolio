@@ -14,6 +14,10 @@ jobs:
       - run: |
           curl -sfL https://github.com/${{ github.repository }}/releases/download/packs/raw.json.gz | gunzip > /tmp/raw.json && node tools/packs/build.mjs /tmp/raw.json /tmp/ripdata && node tools/rip/check.mjs /tmp/ripdata && node -e '
             const n = require("/tmp/ripdata/index.json"), o = require("./site/rip/data/index.json"); if (n.sets.length < o.sets.length - 3 || n.products.length < o.products.length * .97) process.exit(1); const had = new Set(o.sets.map((s) => s.id)); for (const id of had) if (!n.sets.some((s) => s.id === id)) console.log("gone", id);' && rm -rf site/rip/data && mv /tmp/ripdata site/rip/data || echo "kept the old data"
+      # A fingerprint per page: people who have it open are only told about a new version when that page really changed
+      - run: |
+          mark() { h=$(find "$@" -type f ! -path '*/data/*' ! -name progress.json | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-10); sed -i "s#data-v=\"dev\"#data-v=\"$h\"#" "$1"; grep -q "data-v=\"$h\"" "$1"; }
+          mark site/rip/index.html site/rip; mark site/earth/play/index.html site/earth/play; mark site/rip3d/index.html site/rip3d; mark site/index.html site/*.js site/*.css
       # A version in every address, so browsers never mix an old file with a new page
       - run: |
           v=${GITHUB_SHA::8}

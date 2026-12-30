@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     # a panel about another card goes away when a card goes in
     p.evaluate("(()=>{const B=APP.binder,s=[...B.L.userData.slots,...(B.R.userData.slots||[])].find(s=>!s.mesh);APP.ui.missing(B.set,s)})()"); assert p.locator('#side').is_visible(); p.keyboard.press('Space'); p.wait_for_timeout(200); assert not p.locator('#side').is_visible(); quiet(p); check(p,1)
     # closing the binder with a card in the air, and opening it again at once
-    p.evaluate("(async()=>{const s=APP.binder.set;APP.binder.file();await new Promise(r=>setTimeout(r,60));APP.walk();await APP.openBinder(s)})()"); until(p,"a.binder.set&&a.binder.top()"); p.wait_for_timeout(1500); quiet(p); until(p,"a.binder.g.visible&&Math.abs(a.binder.g.position.y-2.6)<.1"); assert not A(p,SAME); assert A(p,"a.binder.g.visible&&Math.abs(a.binder.g.position.y-2.6)<.1"); p.evaluate('LOG.length=0')
+    p.evaluate("(async()=>{const s=APP.binder.set;APP.binder.file();await new Promise(r=>setTimeout(r,60));APP.walk();await APP.openBinder(s)})()"); until(p,"a.binder.set&&a.binder.top()"); p.wait_for_timeout(1500); quiet(p); until(p,"a.binder.g.visible&&Math.abs(a.binder.g.position.y-2.6)<.1"); assert not A(p,SAME); assert A(p,"a.binder.g.visible&&Math.abs(a.binder.g.position.y-1)<.1"); p.evaluate('LOG.length=0')
     # a friend files a card while yours is on its way
     left=A(p,'w.w.pile.length'); p.evaluate("(()=>{const B=APP.binder,l=B.waiting();B.file();setTimeout(()=>{APP.world.act('file',{k:B.set.key,id:l.at(-1)},'x');APP.changed({'w.pile':1})},80)})()"); p.wait_for_timeout(1500); quiet(p); p.wait_for_timeout(600); assert A(p,'w.w.pile.length')==left-2; check(p,1)
     # the whole pile

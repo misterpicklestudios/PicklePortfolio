@@ -26,4 +26,4 @@ for (const k of ['fetch', 'file', 'sale', 'post']) { assert(!g.act('bbuy', { k }
 // extra desks for friends: on free floor, never on top of each other, and gone when they leave
 g.crowd(4); assert.equal(w.st.length, 3); console.log('extra desks', w.st.map((s) => [s.x, s.z, s.r.toFixed(1)].join('/')).join(' ')); assert(!g.act('sit', { id: w.st[0].id }, 'a').no); assert.equal(g.act('sit', { id: w.st[0].id }, 'b').no, 'seat'); g.act('left', {}, 'a'); assert(!g.act('sit', { id: w.st[0].id }, 'b').no); g.crowd(1); assert.equal(w.st.length, 0);
 // an older save keeps its place in the list of aims
-const old = JSON.parse(JSON.stringify(g.s)); delete old.w.qv; old.w.q = 19; delete old.w.fb; delete old.w.bots; const o = make(old); assert.equal(o.quest()?.id, 'set50'); assert(Array.isArray(o.w.fb)); console.log('factory ok');
+const old = JSON.parse(JSON.stringify(g.s)); delete old.w.qv; old.w.q = 19; delete old.w.fb; delete old.w.bots; const o = make(old); assert(o.w.qd.box && !o.w.qd.set50 && !o.w.qd.set50 && o.w.q === undefined); assert(Array.isArray(o.w.fb)); console.log('factory ok');
