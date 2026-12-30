@@ -16,7 +16,7 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     for w,hh,n in((1280,860,'d'),(390,844,'m')):
         g=cards(b.new_page(viewport=dict(width=w,height=hh),locale='nl-BE'));e=[];g.on('pageerror',lambda x:e.append(str(x)));g.on('response',lambda r:r.status>399 and e.append(r.url));g.goto(f'http://127.0.0.1:{s.server_port}/');g.wait_for_selector('#mascot svg')
-        expect(g.locator('html')).to_have_attribute('lang','en'); expect(g.locator('#contents')).to_have_text('Contents: 9 projects')
+        expect(g.locator('html')).to_have_attribute('lang','en'); expect(g.locator('#contents')).to_have_text('Contents: 10 projects')
         expect(g.locator('#fresh time')).to_contain_text('ago'); assert g.locator('#news .njar').count()==8 and g.evaluate("document.querySelector('.older').click()||document.querySelectorAll('#news .njar').length===NEWS.length") and g.locator('#latest .njar').count()==3 and g.evaluate("[...document.querySelectorAll('.ntag')].filter(e=>e.offsetHeight).every(e=>e.getBoundingClientRect().height+20<e.parentElement.getBoundingClientRect().height)")
         go(g,'news')
         assert g.locator('.way').count()==g.evaluate('CONTACT.filter(c=>c.url).length'); g.locator('#news').scroll_into_view_if_needed(); g.wait_for_timeout(400); g.screenshot(path=f'{out}/v-{n}-news.png'); g.evaluate('scrollTo(0,0)')
@@ -25,7 +25,7 @@ with sync_playwright() as p:
         # the shelves: every tile leads somewhere, and only one thing is on the page
         shown=lambda: g.evaluate("[...document.querySelectorAll('#projects > article')].filter(a=>a.offsetHeight).map(a=>a.id).join()")
         go(g,'premium'); g.wait_for_timeout(600); g.screenshot(path=f'{out}/v-{n}-premium.png'); go(g,'top'); g.wait_for_timeout(600); g.screenshot(path=f'{out}/v-{n}-home.png',full_page=True)
-        for k,(a,c) in enumerate((('games',5),('pokemon',4))):
+        for k,(a,c) in enumerate((('games',6),('pokemon',5))):
             g.locator('.shop').nth(k).click(); expect(g.locator('.pcard:visible')).to_have_count(c); assert g.locator('#shelfpage [role=progressbar]').count()==0; g.wait_for_timeout(1200); assert g.evaluate("[...document.querySelectorAll('.pcard video')].filter(v=>v.offsetHeight&&!v.paused).length")>0 or n+a=='mgames'; expect(g.locator('#tabs [aria-current]')).to_have_attribute('href','#'+a); assert shown()=='' and g.evaluate('scrollY')==0 and g.evaluate("document.documentElement.scrollWidth-innerWidth")<=0
             assert g.evaluate("Promise.all([...document.querySelectorAll('.pcard img')].map(i=>i.decode())).then(()=>true)"); g.screenshot(path=f'{out}/v-{n}-{a}-shelf.png',full_page=True); go(g,'top')
         g.locator('.shop').nth(2).click(); g.wait_for_timeout(300); assert shown()=='display'; expect(g.locator('#sub')).to_be_hidden(); g.go_back(); g.wait_for_timeout(300); expect(g.locator('.hero')).to_be_visible()
@@ -68,7 +68,7 @@ with sync_playwright() as p:
         for i in range(12): g.locator('.gold').first.dispatch_event('click')
         expect(g.locator('.g-card')).to_contain_text('officially pickled'); expect(g.locator('body')).to_contain_class('golden'); g.locator('.g-card .btn').click(); assert not e,e
         # the game: its own tab, played from the first cucumber to the feast
-        g.evaluate("localStorage.removeItem('pickle.game')"); go(g,'games'); g.locator('.pcard:visible').nth(4).click(); expect(g.locator('#projects')).to_be_hidden(); expect(g.locator('#game h1')).to_have_text('Out of the Jar'); core='PickleGame.core'; res=lambda k: g.evaluate(f"{core}.s.res['{k}']")
+        g.evaluate("localStorage.removeItem('pickle.game')"); go(g,'games'); g.locator('.pcard:visible').nth(5).click(); expect(g.locator('#projects')).to_be_hidden(); expect(g.locator('#game h1')).to_have_text('Out of the Jar'); core='PickleGame.core'; res=lambda k: g.evaluate(f"{core}.s.res['{k}']")
         g.wait_for_timeout(1800); g.locator('.cuke').first.click(); assert res('cuc')==1
         def rich(): g.evaluate(core+".s.res={cuc:3e16,pickle:6e15,coin:9e15,pearl:9e11,star:9e6}")
         expect(g.locator('.cuke svg').nth(1)).to_be_hidden(); rich(); g.locator('[data-up=plant]').click(); assert g.evaluate(core+'.s.slots.length')==2

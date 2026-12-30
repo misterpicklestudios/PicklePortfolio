@@ -141,7 +141,7 @@
     if (!p.film) return h('img', { src: `img/${p.img}.webp`, alt: '', decoding: 'async' });
     const v = h('video', { src: `clips/${p.film}.mp4`, poster: `clips/${p.film}.webp`, loop: '', playsinline: '', preload: 'none', 'aria-hidden': 'true', tabindex: '-1' }); v.muted = true; seen.observe(v); return v;
   }
-  const when = (id) => { const n = NEWS.find((x) => x.on === id || (id === 'rip' && x.url === 'rip/')); return n && h('small', {}, T[lang].upd + ' ', time(n)); };
+  const when = (id) => { const n = NEWS.find((x) => x.on === id || ((id === 'rip' || id === 'rip3d') && x.url === id + '/')); return n && h('small', {}, T[lang].upd + ' ', time(n)); };
   const look3 = (p, i) => `--band:${p.band};--on:${p.ink};--i:${i}` + (p.pos ? `;--pos:${p.pos}` : '');
   const bits = (cls, n = 1) => Array.from({ length: n }, () => h('i', { class: cls }));
   const TILE = {

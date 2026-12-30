@@ -184,18 +184,20 @@ globalThis.PREMIUM = {
 // The tabs. Every project lies on at least one shelf; Rip Room is a game and about cards, so it lies on two.
 // peek: which Mister Pickle looks over the edge. items: ids of projects, or of the two games below.
 globalThis.SHELVES = [
-  { id: 'games', band: '#8f2a1c', peek: 'coin', tab: '#ff8a5c', items: ['rip', 'earth', 'clever', 'coin', 'game'], en: ['Games', 'Open packs, feed a planet or grow cucumbers.', ['Push the pile. I dare you.', 'I am not addicted. I just need one more pack.', 'Who left a planet in here?']], nl: ['Games', 'Open pakjes, voed een planeet of kweek komkommers.', ['Duw eens tegen de hoop. Durf je?', 'Ik ben niet verslaafd. Nog één pakje maar.', 'Wie heeft hier een planeet laten liggen?']] },
-  { id: 'pokemon', band: '#23326f', peek: 'chase', tab: '#8fb4ff', items: ['binder', 'chase', 'stand', 'rip'], en: ['Pokémon', 'Keep, wish for and sell your cards.', ['Shiny!', 'Please do not bend them. I have no thumbs either.', 'Tap the air. A pack will burst.']], nl: ['Pokémon', 'Bewaar, wens en verkoop je kaarten.', ['Glimmend!', 'Niet plooien. Ik heb zelf ook geen duimen.', 'Tik in de lucht. Er barst een pakje open.']] },
+  { id: 'games', band: '#8f2a1c', peek: 'coin', tab: '#ff8a5c', items: ['rip', 'rip3d', 'earth', 'clever', 'coin', 'game'], en: ['Games', 'Open packs, feed a planet or grow cucumbers.', ['Push the pile. I dare you.', 'I am not addicted. I just need one more pack.', 'Who left a planet in here?']], nl: ['Games', 'Open pakjes, voed een planeet of kweek komkommers.', ['Duw eens tegen de hoop. Durf je?', 'Ik ben niet verslaafd. Nog één pakje maar.', 'Wie heeft hier een planeet laten liggen?']] },
+  { id: 'pokemon', band: '#23326f', peek: 'chase', tab: '#8fb4ff', items: ['binder', 'chase', 'stand', 'rip', 'rip3d'], en: ['Pokémon', 'Keep, wish for and sell your cards.', ['Shiny!', 'Please do not bend them. I have no thumbs either.', 'Tap the air. A pack will burst.']], nl: ['Pokémon', 'Bewaar, wens en verkoop je kaarten.', ['Glimmend!', 'Niet plooien. Ik heb zelf ook geen duimen.', 'Tik in de lucht. Er barst een pakje open.']] },
   { id: 'software', band: '#17181f', peek: 'display', tab: '#c3a6ff', items: ['display'], en: ['Software', 'Handy tools for your PC.'], nl: ['Software', 'Handige programma’s voor je pc.'] },
 ];
 // Games with a page of their own instead of a block on this site
 globalThis.EXTRAS = {
   rip: { name: 'Rip Room', url: 'rip/', band: '#1d4526', ink: '#ffffff', img: 'rip-binder', pan: true },
+  rip3d: { name: 'Rip Room 3D', url: 'rip3d/', band: '#7a1f16', ink: '#ffffff', img: 'rip3d-room' },
   game: { name: 'Out of the Jar', url: '#game', band: '#356a1b', ink: '#ffffff', img: 'jar-garden', film: 'jar-clip' },
 };
 // One line for on the shelf, and the photo there
 globalThis.TILES = {
   rip: { en: 'Open real sealed packs with real odds and fill a binder for every set.', nl: 'Open echte pakjes met echte kansen en vul een map voor elke set.' },
+  rip3d: { en: 'Your own card room to walk around in, alone or with friends. For Windows.', nl: 'Je eigen kaartenkamer om in rond te lopen, alleen of met vrienden. Voor Windows.' },
   game: { en: 'Grow cucumbers, fill jars and see how far a pickle can go.', nl: 'Kweek komkommers, vul potten en kijk hoe ver een augurk kan komen.' },
   earth: { film: 'earth-clip', img: 'earth-oceans', en: 'Feed a burnt planet until the whales come home.', nl: 'Voed een verbrande planeet tot de walvissen weer thuis zijn.' },
   clever: { film: 'clever-clip', img: 'clever-today', pos: '50% 38%', en: 'Four small games a day, the same for everyone.', nl: 'Vier kleine spelletjes per dag, voor iedereen dezelfde.' },

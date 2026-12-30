@@ -78,6 +78,11 @@
     "One shared shop with friends",
     "Eén gedeelde winkel met vrienden",
     0
+   ],
+   [
+    "Rip Room 3D, to download",
+    "Rip Room 3D, om te downloaden",
+    1
    ]
   ],
   "earth": [
@@ -341,6 +346,12 @@
   ]
  },
  "done": [
+  {
+   "at": "2026-12-30T02:15:46+01:00",
+   "on": "rip",
+   "en": "Rip Room 3D: your own room to walk around in, for Windows, alone or with friends",
+   "nl": "Rip Room 3D: je eigen kamer om in rond te lopen, voor Windows, alleen of met vrienden"
+  },
   {
    "at": "2026-12-29T23:31:00+01:00",
    "on": "stand",
