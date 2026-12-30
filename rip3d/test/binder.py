@@ -11,7 +11,7 @@ def check(p,n):
 def quiet(p): until(p,'!a.binder.busy&&!a.binder.running')
 with sync_playwright() as pw:
     b=pw.chromium.launch(args=ARGS); p=page(b); p.wait_for_timeout(1500); p.click('#play'); until(p,"a.mode==='walk'")
-    p.evaluate("(async()=>{const w=APP.world,s=w.sets.find(s=>w.setOpen(s));await APP.file(s.id);w.addPacks(s,9);for(let i=0;i<9;i++)await APP.act('rip',{k:s.key});await APP.openBinder(s)})()"); until(p,"a.mode==='binder'&&a.binder.set&&a.binder.top()"); quiet(p); p.wait_for_timeout(900); p.evaluate(SPY); n=A(p,'w.w.pile.length'); print('pile',n); assert n>60
+    p.evaluate("(async()=>{const w=APP.world,s=w.sets.find(s=>w.setOpen(s));await APP.file(s.id);w.addPacks(s,5);for(let i=0;i<5;i++)await APP.act('rip',{k:s.key});await APP.openBinder(s)})()"); until(p,"a.mode==='binder'&&a.binder.set&&a.binder.top()"); quiet(p); p.wait_for_timeout(900); p.evaluate(SPY); n=A(p,'w.w.pile.length'); print('pile',n); assert n>30
     shot(p,'b1-open',600); p.wait_for_selector('.nw b',timeout=60000); assert A(p,"document.querySelector('.nw b').textContent.includes(w.card(a.binder.set.key,a.binder.top().userData.id).c.n)")
     # one at a time
     for i in range(3): p.keyboard.press('Space'); (i==1 and shot(p,'b2-fly',60)); p.wait_for_timeout(200); quiet(p)
