@@ -122,3 +122,4 @@ textarea, input[type=text], input[type=search], select { background: #fff; color
 .pc nav button { padding: 11px 15px !important; }
 #booktop, #bookbar, #deskbar { width: max-content; } #booktop .lvl { min-width: 188px; } .ln b, .ln i, #bookbar button { white-space: nowrap; }
 @media (max-width: 1150px) { #booktop .lvl { min-width: 138px; } #bookbar { gap: 8px; } .pgs { width: 130px; } #bookbar button { padding-inline: 11px; } }
+.nw { display: grid; text-align: left; line-height: 1.25; } .nw b { max-width: 17rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .nw small { font-weight: 600; }
