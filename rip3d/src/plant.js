@@ -1,6 +1,6 @@
 // The factory as you see it: the hall, the blocks, what travels over the belts, and building, from above or on foot. The rules are in factory.js, the shapes in blocks3d.js
 import * as THREE from 'three';
-import { BLOCK, HALL, FW, FD, DIR, FULL, ROOM, LANE, isBelt, KITS, TUN } from './factory.js';
+import { BLOCK, HALL, FW, FD, DIR, FULL, ROOM, LANE, isBelt, KITS, TUN, canUp } from './factory.js';
 import { DECK, PIECE, PIPE, PART, LAMP, SIGN, ICON, TALL, THRU, FREE, blockGeo, partGeo } from './blocks3d.js';
 import { box, mat, metres, cv, melt } from './house.js';
 import { packPic, boxPic } from './pics.js';
@@ -15,8 +15,8 @@ const LIGHT = { ok: '#5dff6a', low: '#ffb02e', idle: '#7fa0b4', off: '#22282b', 
 export class Plant {
   constructor(app) { this.app = app; this.H = app.house; this.g = new THREE.Group(); this.g.visible = false; this.H.g.add(this.g); this.own = new Map(); this.at = new Map(); this.pics = new Map(); this.sig = ''; this.t = 0; this.dir = 0; this.cat = 'belt'; this.sel = { t: 'belt' }; this.group = new Set(); this.past = []; this.C = { x: -19, z: -1, h: 12 }; this.pops = new Map(); this.hall(0); this.blocks(); }
   get w() { return this.app.world; } get open() { return !!this.w.lv('hall'); }
-  // Looking from above while building; the other way is on foot
-  get top() { return this.app.opt.top !== false; } get above() { const a = this.app; return this.top && (a.mode === 'build' || a.mode === 'block' && a.from === 'build'); }
+  // You build on foot, in your own body. Looking from above is only there for who asks for it (V)
+  get top() { return this.app.opt.sky === 1; } get above() { const a = this.app; return this.top && (a.mode === 'build' || a.mode === 'block' && a.from === 'build'); }
   inside(p = this.app.pos) { return this.open && p.x < -12.1; }
 
   // ---- the hall itself
@@ -67,7 +67,7 @@ export class Plant {
       const q = LAMP[b.t]; if (q) { O.position.set(q[0], q[1] - .1, q[2]); add(this.poles, b); }
     }
     for (const m of [...Object.values(this.kind), ...Object.values(this.piece), ...Object.values(this.deck), ...Object.values(this.signs), this.pips, this.boards, this.poles]) { m.count = N.get(m) || 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
-    const seen = new Set(); for (const b of l) { const k = b.id + b.t + b.i + ',' + b.j; seen.add(k); if (this.own.has(k)) continue; const x = cellX(b.i), z = cellZ(b.j), hh = TALL[b.t] || 1.25; this.own.set(k, { hit: H.hit(.94, hh, .94, x, hh / 2, z, 'fac', { id: b.id }), solid: BLOCK[b.t].low ? null : H.solidBox(x - .47, x + .47, z - .47, z + .47) }); } for (const [k, o] of this.own) if (!seen.has(k)) { H.unhit(o.hit); if (o.solid) H.solid.splice(H.solid.indexOf(o.solid), 1); this.own.delete(k); }
+    const seen = new Set(); for (const b of l) { const k = b.id + b.t + b.i + ',' + b.j; seen.add(k); if (this.own.has(k)) continue; const x = cellX(b.i), z = cellZ(b.j), hh = TALL[b.t] || 1.25; this.own.set(k, { hit: H.hit(.94, hh, .94, x, hh / 2, z, 'fac', { id: b.id }), solid: BLOCK[b.t].low ? null : Object.assign(H.solidBox(x - .47, x + .47, z - .47, z + .47), { fac: 1 }) }); } for (const [k, o] of this.own) if (!seen.has(k)) { H.unhit(o.hit); if (o.solid) H.solid.splice(H.solid.indexOf(o.solid), 1); this.own.delete(k); }
     for (const id of this.group) if (!l.some((b) => b.id === id)) this.group.delete(id);
   }
   // ---- what lies on the belts. A thing glides to where it should be, so a message late does not show
@@ -115,17 +115,18 @@ export class Plant {
   mode1() { const { app } = this; app.glide = 1; document.body.classList.toggle('top', this.top); if (this.top) { app.keys.clear(); if (document.pointerLockElement) document.exitPointerLock(); app.locked = false; } else app.lock(); app.ui.bar(); }
   leave() { this.held = this.grab = this.area = this.wipe = null; if (this.app.mode !== 'block') { this.app.glide = 1; this.group.clear(); } this.ghosts?.removeFromParent(); this.ghosts = null; this.aim = null; this.roof.visible = !this.above; if (this.boxM) this.boxM.visible = false; this.app.ui.bar(false); }
   // Escape and the right button let go of one thing at a time
-  esc() { if (this.held || this.grab || this.area) { this.held = this.grab = this.area = null; return true; } if (this.sel?.move) { this.sel = null; this.app.ui.bar(); return true; } if (this.group.size) { this.group.clear(); this.app.ui.bar(); return true; } if (this.sel && this.top) { this.take(null); return true; } return false; }
+  esc() { if (this.held || this.grab || this.area) { this.held = this.grab = this.area = null; return true; } if (this.sel?.move) { this.sel = null; this.app.ui.bar(); return true; } if (this.group.size) { this.group.clear(); this.app.ui.bar(); return true; } if (this.sel) { this.take(null); return true; } return false; }
   take(sel) { this.sel = sel; this.manual = false; this.held = this.grab = this.area = null; if (sel) this.group.clear(); if (sel?.t) this.cat = BLOCK[sel.t].c; sfx.flick(); this.app.ui.bar(); }
   category(c) { this.cat = c; sfx.flick(); this.app.ui.bar(); }
   choose(i) { const l = this.cat === 'kits' ? Object.keys(KITS).filter((k) => KITS[k].l.every(([t]) => this.w.lv(BLOCK[t].up))).map((kit) => ({ kit })) : this.tools().map((t) => ({ t })), n = l.length; if (n) this.take(l[(i % n + n) % n]); }
-  step(s) { const l = this.tools(); this.choose(Math.max(0, l.indexOf(this.kindNow)) + s); }
+  // The wheel goes through everything you can build, one group after the other
+  step(s) { const l = [...this.app.ui.cats().filter((c) => c !== 'kits').flatMap((c) => this.tools(c)).map((t) => ({ t })), ...Object.keys(KITS).filter((k) => KITS[k].l.every(([t]) => this.w.lv(BLOCK[t].up))).map((kit) => ({ kit }))], S = this.sel, at = l.findIndex((x) => S && (x.t ? x.t === S.t : x.kit === S.kit)), n = l[((at < 0 ? s > 0 ? -1 : 0 : at) + s + l.length) % l.length]; if (n.kit) this.cat = 'kits'; this.take(n); }
   zoom(s) { this.C.h = clamp(this.C.h * (s > 0 ? 1.12 : .89), 5, 21); }
   // Where the camera hangs when you look from above
   view(P) { const C = this.C; void P; const z = C.z + C.h * .14; /* a bit up: the bar covers the bottom */ return { p: new THREE.Vector3(C.x, C.h, z + C.h * .5), look: new THREE.Vector3(C.x, 0, z) }; }
   pan(dt, K) { const f = (K.has('KeyW') || K.has('ArrowUp') ? 1 : 0) - (K.has('KeyS') || K.has('ArrowDown') ? 1 : 0), s = (K.has('KeyD') || K.has('ArrowRight') ? 1 : 0) - (K.has('KeyA') || K.has('ArrowLeft') ? 1 : 0), v = dt * (3 + this.C.h * .75) * (K.has('ShiftLeft') ? 1.8 : 1); this.C.x = clamp(this.C.x + s * v, HALL.x + 1, HALL.x + FW - 1); this.C.z = clamp(this.C.z - f * v, HALL.z + this.w.fj0() + 1, HALL.z + FD - 1); }
   look() {
-    const { app } = this, up = this.top, r = app.ray ||= new THREE.Raycaster(), P = app.bench.ptr; if (up && app.overUI && !this.held && !this.area && !this.grab) return null; r.far = up ? 60 : 8; r.setFromCamera(up ? { x: P.x, y: -P.y } : { x: 0, y: 0 }, app.cam); const h = !this.held && !this.area && !this.grab && (!up || !this.sel) ? r.intersectObjects([...this.own.values()].map((o) => o.hit), false)[0] : null, d = r.ray.direction, o = r.ray.origin, k = d.y < -.02 ? (o.y - .12) / -d.y : 99, x = o.x + d.x * k, z = o.z + d.z * k; if (h) { const b = this.w.w.fb.find((q) => q.id === h.object.userData.on.id); if (b) return { b, i: b.i, j: b.j }; } const i = Math.floor(x - HALL.x), j = Math.floor(z - HALL.z); return (!up && k > 9) || i < 0 || j < this.w.fj0() || i >= FW || j >= FD ? null : { b: this.w.fat(i, j), i, j };
+    const { app } = this, up = this.top, r = app.ray ||= new THREE.Raycaster(), P = app.bench.ptr; if (up && app.overUI && !this.held && !this.area && !this.grab) return null; r.far = up ? 60 : 13; r.setFromCamera(up ? { x: P.x, y: -P.y } : { x: 0, y: 0 }, app.cam); const h = !this.held && !this.area && !this.grab && (!up || !this.sel) ? r.intersectObjects([...this.own.values()].map((o) => o.hit), false)[0] : null, d = r.ray.direction, o = r.ray.origin, k = d.y < -.02 ? (o.y - .12) / -d.y : 99, x = o.x + d.x * k, z = o.z + d.z * k; if (h) { const b = this.w.w.fb.find((q) => q.id === h.object.userData.on.id); if (b) return { b, i: b.i, j: b.j }; } const i = Math.floor(x - HALL.x), j = Math.floor(z - HALL.z); return (!up && k > 13) || i < 0 || j < this.w.fj0() || i >= FW || j >= FD ? null : { b: this.w.fat(i, j), i, j };
   }
   // A machine turns to go on the way the belt behind it goes, until you turn it yourself
   face(A) { if (this.manual) return this.dir; for (let q = 0; q < 4; q++) { const o = this.w.fat(A.i - DIR[q][0], A.j - DIR[q][1]); if (o && isBelt(o.t) && o.d === q) return q; } for (let q = 0; q < 4; q++) { const o = this.w.fat(A.i - DIR[q][0], A.j - DIR[q][1]); if (o && !LANE[o.t] && o.d === q && this.w.fouts(o).includes(q)) return q; } return this.dir; }
@@ -162,15 +163,15 @@ export class Plant {
   async undo() { const u = this.past.pop(); if (!u) return sfx.no(); const { app } = this; let r = {}; if (u.ids.length) r = await app.act('fdels', { ids: u.ids }); if (u.old.length && !r.no) r = await app.act('fmany', { l: u.old }); if (r.no) return app.no(r); sfx.lid(); }
   async down(btn) {
     const A = this.aim, { app } = this; if (btn === 1) return this.copy(); if (btn === 2) { if (this.held || this.grab || this.area) return this.esc(); if (A?.b && !this.sel?.move) { this.wipe = new Set([A.b.id]); return this.remove(A.b); } return this.esc(); } if (btn || !A) return; const S = this.sel;
-    if (!S) { if (!A.b || app.keys.has('ShiftLeft')) { if (this.top) this.area = { i: A.i, j: A.j }; return; } if (!this.top) return app.ui.block(A.b.id); this.grab = { id: A.b.id, i: A.i, j: A.j }; return; }
-    if (S.t && isBelt(S.t)) { if (A.b && !LANE[A.b.t] && !this.top) return app.ui.block(A.b.id); this.held = { i: A.i, j: A.j }; this.flip = false; return; }
+    if (!S) { if (!A.b || app.keys.has('ShiftLeft')) { this.area = { i: A.i, j: A.j }; return; } this.grab = { id: A.b.id, i: A.i, j: A.j }; return; }
+    if (S.t && isBelt(S.t)) { this.held = { i: A.i, j: A.j, b: A.b && !LANE[A.b.t] ? A.b.id : '' }; this.flip = false; return; }
     if (S.move) { const l = this.plan(); if (l.some((c) => !c.ok)) { sfx.no(); return app.ui.toast(app.t.fac.taken, 'bad'); } const r = await app.act('fmove', { l: l.map((c) => ({ id: c.id, i: c.i, j: c.j, d: c.d })) }); if (r.no) { sfx.no(); return app.ui.toast(app.t.fac.taken, 'bad'); } sfx.thud(.4); this.sel = null; return app.ui.bar(); }
     // On a block of the same kind: give it the settings you copied, or open it
     if (S.t && A.b && !(LANE[A.b.t] && LANE[S.t])) { if (S.o && A.b.t === S.t) { const r = await app.act('fsetall', { ids: [A.b.id], ...S.o }); if (r.no) return app.no(r); sfx.up(); return app.ui.toast(app.t.fac.pasted, 'good'); } return app.ui.block(A.b.id); }
     this.commit(this.plan());
   }
   async up(btn = 0) {
-    if (btn === 2) { this.wipe = null; return; } if (btn) return; const A = this.aim, { app } = this; if (this.held) { const H = this.held, P = A ? this.path(H, A, this.sel?.t || 'belt') : []; this.held = null; if (!P.length) return; const last = P.at(-1); await this.commit(P); if (P.length > 1) { this.dir = last.d; this.manual = false; } return; }
+    if (btn === 2) { this.wipe = null; return; } if (btn) return; const A = this.aim, { app } = this; if (this.held) { const H = this.held, P = A ? this.path(H, A, this.sel?.t || 'belt') : []; this.held = null; if (H.b && A && A.i === H.i && A.j === H.j) return app.ui.block(H.b); if (!P.length) return; const last = P.at(-1); await this.commit(P); if (P.length > 1) { this.dir = last.d; this.manual = false; } return; }
     if (this.area) { const a = this.area; this.area = null; if (!A) return; const [i0, i1] = [Math.min(a.i, A.i), Math.max(a.i, A.i)], [j0, j1] = [Math.min(a.j, A.j), Math.max(a.j, A.j)]; const one = a.i === A.i && a.j === A.j; if (!one || !app.keys.has('ShiftLeft')) this.group.clear(); for (const b of this.w.w.fb) if (b.i >= i0 && b.i <= i1 && b.j >= j0 && b.j <= j1) { if (one && this.group.has(b.id)) this.group.delete(b.id); else this.group.add(b.id); } sfx.flick(); return app.ui.bar(); }
     if (this.grab) { const G = this.grab; this.grab = null; if (!G.on) { return app.ui.block(G.id); } if (!A) return; const b = this.w.w.fb.find((x) => x.id === G.id); if (!b || (A.i === G.i && A.j === G.j)) return; const r = await app.act('fmove', { l: [{ id: G.id, i: A.i, j: A.j, d: b.d }] }); if (r.no) { sfx.no(); return app.ui.toast(r.no === 'door' ? app.t.fac.door : app.t.fac.taken, 'bad'); } sfx.thud(.3); }
   }
@@ -178,12 +179,15 @@ export class Plant {
   clip(b) { const o = {}; for (const k of ['key', 'keep', 'f', 'g', 'risk']) if (b[k] !== undefined && b[k] !== '') o[k] = b[k]; return Object.keys(o).length ? o : undefined; }
   lineOf(ids, own) { const l = this.w.w.fb.filter((b) => ids.has(b.id)); if (!l.length) return []; const i = Math.round((Math.min(...l.map((b) => b.i)) + Math.max(...l.map((b) => b.i))) / 2), j = Math.round((Math.min(...l.map((b) => b.j)) + Math.max(...l.map((b) => b.j))) / 2); return l.map((b) => [b.t, b.i - i, b.j - j, b.d, this.clip(b), ...(own ? [b.id] : [])]); }
   copy() { if (this.group.size) { const l = this.lineOf(this.group); this.dir = 0; return this.take({ l }); } const b = this.aim?.b; if (!b) return; this.take({ t: b.t, o: this.clip(b) }); this.dir = b.d; this.manual = true; }
-  moveAll() { if (!this.group.size) return; this.dir = 0; this.sel = { l: this.lineOf(this.group, 1), move: 1 }; sfx.flick(); this.app.ui.bar(); }
+  moveAll() { if (!this.group.size) { const b = this.aim?.b; if (!b) return; this.group.add(b.id); } this.dir = 0; this.sel = { l: this.lineOf(this.group, 1), move: 1 }; sfx.flick(); this.app.ui.bar(); }
   async removeAll() { const r = await this.app.act('fdels', { ids: [...this.group] }); if (r.no) return this.app.no(r); sfx.lid(); this.app.ui.toast(this.app.f(this.app.t.fac.cleared, { x: this.app.ui.usd(r.back) })); this.group.clear(); this.app.ui.bar(); }
   async remove(b = this.aim?.b) { if (!b) return; const r = await this.app.act('fdel', { id: b.id }); if (r.no) return this.app.no(r); sfx.lid(); }
   async turn(s = 1) { if (this.held) { this.flip = !this.flip; return sfx.flick(); } const b = this.aim?.b; if (b && !(this.sel?.t && LANE[b.t] && LANE[this.sel.t]) && !this.sel?.l && !this.sel?.kit) { const r = await this.app.act('frot', { id: b.id }); if (r.no) this.app.no(r); } else { this.dir = ((this.manual || !this.aim || !this.sel?.t ? this.dir : this.face(this.aim)) + s + 4) % 4; this.manual = true; } sfx.flick(); }
   key(c, e) {
     if (/^Digit\d$/.test(c)) return this.choose((+c[5] + 9) % 10), true; if (e?.ctrlKey) { if (c === 'KeyZ' || e.key === 'z') { this.undo(); return true; } if (e.key === 'c') { this.copy(); return true; } return false; }
-    switch (c) { case 'KeyR': this.turn(); return true; case 'KeyX': case 'Delete': case 'Backspace': if (this.group.size) this.removeAll(); else this.remove(); return true; case 'KeyC': this.copy(); return true; case 'KeyM': this.moveAll(); return true; case 'KeyU': this.undo(); return true; case 'KeyV': this.app.opt.top = !this.top; this.app.saveOpt(); if (!this.top && !this.sel) this.sel = { t: 'belt' }; this.mode1(); sfx.flick(); return true; case 'Tab': { const l = this.app.ui.cats(); this.category(l[(l.indexOf(this.cat) + 1) % l.length]); return true; } case 'KeyE': case 'KeyF': if (this.aim?.b) this.app.ui.block(this.aim.b.id); return true; case 'KeyB': this.app.walk(); return true; default: return false; }
+    switch (c) { case 'KeyR': this.turn(); return true; case 'KeyX': case 'Delete': case 'Backspace': if (this.group.size) this.removeAll(); else this.remove(); return true; case 'KeyC': this.copy(); return true; case 'KeyM': this.moveAll(); return true; case 'KeyH': this.take(null); return true;
+      case 'KeyG': { const b = this.aim?.b, s = this.app.keys.has('ShiftLeft'); if (this.group.size) this.app.ui.upMany({ ids: [...this.group], once: 1 }); else if (b && canUp(b)) this.app.ui.upMany(s ? { t: b.t, once: 1 } : { ids: [b.id], once: 1 }); else sfx.no(); return true; }
+      case 'KeyP': { const l = this.w.w.fb.filter((b) => b.t === 'buy' && (!this.group.size || this.group.has(b.id))); if (l.length) this.app.ui.pickAll({ ids: l.map((b) => b.id) }); return true; }
+      case 'KeyO': { const l = this.group.size ? this.w.w.fb.filter((b) => this.group.has(b.id) && BLOCK[b.t].draw) : this.aim?.b && BLOCK[this.aim.b.t].draw ? [this.aim.b] : []; if (l.length) this.app.act('fsetall', { ids: l.map((b) => b.id), off: !l.every((b) => b.off) }).then((r) => { if (r.no) return this.app.no(r); sfx.flick(); this.app.ui.bar(); }); return true; } case 'KeyU': this.undo(); return true; case 'KeyV': this.app.opt.sky = this.top ? 0 : 1; this.app.saveOpt(); this.mode1(); sfx.flick(); return true; case 'Tab': { const l = this.app.ui.cats(); this.category(l[(l.indexOf(this.cat) + 1) % l.length]); return true; } case 'KeyE': case 'KeyF': if (this.aim?.b) this.app.ui.block(this.aim.b.id); return true; case 'KeyB': this.app.walk(); return true; default: return false; }
   }
 }

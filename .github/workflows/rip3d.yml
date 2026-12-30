@@ -41,8 +41,23 @@ jobs:
           node test/update.mjs "$LOCALAPPDATA/Programs/rip-room-3d/Rip Room 3D.exe" newer 9.9.9
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: "rip3d/out/Rip-Room-3D-Setup.exe\nrip3d/out/latest.yml", retention-days: 3 }
+  # "[now]" in the message of a commit: out as soon as the installer is made and tested, the play test runs beside it
+  now:
+    if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[now]')
+    needs: [windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: windows }
+      - run: |
+          gh release view rip3d >/dev/null 2>&1 || gh release create rip3d --latest=false -t "Rip Room 3D" -n "x"
+          gh release edit rip3d -t "Rip Room 3D $V" -n "Download **Rip-Room-3D-Setup.exe** for Windows 10 or 11 and open it. From then on the game updates itself. Windows may say that it does not know the maker: choose More info, then Run anyway. A free fan game by Mister Pickle Studios, not made or approved by Nintendo or The Pokémon Company."
+          # The installer first: latest.yml tells the games that it is there
+          gh release upload rip3d Rip-Room-3D-Setup.exe --clobber && gh release upload rip3d latest.yml --clobber
+        env: { GH_TOKEN: '${{ github.token }}' }
   release:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[now]')
     needs: [play, windows]
     runs-on: ubuntu-latest
     steps:
