@@ -18,11 +18,11 @@ export const Bots = {
   bdone(b) {
     const w = this.w; b.n = (b.n || 0) + 1; this.bump('bot'); if (b.k === 'fetch') { const l = w.parcels.filter((x) => x.at === 'porch' && !x.by).slice(0, 1 + this.lv('bbag')); for (const p of l) this.act('open', { id: p.id }, 'bot'); if (l.length) this.say('bot', { b: 'fetch', n: l.length }); }
     if (b.k === 'post') { const r = this.act('ship'); if (!r.no) this.say('bot', { b: 'post', n: r.n, x: r.v }); } if (b.k === 'sale') { const r = this.act('sell', { l: this.dupes(.5) }); if (r.n) this.say('bot', { b: 'sale', n: r.n }); }
-    if (b.k === 'file') { const c = b.bag.shift(); if (c) this.putIn(c[0], c[1], c[2]); if (!b.bag.length) this.say('bot', { b: 'file', n: 0 }); }
+    if (b.k === 'file') { const c = b.bag.shift(); if (c) { const s = this.byKey.get(c[0]); if (s && this.has(s, c[1])) this.into(...c); else this.putIn(c[0], c[1], c[2]); this.twins(); } if (!b.bag.length) this.say('bot', { b: 'file', n: 0 }); }
   },
 };
 export const BACT = {
   bbuy({ k }) { const B = Object.hasOwn(BOT, k) && BOT[k]; if (!B || !this.lv(B.up) || this.bot(k)) return { no: 'none' }; if (!this.pay(B.cost)) return { no: 'cash' }; this.w.bots.push({ k, p: 0, go: 0, n: 0, bag: [] }); this.bump('bbuy'); return {}; },
   bask({ k }) { const b = this.bot(k), w = this.w; if (!b) return { no: 'gone' }; b.off = 0; if (k === 'file') { const n = Math.min(this.bbag() - b.bag.length, w.pile.length); if (n < 1) return { no: w.pile.length ? 'full' : 'none' }; b.bag.push(...w.pile.splice(0, n)); return { n }; } if (!this.bwork(b)) return { no: 'none' }; b.ask = 1; b.wait = 9; return {}; },
-  boff({ k }) { const b = this.bot(k); if (!b) return { no: 'gone' }; b.off = b.off ? 0 : 1; if (b.off && b.bag.length) this.w.pile.push(...b.bag.splice(0)); return { off: b.off }; },
+  boff({ k }) { const b = this.bot(k); if (!b) return { no: 'gone' }; b.off = b.off ? 0 : 1; if (b.off && b.bag.length) for (const x of b.bag.splice(0)) this.into(...x); return { off: b.off }; },
 };

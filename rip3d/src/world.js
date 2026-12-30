@@ -48,12 +48,12 @@ export const LEVELS = ['set', 'master', 'grand'];
 // Puts the promos next to the sets: extra cards per set, and promo series as sets of their own without packs
 export function join(data, P) { if (data.promo) return data; data.promo = P; for (const s of P.series) data.sets.push({ id: s.id, lang: s.lang, code: 'PROMO', name: s.name, on: s.on || '1999-01-01', era: s.era, promo: 1, n: s.cards.length, m: s.cards.length, pic: 0, top: Math.max(...s.cards.map((c) => c[4])) }); return data; }
 const promoCard = ([id, n, num, mark, p, base, est]) => ({ id, n, num, k: 'promo', p, rev: 0, pic: typeof id === 'string' ? base : id, base, mark, est, promo: 1 });
-const START = () => ({ min: 9 * HOUR, nid: 1, parcels: [], pile: [], furn: [{ id: 'a', t: 'shelf', x: -2.6, y: 1.55, z: 3.9, r: Math.PI, s: [] }, { id: 'b', t: 'rug', x: .4, y: 0, z: .4, r: 0, s: [] }, { id: 'c', t: 'plant', x: -4.55, y: 0, z: 3.5, r: 0, s: [] }], loose: {}, list: [], out: [], qd: {}, goal: {}, lvl: {}, n: {}, wall: 0, lamp: 1, name: '', fb: [], fs: { t: 0, in: 0, out: 0, packs: 0, h: [] }, fn: 0, bots: [], st: [], req: [], co: co0() });
+const START = () => ({ min: 9 * HOUR, nid: 1, parcels: [], pile: [], furn: [{ id: 'a', t: 'shelf', x: -2.6, y: 1.55, z: 3.9, r: Math.PI, s: [] }, { id: 'b', t: 'rug', x: .4, y: 0, z: .4, r: 0, s: [] }, { id: 'c', t: 'plant', x: -4.55, y: 0, z: 3.5, r: 0, s: [] }], loose: {}, list: [], out: [], qd: {}, goal: {}, lvl: {}, n: {}, wall: 0, lamp: 1, name: '', fb: [], fs: { t: 0, in: 0, out: 0, packs: 0, h: [] }, fn: 0, bots: [], st: [], req: [], co: co0(), twin: [] });
 
 export class World extends Game {
   constructor(data, opt = {}) {
     super(join(data, data.promo || { sets: {}, products: {}, series: [] }), opt); this.w = this.s.w = { ...START(), ...this.s.w }; this.seat = new Map(); this.sink = null; if (!opt.state) this.s.cash = 25; this.crew = 0; this.touched = new Set(); this.events = []; this.players = 1; this.beds = new Set(); this.faces = data.faces || {}; this.bare = new Set(data.bare || []); this.last = {}; for (const p of this.w.parcels) delete p.by;
-    if (typeof this.w.q === 'number') { for (const id of OLDQ.slice(0, this.w.q)) this.w.qd[id] = 1; delete this.w.q; delete this.w.bag; } this.promo = data.promo; for (const s of this.promo.series) this.addFile(s.id, []); this.openPromos(); this.news.length = 0; }
+    if (typeof this.w.q === 'number') { for (const id of OLDQ.slice(0, this.w.q)) this.w.qd[id] = 1; delete this.w.q; delete this.w.bag; } this.promo = data.promo; for (const s of this.promo.series) this.addFile(s.id, []); this.openPromos(); this.news.length = 0; { const l = this.w.pile; this.w.pile = []; for (const x of l) this.into(...x); } }
   // ---- set, master set, grandmaster set
   // Set: every number once, as it comes from a pack. Master: also reverse holos and ball patterns. Grandmaster: also every promo, stamp, special foil and first print of these cards
   addFile(id, list) {
@@ -90,7 +90,7 @@ export class World extends Game {
   time() { return 2.5 * DAY * .75 ** this.lv('gfast'); }
 
   // ---- cards: what you pull waits in the box of new cards until someone puts it in its binder
-  take(set, c, r, v) { const id = c.id + (r ? 'r' : ''), isNew = !this.has(set, id) && !this.w.pile.some((x) => x[0] === set.key && x[1] === id); (this.sink || this.w.pile).push([set.key, id, round(v)]); return { isNew, sold: 0, st: 0 }; }
+  take(set, c, r, v) { const id = c.id + (r ? 'r' : ''), isNew = !this.has(set, id) && !this.w.pile.some((x) => x[0] === set.key && x[1] === id); if (this.sink) this.sink.push([set.key, id, round(v)]); else this.into(set.key, id, round(v)); return { isNew, sold: 0, st: 0 }; }
   card(k, id) { const s = this.byKey.get(k), r = id.endsWith('r') ? 1 : 0, c = s && this.files.get(s.id)?.by.get(r ? id.slice(0, -1) : id); return c ? { set: s, c, r, id } : null; }
   count(k, id) { const e = this.s.c[k]?.[id]; return e ? e[0] + e[1] + e[2] : 0; }
   shown(k, id) { let n = 0; for (const f of this.w.furn) for (const x of f.s || []) if (x?.t === 'card' && x.k === k && x.id === id) n++; return n; }
@@ -99,7 +99,7 @@ export class World extends Game {
   spare(k, id) { return Math.max(0, this.count(k, id) - Math.max(1, this.shown(k, id))); }
   worthCard(k, id) { return this.s.c[k]?.[id]?.[3] || 0; }
   valueOf1(x) { return x.t === 'book' ? 20 : x.t === 'card' ? this.worthCard(x.k, x.id) : x.t === 'slab' ? x.v : this.prod.get(x.key)?.price || 0; }
-  value() { let v = super.value(); for (const x of this.w.pile) v += x[2] * COND[0]; for (const f of this.w.furn) for (const x of f.s || []) if (x?.t === 'slab') v += x.v; return v; }
+  value() { let v = super.value(); for (const x of [...this.w.pile, ...this.w.twin]) v += x[2] * COND[0]; for (const f of this.w.furn) for (const x of f.s || []) if (x?.t === 'slab') v += x.v; return v; }
   best(k, id) { const e = this.s.c[k]?.[id]; return e ? (e[2] ? 2 : e[1] ? 1 : 0) : 0; }
   drop1(k, id, st = this.best(k, id)) { const set = this.byKey.get(k), e = this.s.c[k][id]; e[st]--; if (!(e[0] + e[1] + e[2])) this.gone(set, id); else { this.mark(set); this.sum.v = null; } }
   // A finished master set: once, a share of what it is worth, and a crowd of fans
@@ -114,7 +114,16 @@ export class World extends Game {
     let t = this.w.min + minutes; const h = t % DAY / HOUR; if (h >= 20) t += (32 - h) * HOUR + 20 + this.rnd() * 60; else if (h < 8) t += (8 - h) * HOUR + 20 + this.rnd() * 60; return t; }
   parcel(o, minutes) { const p = { id: this.id(), at: 'way', t: this.eta(minutes), ...o }; this.w.parcels.push(p); return p; }
   cardPrice(c) { return c.c.promo ? round(Math.max(.5, this.worth(c.set, c.c, 0) * 1.1)) : this.buyPrice(c.set, c.c, c.r); }
-  gain(k, id, v) { this.w.pile.push([k, String(id), v]); if (this.card(k, String(id))?.c.promo) this.bump('promo'); }
+  // ---- a card comes into the room. Only a card you miss waits for its pocket; a double goes to the bulk box by itself
+  into(k, id, v) {
+    const w = this.w, set = this.byKey.get(k); if (!set) return; id = String(id); if (!this.has(set, id)) { (w.pile.some((x) => x[0] === k && x[1] === id) || w.bots.some((b) => b.bag?.some((x) => x[0] === k && x[1] === id)) ? w.twin : w.pile).push([k, id, v]); return; }
+    const book = this.s.c[k] = this.s.c[k] || {}, e = book[id] || (book[id] = [0, 0, 0, 0]); let st = 0; if (this.lv('top') && v >= 8 && this.pay(.15)) st = 2; else if (this.lv('slv') && ((this.s.slv || 0) > 0 ? this.s.slv-- : this.pay(.02))) st = 1; e[st]++; e[3] = v; this.mark(set); this.sum.v = null; this.bump('box');
+  }
+  // Doubles of a card that was still waiting follow as soon as that card is in its pocket
+  twins() { const w = this.w, l = w.twin, d = (x) => { const s = this.byKey.get(x[0]); return s && this.has(s, x[1]); }; if (w.pile.some(d)) { l.push(...w.pile.filter(d)); w.pile = w.pile.filter((x) => !d(x)); } if (!l.length) return; w.twin = []; for (const [k, id, v] of l) this.into(k, id, v); }
+  // The bulk box: how many doubles there are and what they are worth
+  bulkN() { let n = this.w.twin.length, v = this.w.twin.reduce((a, x) => a + x[2], 0); for (const x of this.dupes(0)) { n += x.n; v += x.n * x.v; } return { n, v }; }
+  gain(k, id, v) { this.into(k, id, v); if (this.card(k, String(id))?.c.promo) this.bump('promo'); }
   // The promo that comes with a tin, a blister or an Elite Trainer Box
   promosIn(p) { const l = !p.inner && p.set.lang === 'en' && this.promo.products[p.id]; return l ? { any: !!l[0], ids: l.slice(1).map(String) } : null; }
   bump(k, n = 1) { this.w.n[k] = (this.w.n[k] || 0) + n; }
@@ -177,7 +186,7 @@ const num = (x, a, b) => { x = +x; if (!Number.isFinite(x)) throw new Error('num
 export const shipping = (g, fast) => fast ? 4.99 : 0;
 // Where the furniture of the house itself stands, with room to walk: x0, x1, z0, z1
 const rect = (x, z, r, w, d) => { const q = Math.abs(Math.sin(r)) > .7, a = (q ? d : w) / 2, c = (q ? w : d) / 2; return [x - a, x + a, z - c, z + c]; }, DESK0 = { x: 4.55, z: -1.55, r: -Math.PI / 2 };
-const FIXED = [[-5, .75, -4, -2.75], [2, 4.7, -4, -2.9], [3.3, 5, -2.7, -.4], [3.3, 5, .2, 2.1], [-5, -2.7, 1, 2.8], [1.7, 3.7, 2.2, 4], [-5, -4, -2.4, -.8], [3.9, 5, 2.1, 4]];
+const FIXED = [[-5, .75, -4, -2.75], [2, 4.7, -4, -2.9], [3.3, 5, -2.7, -.4], [3.3, 5, .2, 2.1], [-5, -2.7, 1, 2.8], [1.7, 3.7, 2.2, 4], [-5, -4, -2.4, -.8], [3.9, 5, 2.1, 4], [4.3, 5, -.6, .3]];
 Object.assign(World.prototype, Factory, Bots); Object.defineProperties(World.prototype, Object.getOwnPropertyDescriptors(Orders));
 const ACTS = {
   ...FACT, ...BACT, ...OACT,
@@ -202,13 +211,13 @@ const ACTS = {
     for (const [k, n] of p.items || []) { const q = this.prod.get(k); if (!q) continue; if (q.kind === 'pack') this.addPacks(q.set, n, null, q.id); else this.s.stock[k] = (this.s.stock[k] || 0) + n; } return { items: p.items, cards: p.cards };
   },
   // ---- the desk
-  unpack({ key }) { const p = this.prod.get(key), r = p && this.unpack(key); if (!r) return { no: 'gone' }; if (!p.inner) this.front(p.set.key); const e = this.promosIn(p), got = !e ? [] : e.any ? [e.ids[Math.floor(this.rnd() * e.ids.length)]] : e.ids; this.cards(p.set); for (const id of got) { const c = (this.promo.sets[p.set.id] || []).find((x) => String(x[0]) === id); if (c) { this.w.pile.push([p.set.key, id, c[4]]); this.bump('promo'); } } return { inner: r.inner?.key || '', n: r.n, promos: got }; },
+  unpack({ key }) { const p = this.prod.get(key), r = p && this.unpack(key); if (!r) return { no: 'gone' }; if (!p.inner) this.front(p.set.key); const e = this.promosIn(p), got = !e ? [] : e.any ? [e.ids[Math.floor(this.rnd() * e.ids.length)]] : e.ids; this.cards(p.set); for (const id of got) { const c = (this.promo.sets[p.set.id] || []).find((x) => String(x[0]) === id); if (c) this.gain(p.set.key, id, c[4]); } return { inner: r.inner?.key || '', n: r.n, promos: got }; },
   rip({ k }, by) {
     const set = this.byKey.get(k); if (!set || !this.s.packs.some((q) => q.k === k)) return { no: 'gone' }; if (!this.cards(set)) return { no: 'wait' }; this.front(k); const r = this.rip(); if (!r) return { no: 'wait' };
     const cards = r.cards.map((x) => ({ id: x.c.id + (x.r ? 'r' : ''), v: round(x.v), nw: x.isNew })), b = cards.reduce((a, x) => x.v > a.v ? x : a); this.say('pull', { by, k, id: b.id, v: b.v, god: r.god || r.demi, rare: Math.max(...r.cards.map((x) => x.r ? 0 : RARE[x.c.k])) }); return { cards, tip: round(r.tip), big: r.big, more: r.more, god: r.god, demi: r.demi, value: round(r.value) };
   },
   // ---- binders
-  file({ k, id }) { const w = this.w, i = w.pile.findIndex((x) => x[0] === k && x[1] === id); if (i < 0 || !this.byKey.get(k)) return { no: 'gone' }; const [, , v] = w.pile.splice(i, 1)[0]; return this.putIn(k, id, v); },
+  file({ k, id }) { const w = this.w, i = w.pile.findIndex((x) => x[0] === k && x[1] === id); if (i < 0 || !this.byKey.get(k)) return { no: 'gone' }; const [, , v] = w.pile.splice(i, 1)[0]; const r = this.putIn(k, id, v); this.twins(); return r; },
   // ---- selling
   sell({ l }) {
     let n = 0; const w = this.w; for (const { k, id, sid, n: many = 1 } of (Array.isArray(l) ? l : []).filter(Boolean).slice(0, 500)) {
