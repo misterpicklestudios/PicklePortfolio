@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const Odds = root.Odds || require('./odds.js'), Tree = root.Tree || require('./tree.js');
-  const RARE = { god: 8, demi: 7, g1: 0, g2: 1, g3: 3, g4: 5, g5: 7, c: 0, u: 0, r: 1, mir: 1, h: 2, ball: 2, pik: 2, rr: 3, v: 3, tr: 3, pri: 3, amz: 3, rad: 3, brk: 3, chr: 3, tg: 3, ace: 3, cc: 4, vmax: 4, rrr: 4, ar: 4, ir: 4, sh: 4, shh: 4, srt: 4, master: 5, fa: 5, ur: 5, sr: 5, csr: 5, shu: 5, mar: 5, alt: 6, sec: 6, hr: 6, sir: 7, sar: 7, altx: 7, star: 7, mhr: 8, mur: 8, bwr: 8, fut: 8, rgb: 8 };
+  const RARE = { promo: 3, god: 8, demi: 7, g1: 0, g2: 1, g3: 3, g4: 5, g5: 7, c: 0, u: 0, r: 1, mir: 1, h: 2, ball: 2, pik: 2, rr: 3, v: 3, tr: 3, pri: 3, amz: 3, rad: 3, brk: 3, chr: 3, tg: 3, ace: 3, cc: 4, vmax: 4, rrr: 4, ar: 4, ir: 4, sh: 4, shh: 4, srt: 4, master: 5, fa: 5, ur: 5, sr: 5, csr: 5, shu: 5, mar: 5, alt: 6, sec: 6, hr: 6, sir: 7, sar: 7, altx: 7, star: 7, mhr: 8, mur: 8, bwr: 8, fut: 8, rgb: 8 };
   const UNLOCK = { pack: '', blister: 'tins', tin: 'tins', bundle: 'tins', etb: 'etb', collection: 'etb', box: 'box', display: 'case', case: 'case' };
   const ERAS = { me: '', sv: '', swsh: 'swsh', sm: 'sm', xy: 'xy', bw: 'bw', hgss: 'dp', dp: 'dp', ex: 'ex', ecard: 'wotc', wotc: 'wotc' }, SIZE = { 2867: 4 }, COND = [.8, .92, 1], STEPS = [[.25, .002], [.5, .005], [.75, .008], [1, .025]];
   const LINE = ['me', 'sv', 'swsh', 'sm', 'xy', 'bw', 'hgss', 'dp', 'ex', 'ecard', 'wotc'];

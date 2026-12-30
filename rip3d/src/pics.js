@@ -10,7 +10,9 @@ const plain = (s) => 'plain:' + JSON.stringify({ name: s.name, own: s.own, logo:
 export const packPic = (s, id, size = '400w') => (id || lead.get(s.key)) > 0 ? shot(id || lead.get(s.key), size) : s.photo ? `https://images.scrydex.com/pokemon/${s.photo}/large` : plain(s);
 export const boxPic = (p, size) => p.id > 0 ? shot(p.id, size) : plain(p.set).slice(0, -1) + ',"box":1}';
 const pad = (n) => /^\d+$/.test(n) ? n.padStart(3, '0') : n;
-export const cardPic = (s, c, size = '400w') => !c.pic ? '' : s.lang === 'zh' ? `https://assets.tcgdex.net/zh-tw/${s.dir}/${pad(c.num)}/${size === '200w' ? 'low' : 'high'}.webp` : shot(c.pic, size);
-export const cardPic2 = (s, c, size = '400w') => s.lang === 'zh' && c.pic ? shot(c.pic, size) : size === 'in_1000x1000' && c.pic ? cardPic(s, c, '400w') : null;
+export const cardPic = (s, c, size = '400w') => !c.pic ? '' : c.promo ? shot(c.pic, size) : s.lang === 'zh' ? `https://assets.tcgdex.net/zh-tw/${s.dir}/${pad(c.num)}/${size === '200w' ? 'low' : 'high'}.webp` : shot(c.pic, size);
+export const cardPic2 = (s, c, size = '400w') => c.promo ? (c.base && c.base !== c.pic ? shot(c.base, size === 'in_1000x1000' ? '400w' : size) : null) : s.lang === 'zh' && c.pic ? shot(c.pic, size) : size === 'in_1000x1000' && c.pic ? cardPic(s, c, '400w') : null;
 export const title = (s) => s.own ? `${s.own} · ${s.name}` : s.name;
-export const foil = (k, r, R) => r ? 1 : k === 'c' || k === 'u' || k === 'r' ? 0 : ['h', 'ball', 'master', 'mir', 'pik', 'amz', 'tr', 'g1', 'g2'].includes(k) ? 1 : R[k] <= 3 ? 1.2 : 1.6;
+export const foil = (k, r, R) => k === 'promo' ? 1.1 : r ? 1 : k === 'c' || k === 'u' || k === 'r' ? 0 : ['h', 'ball', 'master', 'mir', 'pik', 'amz', 'tr', 'g1', 'g2'].includes(k) ? 1 : R[k] <= 3 ? 1.2 : 1.6;
+// The kind of card in words: its rarity, or what is special about a promo
+export const kindOf = (c, r) => r ? RAR.rev : c.promo ? c.mark || RAR.promo : RAR[c.k] || c.k;
