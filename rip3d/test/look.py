@@ -1,0 +1,18 @@
+"""Pictures of the room at full quality, with a grown-up save. Usage: python3 test/look.py folder [real]"""
+import sys,os; sys.path.insert(0,os.path.dirname(__file__))
+from play import *
+GROW="""async()=>{const a=APP,w=a.world,L=w.sets.filter(s=>s.lang==='en').slice(0,45),J=w.sets.filter(s=>s.lang==='ja').slice(0,24);for(const s of [...L,...J])w.s.open[s.key]=1;for(const s of L.slice(0,6)){await a.file(s.id);const f=w.files.get(s.id),b=w.s.c[s.key]={};f.cards.forEach((c,i)=>{if(i%7!==3||s===L[1])b[c.id]=[0,1+(i%5===0?1:0),0,c.p];if(c.rev&&(i%3||s===L[1]))b[c.id+'r']=[0,1,0,c.rev]});w.mark(s)}w.s.full[L[1].key]=1;w.s.cash=1840.5;w.s.fans=5230;w.s.st.packs=212;Object.assign(w.s.up,{cam:3,tins:1,etb:1,box:1,light:2,slv:1,top:1,store:2,grade:1,room:1});w.dirty=true;w.done={};w.sum.v=null;
+const best=k=>Object.entries(w.s.c[k]).sort((x,y)=>y[1][3]-x[1][3]).map(x=>x[0]),k0=L[5].key,k1=L[1].key,k2=L[0].key,c=(k,i)=>({t:'card',k,id:best(k)[i]}),slab=(k,i,g)=>({t:'slab',sid:900+i,k,id:best(k)[i],n:w.card(k,best(k)[i]).c.n,g,v:300}),P=(kind,n=0)=>[...w.prod.values()].filter(p=>p.kind===kind&&p.set.lang==='en'&&w.faces[p.id])[n].key,pr=(kind,n)=>({t:'prod',key:P(kind,n)});
+w.w.furn=[{id:'a',t:'shelf',x:-2.6,y:1.55,z:3.9,r:Math.PI,s:[c(k0,1),c(k0,2),c(k1,3),null]},{id:'b',t:'rug',x:-.4,y:0,z:.2,r:0,s:[]},{id:'c',t:'plant',x:1.75,y:0,z:-3.4,r:0,s:[]},{id:'d',t:'cabinet',x:-4.73,y:0,z:-.05,r:Math.PI/2,s:[slab(k0,4,10),slab(k0,5,9),c(k0,6),c(k0,7),pr('etb',0),null,pr('bundle',1),c(k1,1),c(k1,2),slab(k1,4,10),c(k2,1),c(k2,2),pr('tin',0),pr('etb',3),null,null]},{id:'e',t:'nine',x:4.96,y:1.65,z:2.75,r:-Math.PI/2,s:[0,1,2,3,4,5,6,7,8].map(i=>c(i%2?k0:k1,8+i))},{id:'f',t:'neon',x:1.25,y:2.2,z:-3.97,r:0,s:[]},{id:'g',t:'sofa',x:-.6,y:0,z:3.4,r:Math.PI,s:[]},{id:'h',t:'table',x:-.5,y:0,z:1.75,r:0,s:[pr('box',0),c(k0,0),null]},{id:'i',t:'jar',x:4.6,y:0,z:-3.2,r:0,s:[]},{id:'j',t:'lamp',x:-1.95,y:0,z:3.6,r:0,s:[]},{id:'k',t:'plinth',x:1.2,y:0,z:-2.4,r:.5,s:[c(k0,0)]}];
+for(const p of ['etb','box','bundle','tin','collection','blister'])for(const n of [1,4])w.s.stock[P(p,n)]=1+n%3;w.s.packs=[{k:L[5].key,n:14},{k:L[0].key,n:5}];w.w.pile=best(k2).slice(0,14).map(i=>[k2,i,w.worthCard(k2,i)]);w.w.out=[1,2,3,4].map(i=>({k:k0,id:best(k0)[30+i],v:4}));w.w.q=14;w.w.min=1440*8+10*60;a.dirty=true}"""
+HQ='''()=>{const a=APP;a.soft=false;a.optK='';a.useOpt(true);a.frame(performance.now());a.frame(performance.now()+16);const u=a.r.domElement.toDataURL('image/jpeg',.92);a.soft=true;a.optK='';a.useOpt(true);return u}'''
+def hq(p,n,wait=2500):
+    import base64
+    p.wait_for_timeout(wait); u=p.evaluate(HQ); open(f'{out}/{n}.jpg','wb').write(base64.b64decode(u.split(',')[1])); print('hq',n,flush=True)
+if __name__=='__main__':
+    with sync_playwright() as pw:
+        b=pw.chromium.launch(args=ARGS); p=page(b,size=(1600,900),init='localStorage.setItem("pickle.rip3d.opt",JSON.stringify({gfx:2,ink:4,hat:0,lang:"en"}));'); PI=3.14159; p.evaluate(GROW); p.evaluate('APP.walk()'); p.wait_for_timeout(30000 if not real else 60000)
+        V=[('a-room',3.6,3.3,.72,-.1),('b-desk',2.4,-.2,-1.0,-.18),('c-books',-2.6,-1.6,.35,-.02),('d-cabinet',-2.9,.0,PI/2,-.12),('e-sofa',.8,-1.8,PI+.35,-.12),('f-rack',2.9,-1.6,-.15,-.08)]
+        for n,x,z,y,q in V: stand(p,x,z,y,q); hq(p,n)
+        p.evaluate('APP.world.w.min=1440*8+21.5*60'); stand(p,3.6,3.3,.72,-.1); hq(p,'g-night'); p.evaluate('APP.world.w.min=1440*8+10*60'); stand(p,2.7,9.3,0,.05); hq(p,'h-outside')
+        p.evaluate("APP.openBinder(APP.world.byKey.get(Object.keys(APP.world.s.full)[0]))"); hq(p,'i-binder',5000); p.evaluate("APP.walk();APP.sit()"); until(p,'a.bench.pull',90000); hq(p,'j-desk',5000); p.keyboard.press('Space'); until(p,'a.desk.stack',90000); hq(p,'k-card'); print(p.errs)

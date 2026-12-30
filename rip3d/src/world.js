@@ -1,0 +1,164 @@
+// The rules of the room: Rip Room's real products, odds and prices, with parcels, a mailbox, days and furniture on top.
+// Nothing here draws. Every change goes through act(), so in a shared room the host can do it for everybody.
+import Core from './rules/core.js';
+import Tree from './rules/tree.js';
+const { Game, RARE, COND } = Core, round = (x) => Math.round(x * 100) / 100, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+export const HOUR = 60, DAY = 1440, PACE = 1.5; // minutes in the game per second
+// Things for the room: price, what it stands on, size (w, h, d) in metres, places to show something
+export const FURN = {
+  shelf: { cost: 22, on: 'wall', size: [1, .3, .22], slots: 4, name: ['Wall shelf', 'Wandplank'] },
+  frame: { cost: 14, on: 'wall', size: [.3, .4, .05], slots: 1, name: ['Card frame', 'Kaderje voor een kaart'] },
+  nine: { cost: 85, on: 'wall', size: [.86, 1.12, .06], slots: 9, name: ['Frame for nine cards', 'Kader voor negen kaarten'] },
+  cabinet: { cost: 180, on: 'floor', size: [1, 1.9, .42], slots: 16, name: ['Glass cabinet', 'Glazen vitrinekast'] },
+  plinth: { cost: 65, on: 'floor', size: [.42, 1.25, .42], slots: 1, name: ['Showpiece stand', 'Zuil voor je pronkstuk'] },
+  table: { cost: 48, on: 'floor', size: [1.1, .48, .6], slots: 3, name: ['Low table', 'Salontafel'] },
+  sofa: { cost: 140, on: 'floor', size: [1.9, .8, .85], name: ['Sofa', 'Zetel'] },
+  bean: { cost: 38, on: 'floor', size: [.8, .6, .8], name: ['Beanbag', 'Zitzak'] },
+  plant: { cost: 18, on: 'floor', size: [.45, 1.1, .45], name: ['Plant', 'Plant'] },
+  lamp: { cost: 32, on: 'floor', size: [.4, 1.6, .4], name: ['Floor lamp', 'Staande lamp'] },
+  rug: { cost: 45, on: 'floor', size: [2.2, .02, 1.5], flat: 1, name: ['Rug', 'Tapijt'] },
+  neon: { cost: 95, on: 'wall', size: [1.2, .45, .06], name: ['Neon sign RIP', 'Neonbord RIP'] },
+  strip: { cost: 40, on: 'wall', size: [1.8, .06, .05], name: ['LED strip', 'Ledstrip'] },
+  jar: { cost: 30, on: 'floor', size: [.4, .75, .4], name: ['Giant pickle jar', 'Reuzenpot augurken'] },
+  mach: { cost: 1200, on: 'floor', size: [.8, 1.35, .7], up: 'arip', name: ['Pack machine', 'Pakjesmachine'] },
+};
+export const QUESTS = [['order', 0], ['fetch', 0], ['unbox', 0], ['rip1', 5], ['file', 5], ['show', 8], ['rip10', 10], ['ship', 12], ['cam', 10], ['next1', 20], ['tins', 20], ['set25', 30], ['decor', 25], ['hit25', 30], ['etb', 40], ['rip100', 50], ['era', 60], ['ten', 75], ['box', 80], ['set50', 100], ['room', 150], ['grade', 100], ['hit100', 150], ['rip500', 200], ['master', 500], ['sets25', 750], ['hit500', 1000], ['wotc', 2500]];
+const START = () => ({ min: 9 * HOUR, nid: 1, parcels: [], pile: [], furn: [{ id: 'a', t: 'shelf', x: -2.6, y: 1.55, z: 3.9, r: Math.PI, s: [] }, { id: 'b', t: 'rug', x: .4, y: 0, z: .4, r: 0, s: [] }, { id: 'c', t: 'plant', x: -4.55, y: 0, z: 3.5, r: 0, s: [] }], loose: {}, list: [], out: [], bag: {}, q: 0, n: {}, wall: 0, lamp: 1, name: '' });
+
+export class World extends Game {
+  constructor(data, opt = {}) {
+    super(data, opt); this.w = this.s.w = { ...START(), ...this.s.w }; if (!opt.state) this.s.cash = 25; this.crew = 0; this.touched = new Set(); this.events = []; this.players = 1; this.beds = new Set(); this.faces = data.faces || {}; this.bare = new Set(data.bare || []); this.last = {}; for (const p of this.w.parcels) delete p.by;
+  }
+  say(e, o = {}) { this.events.push({ e, ...o }); }
+  mark(set) { this.touched?.add(set.key); super.mark(set); }
+  id() { return (this.w.nid++).toString(36) + 'n'; }
+
+  // ---- the clock
+  day() { return Math.floor(this.w.min / DAY) + 1; } hour() { return this.w.min % DAY / HOUR; }
+  wage() { return 22 + 8 * this.lv('work'); }
+  // ---- what viewers pay: a share of the pack, never more than its price at first
+  appeal() { let a = 0; for (const f of this.w.furn) { a += f.t === 'rug' || f.t === 'strip' ? .15 : .3; for (const x of f.s || []) if (x) a += Math.min(3, .35 * Math.log2(1 + this.valueOf1(x))); } return Math.min(.5, a * .01); }
+  tip(set) { const p = set.pack <= 10 ? set.pack : 10 * (set.pack / 10) ** .85, share = .84 + .04 * (this.lv('light') + this.lv('mic')); return p * share * (1 + .14 * Math.log10(1 + this.s.fans / 40)) * (1 + this.bonus()) * (1 + this.appeal()) + .15; }
+  fanUp() { return 1 + .15 * this.lv('cam'); }
+  rate() { return .78 + .02 * this.lv('store'); }
+  perSec() { return 0; }
+  slots() { return 5 + 5 * this.lv('gslot'); }
+  time() { return 2.5 * DAY * .75 ** this.lv('gfast'); }
+
+  // ---- cards: what you pull waits in the box of new cards until someone puts it in its binder
+  take(set, c, r, v) { const id = c.id + (r ? 'r' : ''), isNew = !this.has(set, id) && !this.w.pile.some((x) => x[0] === set.key && x[1] === id); this.w.pile.push([set.key, id, round(v)]); return { isNew, sold: 0, st: 0 }; }
+  card(k, id) { const s = this.byKey.get(k), r = id.endsWith('r') ? 1 : 0, c = s && this.files.get(s.id)?.by.get(r ? id.slice(0, -1) : id); return c ? { set: s, c, r, id } : null; }
+  count(k, id) { const e = this.s.c[k]?.[id]; return e ? e[0] + e[1] + e[2] : 0; }
+  shown(k, id) { let n = 0; for (const f of this.w.furn) for (const x of f.s || []) if (x?.t === 'card' && x.k === k && x.id === id) n++; return n; }
+  free(k, id) { return this.count(k, id) - this.shown(k, id); }
+  // How many can go without emptying the pocket
+  spare(k, id) { return Math.max(0, this.count(k, id) - Math.max(1, this.shown(k, id))); }
+  worthCard(k, id) { return this.s.c[k]?.[id]?.[3] || 0; }
+  valueOf1(x) { return x.t === 'card' ? this.worthCard(x.k, x.id) : x.t === 'slab' ? x.v : this.prod.get(x.key)?.price || 0; }
+  value() { let v = super.value(); for (const x of this.w.pile) v += x[2] * COND[0]; for (const f of this.w.furn) for (const x of f.s || []) if (x?.t === 'slab') v += x.v; return v; }
+  best(k, id) { const e = this.s.c[k]?.[id]; return e ? (e[2] ? 2 : e[1] ? 1 : 0) : 0; }
+  drop1(k, id, st = this.best(k, id)) { const set = this.byKey.get(k), e = this.s.c[k][id]; e[st]--; if (!(e[0] + e[1] + e[2])) this.gone(set, id); else { this.mark(set); this.sum.v = null; } }
+  // A finished master set: once, a share of what it is worth, and a crowd of fans
+  pays(set) { const f = this.files.get(set.id); if (!f) return 0; let v = 0; for (const c of f.cards) v += this.worth(set, c, 0) + (c.rev ? this.worth(set, c, 1) : 0); return round(Math.max(25, v * .08)); }
+  finish(set) { const s = this.s; if (!this.files.get(set.id) || s.full[set.key] || this.owned(set) < this.size(set)) return 0; s.full[set.key] = 1; this.dirty = true; const x = this.pays(set); s.cash += x; s.fans += 250; this.say('full', { k: set.key, x }); return x; }
+  dupes(min = 0, max = Infinity) { const l = []; for (const k in this.s.c) for (const id in this.s.c[k]) { const n = this.spare(k, id), v = this.worthCard(k, id); if (n > 0 && v >= min && v < max) l.push({ k, id, n, v }); } return l.sort((a, b) => b.v - a.v); }
+
+  // ---- everything a player can do
+  act(name, a = {}, by = 'me') { const f = ACTS[name]; if (!f) return { no: 'what' }; try { return f.call(this, a || {}, by) ?? {}; } catch (e) { console.warn(name, e); return { no: 'oops' }; } }
+  pay(x) { if (this.s.cash < x - 1e-9) return false; this.s.cash = round(this.s.cash - x); return true; }
+  eta(minutes) { // Couriers drive from eight to eight
+    let t = this.w.min + minutes; const h = t % DAY / HOUR; if (h >= 20) t += (32 - h) * HOUR + 20 + this.rnd() * 60; else if (h < 8) t += (8 - h) * HOUR + 20 + this.rnd() * 60; return t; }
+  parcel(o, minutes) { const p = { id: this.id(), at: 'way', t: this.eta(minutes), ...o }; this.w.parcels.push(p); return p; }
+  bump(k, n = 1) { this.w.n[k] = (this.w.n[k] || 0) + n; }
+
+  // ---- time
+  tick(dt, skip = 0) {
+    const w = this.w, before = w.min; w.min += dt * PACE + skip; const now = w.min; this.s.hype = 0; if (this.s.run && (this.s.runT -= dt) <= 0) this.s.run = 0;
+    for (let d = Math.floor((before - 8 * HOUR) / DAY) + 1; d <= Math.floor((now - 8 * HOUR) / DAY); d++) { const x = this.wage(); this.s.cash += x; this.say('wage', { x }); }
+    for (const p of w.parcels) if (p.at === 'way' && p.t <= now) { p.at = 'porch'; delete p.t; p.n = this.porch(); this.say('van', { id: p.id }); }
+    for (let i = w.list.length - 1; i >= 0; i--) if (w.list[i].t <= now) { const [x] = w.list.splice(i, 1); w.out.push({ ...x, t: undefined }); this.say('sold', { k: x.k, id: x.id, g: x.g, v: x.v }); }
+    const back = this.s.at.filter((x) => x.t <= now && !x.way); if (back.length) { for (const x of back) x.way = 1; this.parcel({ grade: back.map((x) => x.gid) }, 1); }
+    for (const f of w.furn) if (f.t === 'mach' && f.q > 0) { f.a = (f.a || 0) + dt + skip / PACE * .25; let n = 0; while (f.a >= 30 && f.q > 0 && n++ < 40) { f.a -= 30; const set = this.byKey.get(f.k); if (!set || !this.cards(set)) { f.a = 0; break; } const got = this.roll(set, null); if (!got) break; f.q--; const r = this.keep(set, got, 0, null); this.s.cash -= r.tip * .5; const b = r.cards.reduce((a, x) => x.v > a.v ? x : a); if (b.v >= 5) this.say('mach', { k: set.key, id: b.c.id + (b.r ? 'r' : ''), v: b.v }); } if (f.a > 30) f.a = 30; }
+    this.quests();
+  }
+  porch() { const used = new Set(this.w.parcels.filter((p) => p.at === 'porch').map((p) => p.n)); let n = 0; while (used.has(n)) n++; return n; }
+  // The night goes by in one go
+  sleep() { const h = this.hour(), left = ((32 - h) % 24 || 24) * HOUR + 1; this.tick(0, left); this.beds.clear(); this.say('morning'); }
+  poor() { const s = this.s, w = this.w; return !s.packs.length && !Object.keys(s.stock).length && !w.parcels.length && !w.list.length && !w.out.length && this.broke(); }
+  canSleep() { const h = this.hour(); return h >= 20 || h < 6 || this.poor(); }
+
+  // ---- aims, one after the other
+  quest() { const x = QUESTS[this.w.q]; return x ? { id: x[0], pay: x[1] } : null; }
+  met(id) { const n = this.w.n, s = this.s, st = s.st; switch (id) { case 'order': return n.order; case 'fetch': return n.grab; case 'unbox': return n.open; case 'rip1': return st.packs >= 1; case 'file': return n.file >= 5; case 'show': return n.show; case 'rip10': return st.packs >= 10; case 'ship': return n.ship; case 'decor': return n.furn >= 1; case 'next1': return this.doneN() >= 1; case 'set25': return this.most() >= .25; case 'set50': return this.most() >= .5; case 'hit25': return st.best?.v >= 25; case 'hit100': return st.best?.v >= 100; case 'hit500': return st.best?.v >= 500; case 'rip100': return st.packs >= 100; case 'rip500': return st.packs >= 500; case 'era': return this.lv('swsh') || this.lv('ja'); case 'ten': return this.doneN() >= 10; case 'sets25': return this.doneN() >= 25; case 'master': return Object.keys(s.full).length; default: return this.lv(id); } }
+  quests() { const x = this.quest(); if (x && this.met(x.id)) { this.w.q++; this.s.cash = round(this.s.cash + x.pay); this.say('quest', { id: x.id, x: x.pay }); } while (this.news.length) { const [e, set] = this.news.shift(); if (e === 'open' || e === 'done') this.say(e, { k: set.key }); } }
+
+  // ---- what changed since the last look, for the others in a shared room
+  pack() { return JSON.parse(JSON.stringify(this.s)); }
+  since(all) {
+    const d = {}, put = (path, v) => { const j = JSON.stringify(v) ?? 'null'; if (this.last[path] !== j) { this.last[path] = j; if (!all) d[path] = v ?? null; } };
+    for (const k in this.s) if (k !== 'c' && k !== 'w') put(k, this.s[k]); for (const k in this.w) put('w.' + k, this.w[k]); for (const k of this.touched) if (!all) d['c.' + k] = this.s.c[k] || null; this.touched.clear(); return d;
+  }
+  apply(d) { for (const path in d) { const v = d[path]; if (path.startsWith('w.')) this.w[path.slice(2)] = v; else if (path.startsWith('c.')) { const k = path.slice(2); if (v) this.s.c[k] = v; else delete this.s.c[k]; const set = this.byKey.get(k); if (set) this.mark(set); this.sum.v = null; } else this.s[path] = v; } this.dirty = true; this.sum.v = null; this.tal = {}; this.done = {}; }
+}
+
+const num = (x, a, b) => { x = +x; if (!Number.isFinite(x)) throw new Error('number'); return clamp(x, a, b); };
+export const shipping = (g, fast) => fast ? 4.99 : 0;
+const ACTS = {
+  // items: [[product key, how many]], fast: today, for a price
+  order({ items, fast }) {
+    const l = [], w = this.w; let sum = 0, big = 0; for (const [k, n0] of (items || []).slice(0, 40)) { const p = this.prod.get(k), n = Math.floor(num(n0, 0, 200)); if (!p || !n || !this.open(p)) continue; l.push([k, n]); sum += n * this.price(p); big = Math.max(big, p.kind === 'case' || p.kind === 'display' ? 3 : p.kind === 'box' ? 2 : 1); } if (!l.length) return { no: 'none' }; const ship = shipping(this, fast); sum = round(sum + ship); if (!this.pay(sum)) return { no: 'cash' };
+    this.s.st.spent = round(this.s.st.spent + sum); this.bump('order'); const base = [0, 150, 270, 600][big] * (.85 + this.rnd() * .3) * .8 ** this.lv('ship'), first = w.n.order === 1; const p = this.parcel({ items: l, big }, first ? 35 : fast ? base * .3 : base); return { sum, t: p.t };
+  },
+  furn({ t }) { const f = FURN[t]; if (!f || (f.up && !this.lv(f.up))) return { no: 'none' }; if (!this.pay(f.cost)) return { no: 'cash' }; const p = this.parcel({ furn: t, big: f.size[1] > .9 || f.size[0] > 1.2 ? 3 : 2 }, 180 * .8 ** this.lv('ship')); return { t: p.t }; },
+  // ---- parcels
+  grab({ id }, by) { const p = this.w.parcels.find((x) => x.id === id); if (!p || p.at === 'way' || p.by && p.by !== by) return { no: 'gone' }; p.by = by; p.at = 'hand'; delete p.n; this.bump('grab'); return { p }; },
+  put({ id, x, z }, by) { const p = this.w.parcels.find((q) => q.id === id && q.by === by); if (!p) return { no: 'gone' }; delete p.by; p.at = 'room'; p.x = round(num(x, -13, 6)); p.z = round(num(z, -4, 9)); return {}; },
+  // Whoever leaves puts down what they carried
+  left(_, by) { for (const p of this.w.parcels) if (p.by === by) { delete p.by; p.at = 'porch'; p.n = this.porch(); } this.beds.delete(by); return {}; },
+  open({ id }, by) {
+    const w = this.w, i = w.parcels.findIndex((q) => q.id === id && (!q.by || q.by === by) && q.at !== 'way'); if (i < 0) return { no: 'gone' }; const [p] = w.parcels.splice(i, 1); this.bump('open');
+    if (p.furn) { w.loose[p.furn] = (w.loose[p.furn] || 0) + 1; return { furn: p.furn }; }
+    if (p.grade) { const out = []; for (const gid of p.grade) { const j = this.s.at.findIndex((x) => x.gid === gid); if (j >= 0) out.push(this.back(this.s.at.splice(j, 1)[0])); } return { slabs: out }; }
+    if (p.cards) { for (const [k, cid, v] of p.cards) w.pile.push([k, cid, v]); return { cards: p.cards }; }
+    for (const [k, n] of p.items) { const q = this.prod.get(k); if (!q) continue; if (q.kind === 'pack') this.addPacks(q.set, n, null, q.id); else this.s.stock[k] = (this.s.stock[k] || 0) + n; } return { items: p.items };
+  },
+  // ---- the desk
+  unpack({ key }) { const p = this.prod.get(key), r = p && this.unpack(key); if (!r) return { no: 'gone' }; if (!p.inner) this.front(p.set.key); return { inner: r.inner?.key || '', n: r.n }; },
+  rip({ k }, by) {
+    const set = this.byKey.get(k); if (!set || !this.s.packs.some((q) => q.k === k)) return { no: 'gone' }; if (!this.cards(set)) return { no: 'wait' }; this.front(k); const r = this.rip(); if (!r) return { no: 'wait' };
+    const cards = r.cards.map((x) => ({ id: x.c.id + (x.r ? 'r' : ''), v: round(x.v), nw: x.isNew })), b = cards.reduce((a, x) => x.v > a.v ? x : a); this.say('pull', { by, k, id: b.id, v: b.v, god: r.god || r.demi, rare: Math.max(...r.cards.map((x) => x.r ? 0 : RARE[x.c.k])) }); return { cards, tip: round(r.tip), big: r.big, more: r.more, god: r.god, demi: r.demi, value: round(r.value) };
+  },
+  // ---- binders
+  file({ k, id }) {
+    const w = this.w, i = w.pile.findIndex((x) => x[0] === k && x[1] === id), set = this.byKey.get(k); if (i < 0 || !set) return { no: 'gone' }; const [, , v] = w.pile.splice(i, 1)[0], book = this.s.c[k] = this.s.c[k] || {}, had = !!book[id]; let st = 0; if (this.lv('top') && v >= 8 && this.pay(.15)) st = 2; else if (this.lv('slv') && ((this.s.slv || 0) > 0 ? this.s.slv-- : this.pay(.02))) st = 1;
+    const before = this.progress(set), e = book[id] || (book[id] = [0, 0, 0, 0]); e[st]++; e[3] = v; this.mark(set); this.sum.v = null; this.bump('file'); this.check(set); const full = had ? 0 : this.finish(set), now = this.progress(set); for (const at of [.25, .5, .75]) if (before < at && now >= at) this.say('part', { k, n: at * 100 }); return { nw: !had, full };
+  },
+  // ---- selling
+  sell({ l }) {
+    let n = 0; const w = this.w; for (const { k, id, sid, n: many = 1 } of (l || []).slice(0, 500)) {
+      if (w.list.length >= 400) break; const wait = (v) => w.min + (25 + -Math.log(1 - this.rnd() * .97) * 110 * (v > 50 ? 1.7 : 1)) / (1 + .3 * this.lv('ads'));
+      if (sid) { const i = this.s.slabs.findIndex((x) => x.sid === sid); if (i < 0) continue; const [x] = this.s.slabs.splice(i, 1); this.mark(this.byKey.get(x.k)); this.sum.v = null; w.list.push({ k: x.k, id: x.id, g: x.g, v: round(x.v * this.rate()), slab: x, t: wait(x.v) }); n++; continue; }
+      for (let j = Math.floor(num(many, 0, 99)); j > 0 && this.free(k, id) > 0; j--) { const st = this.best(k, id), v = this.worthCard(k, id); this.drop1(k, id, st); w.list.push({ k, id, st, raw: v, v: round(Math.max(.01, v * COND[st] * this.rate())), t: wait(v) }); n++; }
+    } return { n };
+  },
+  unlist({ i, k, id }) { const w = this.w, x = w.list[i]; if (!x || x.k !== k || x.id !== id) return { no: 'gone' }; w.list.splice(i, 1); if (x.slab) { this.s.slabs.push(x.slab); this.mark(this.byKey.get(k)); } else { const b = this.s.c[k] = this.s.c[k] || {}, e = b[id] || (b[id] = [0, 0, 0, x.raw]); e[x.st]++; this.mark(this.byKey.get(k)); } this.sum.v = null; return {}; },
+  // Cheap doubles go to the card shop in one box
+  bulk({ max }) { const l = this.dupes(0, num(max, 0, 2)); let n = 0, v = 0; for (const x of l) for (let i = 0; i < x.n; i++) { v += x.v * .45; n++; this.drop1(x.k, x.id); } if (!n) return { no: 'none' }; this.w.out.push({ bulk: n, v: round(Math.max(.01, v)) }); return { n, v: round(v) }; },
+  // Everything that is ready to go, into the mailbox
+  ship() { const w = this.w; let v = 0, n = 0; for (const x of w.out.splice(0)) { n++; if (x.gid) { const y = this.s.at.find((q) => q.gid === x.gid); if (y) y.t = w.min + this.time() * (.9 + .2 * this.rnd()); } else v += x.v; } if (!n) return { no: 'none' }; this.s.cash = round(this.s.cash + v); this.s.st.sold = round(this.s.st.sold + v); this.bump('ship'); return { v: round(v), n }; },
+  grade({ k, id }) { const set = this.byKey.get(k), v = this.worthCard(k, id); if (!set || !this.lv('grade') || this.free(k, id) < 1) return { no: 'none' }; if (this.s.at.length >= this.slots()) return { no: 'full' }; const fee = this.fee(v, set, id); if (!this.pay(fee)) return { no: 'cash' }; const c = this.card(k, id); this.drop1(k, id); const gid = this.id(); this.s.at.push({ gid, k, id, v, n: c?.c.n || '', t: 1e12 }); this.w.out.push({ gid, k, id, v: 0 }); return { fee }; },
+  single({ l }) { if (!this.lv('single')) return { no: 'none' }; const cards = []; let sum = 0; for (const { k, id } of (l || []).slice(0, 100)) { const c = this.card(k, id); if (!c || !this.setOpen(c.set)) continue; const p = this.buyPrice(c.set, c.c, c.r); if (sum + p > this.s.cash) break; sum += p; cards.push([k, id, round(this.worth(c.set, c.c, c.r))]); } if (!cards.length) return { no: 'cash' }; this.pay(round(sum)); this.parcel({ cards, big: 0 }, 200 * .8 ** this.lv('ship')); return { n: cards.length, sum: round(sum) }; },
+  // ---- the room
+  place({ t, x, y, z, r }) { const w = this.w; if (!FURN[t] || !w.loose[t]) return { no: 'none' }; if (!--w.loose[t]) delete w.loose[t]; const f = { id: this.id(), t, x: round(num(x, -13, 5)), y: round(num(y, 0, 3)), z: round(num(z, -4, 4)), r: num(r, -99, 99), s: [] }; w.furn.push(f); this.bump('furn'); return { id: f.id }; },
+  store({ id }) { const w = this.w, i = w.furn.findIndex((f) => f.id === id); if (i < 0) return { no: 'gone' }; const f = w.furn[i]; (f.s || []).forEach((x, n) => x && ACTS.unshow.call(this, { id, n })); if (f.q) this.addPacks(this.byKey.get(f.k), f.q); w.furn.splice(i, 1); w.loose[f.t] = (w.loose[f.t] || 0) + 1; return { t: f.t }; },
+  show({ id, n, k, cid, sid, key }) {
+    const f = this.w.furn.find((q) => q.id === id), d = f && FURN[f.t]; n = Math.floor(num(n, 0, 99)); if (!d?.slots || n >= d.slots || f.s[n]) return { no: 'full' }; let x; if (key) { if (!this.s.stock[key]) return { no: 'gone' }; if (!--this.s.stock[key]) delete this.s.stock[key]; x = { t: 'prod', key }; } else if (sid) { const i = this.s.slabs.findIndex((q) => q.sid === sid); if (i < 0) return { no: 'gone' }; x = { ...this.s.slabs.splice(i, 1)[0], t: 'slab' }; this.sum.v = null; } else { if (this.free(k, cid) < 1) return { no: 'gone' }; x = { t: 'card', k, id: cid }; }
+    while (f.s.length < n) f.s.push(null); f.s[n] = x; this.bump('show'); return {};
+  },
+  unshow({ id, n }) { const f = this.w.furn.find((q) => q.id === id), x = f?.s[n]; if (!x) return { no: 'gone' }; f.s[n] = null; if (x.t === 'prod') this.s.stock[x.key] = (this.s.stock[x.key] || 0) + 1; else if (x.t === 'slab') { const { t, ...slab } = x; void t; this.s.slabs.push(slab); this.sum.v = null; } return {}; },
+  feed({ id, k }) { const f = this.w.furn.find((q) => q.id === id && q.t === 'mach'), q = this.s.packs.find((x) => x.k === k); if (!f || !q) return { no: 'none' }; if (f.q && f.k !== k) return { no: 'other' }; const n = Math.min(q.n, 36 - (f.q || 0)); if (n < 1) return { no: 'full' }; f.k = k; f.q = (f.q || 0) + n; q.n -= n; if (q.h) q.h.splice(0, n); if (!q.n) this.s.packs.splice(this.s.packs.indexOf(q), 1); return { n }; },
+  paint({ wall }) { this.w.wall = Math.floor(num(wall, 0, 7)); return {}; },
+  lamp() { this.w.lamp = this.w.lamp ? 0 : 1; return {}; },
+  up({ id }) { return Tree.by[id] && this.upgrade(id) ? {} : { no: 'cash' }; },
+  bed({ on }, by) { if (!on) { this.beds.delete(by); return {}; } if (!this.canSleep()) return { no: 'early' }; this.beds.add(by); if (this.beds.size >= this.players) { this.sleep(); return { slept: 1 }; } return { wait: this.players - this.beds.size }; },
+};

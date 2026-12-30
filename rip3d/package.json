@@ -1,0 +1,58 @@
+{
+  "name": "rip-room-3d",
+  "productName": "Rip Room 3D",
+  "version": "0.1.0",
+  "description": "Your own card room: order real sealed products, fetch the parcel, rip the packs and fill a binder for every set.",
+  "author": "Mister Pickle Studios",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/rules.mjs && python3 test/play.py",
+    "start": "npm run build && electron .",
+    "windows": "npm run build && electron-builder --win --publish never",
+    "linux": "npm run build && electron-builder --linux --publish never"
+  },
+  "build": {
+    "appId": "com.misterpicklestudios.riproom3d",
+    "copyright": "Mister Pickle Studios",
+    "files": [
+      "main.cjs",
+      "dist/**/*",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "en-US",
+      "nl"
+    ],
+    "directories": {
+      "output": "out",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "artifactName": "Rip-Room-3D-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Rip Room 3D"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "build/icon.png",
+      "category": "Game",
+      "artifactName": "Rip-Room-3D.AppImage"
+    }
+  },
+  "devDependencies": {
+    "electron": "^39.8.10",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "peer": "^1.0.2",
+    "peerjs": "^1.5.5",
+    "three": "^0.188.0"
+  }
+}

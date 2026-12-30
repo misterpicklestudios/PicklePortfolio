@@ -1,0 +1,51 @@
+name: Rip Room 3D
+# Plays the game with the real photos, makes the Windows installer, and on main puts it in the release "rip3d"
+on: { push: { branches: [main, rip3d], paths: ['rip3d/**', '.github/workflows/rip3d.yml'] }, workflow_dispatch: {} }
+permissions: { contents: write }
+concurrency: { group: 'rip3d-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults: { run: { working-directory: rip3d } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && node build.mjs && node test/rules.mjs
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: mkdir -p shots && python3 test/two.py shots && python3 test/play.py shots real
+      - if: github.ref != 'refs/heads/main'
+        run: python3 test/look.py shots real
+      - if: always() && github.ref != 'refs/heads/main'
+        run: |
+          cd shots && ls -la && git init -q -b rip3d-shots && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" rip3d-shots
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults: { run: { working-directory: rip3d, shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm run windows && ls -la out
+      # Install it like a player would, start it, and look whether the game comes up
+      - run: |
+          ./out/Rip-Room-3D-Setup.exe //S && sleep 25 && ls "$LOCALAPPDATA/Programs" && node test/installed.mjs "$LOCALAPPDATA/Programs/rip-room-3d/Rip Room 3D.exe"
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: rip3d/out/Rip-Room-3D-Setup.exe, retention-days: 3 }
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [play, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: windows }
+      - run: |
+          v=$(node -p "require('./rip3d/package.json').version")
+          gh release view rip3d >/dev/null 2>&1 || gh release create rip3d --latest=false -t "Rip Room 3D" -n "x"
+          gh release edit rip3d -t "Rip Room 3D $v" -n "Download **Rip-Room-3D-Setup.exe** for Windows 10 or 11 and open it. Windows may say that it does not know the maker: choose More info, then Run anyway. A free fan game by Mister Pickle Studios, not made or approved by Nintendo or The Pokémon Company."
+          gh release upload rip3d Rip-Room-3D-Setup.exe --clobber
+        env: { GH_TOKEN: '${{ github.token }}' }

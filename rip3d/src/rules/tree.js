@@ -1,0 +1,52 @@
+// The upgrades of the 3D game. Prices are meant for someone who rips by hand, so everything grows slowly.
+// [id, group, needs, levels, first price, price growth, [English, Dutch], [what it does, in both], [era, finished sets]]
+(function (root) {
+  'use strict';
+  const T = [
+    ['cam', 'stream', [], 8, 30, 1.65, ['Overhead camera', 'Camera boven het bureau'], ['+15% new fans per pack', '+15% nieuwe fans per pakje']],
+    ['light', 'stream', ['cam'], 8, 45, 1.7, ['Ring light', 'Ringlamp'], ['Viewers pay 4% more of what a pack costs', 'Kijkers betalen 4% meer van wat een pakje kost']],
+    ['mic', 'stream', ['cam'], 8, 60, 1.7, ['Better microphone', 'Betere microfoon'], ['Viewers pay 4% more of what a pack costs', 'Kijkers betalen 4% meer van wat een pakje kost']],
+    ['clip', 'stream', ['light'], 6, 140, 1.9, ['Clip editor', 'Clips van je hits'], ['Hits bring 25% more fans', 'Hits brengen 25% meer fans']],
+    ['whale', 'stream', ['mic'], 5, 220, 2, ['Big tippers', 'Gulle kijkers'], ['0.4% chance that a pack gets you ten times the tips', '0,4% kans dat een pakje je tien keer zoveel fooi geeft']],
+
+    ['work', 'life', [], 6, 90, 2, ['Promotion at work', 'Promotie op je werk'], ['Your pay every morning grows by $8', 'Je loon elke ochtend stijgt met $8']],
+    ['hands', 'life', [], 6, 35, 1.8, ['Quick fingers', 'Vlugge vingers'], ['Cards go into the binder 25% faster', 'Kaarten gaan 25% sneller in de map']],
+    ['ship', 'life', [], 4, 60, 2.1, ['Courier contract', 'Contract met de koerier'], ['Parcels arrive 20% sooner', 'Pakjes komen 20% sneller aan']],
+    ['room', 'life', ['work'], 1, 1000, 1, ['Second room', 'Tweede kamer'], ['Breaks through the wall: a whole extra room for your collection', 'Breekt de muur door: een hele extra kamer voor je verzameling']],
+    ['arip', 'life', ['room'], 1, 2500, 1, ['Pack machine', 'Pakjesmachine'], ['Unlocks a machine for your room that opens the packs you put in it', 'Speelt een machine voor je kamer vrij die de pakjes opent die je erin legt']],
+
+    ['tins', 'supply', [], 1, 45, 1, ['Shop account', 'Klant bij de winkel'], ['Blisters, tins and bundles', 'Blisters, tins en bundles']],
+    ['etb', 'supply', ['tins'], 1, 130, 1, ['Loyalty card', 'Klantenkaart'], ['Elite Trainer Boxes, collections and UPCs', 'Elite Trainer Boxes, collecties en UPC’s']],
+    ['box', 'supply', ['etb'], 1, 380, 1, ['Pre-orders', 'Voorbestellen'], ['Booster boxes', 'Boosterdozen']],
+    ['case', 'supply', ['box'], 1, 4000, 1, ['Loading dock', 'Laadkade'], ['Displays and sealed cases', 'Displays en verzegelde cases']],
+    ['whole', 'supply', ['etb'], 8, 220, 1.9, ['Distributor deal', 'Prijs van de verdeler'], ['Everything sealed 3% cheaper', 'Alles wat verzegeld is 3% goedkoper']],
+    ['extra', 'supply', ['whole'], 5, 500, 2, ['Two stuck together', 'Twee aan elkaar'], ['1% chance that a free pack sticks to the one you open', '1% kans dat er een gratis pakje aan je pakje kleeft']],
+
+    ['slv', 'care', [], 1, 20, 1, ['Penny sleeves', 'Hoesjes'], ['Every card you file gets a sleeve for 2 cents: it sells for 92% of its value, not 80%', 'Elke kaart die je opbergt krijgt een hoesje van 2 cent: ze brengt 92% op, geen 80%']],
+    ['top', 'care', ['slv'], 1, 70, 1, ['Toploaders', 'Toploaders'], ['Cards of $8 or more get a toploader for 15 cents: full value, and ready for grading', 'Kaarten vanaf $8 krijgen een toploader van 15 cent: volle waarde, en klaar voor grading']],
+    ['grade', 'care', ['top'], 1, 300, 1, ['Grading account', 'Account bij een grader'], ['Post cards to the grader: a 10 is worth far more, a 7 less', 'Stuur kaarten naar de grader: een 10 is veel meer waard, een 7 minder']],
+    ['eye', 'care', ['grade'], 5, 500, 2, ['Loupe and centering tool', 'Loep en centreermal'], ['Better at spotting a 10: 10% more of them', 'Je herkent een 10 beter: 10% meer tienen']],
+    ['gslot', 'care', ['grade'], 4, 600, 2, ['Bigger submissions', 'Grotere zendingen'], ['5 more cards at the grader at once', '5 kaarten meer tegelijk bij de grader']],
+    ['gfast', 'care', ['grade'], 4, 450, 2, ['Express service', 'Snelle service'], ['Grading is 25% quicker', 'Graden gaat 25% sneller']],
+
+    ['store', 'sell', [], 6, 55, 1.9, ['Online store', 'Webwinkel'], ['Cards sell for 2% more of their value', 'Kaarten brengen 2% meer van hun waarde op']],
+    ['ads', 'sell', ['store'], 5, 75, 1.9, ['Better listings', 'Betere zoekertjes'], ['Buyers show up 30% sooner', 'Kopers komen 30% sneller']],
+    ['single', 'sell', ['store'], 1, 600, 1, ['Singles market', 'Losse kaarten kopen'], ['Order the cards you miss, for 125% of their price', 'Bestel de kaarten die je mist, voor 125% van de prijs']],
+    ['sdeal', 'sell', ['single'], 5, 700, 2, ['Trade nights', 'Ruilavonden'], ['Missing cards cost 5% less', 'Ontbrekende kaarten kosten 5% minder']],
+
+    ['scout', 'era', [], 5, 110, 2.1, ['Set guide', 'Setgids'], ['The goals that open the next sets get 6% smaller', 'De doelen die de volgende sets openen worden 6% kleiner']],
+    ['swsh', 'era', ['tins'], 1, 240, 1, ['Sword & Shield, 2020', 'Sword & Shield, 2020'], ['Sets from 2020 to 2023', 'Sets van 2020 tot 2023'], ['sv', 3]],
+    ['sm', 'era', ['swsh'], 1, 1200, 1, ['Sun & Moon, 2017', 'Sun & Moon, 2017'], ['Sets from 2017 to 2019', 'Sets van 2017 tot 2019'], ['swsh', 3]],
+    ['xy', 'era', ['sm'], 1, 3500, 1, ['XY, 2014', 'XY, 2014'], ['Sets from 2014 to 2016', 'Sets van 2014 tot 2016'], ['sm', 3]],
+    ['bw', 'era', ['xy'], 1, 8000, 1, ['Black & White, 2011', 'Black & White, 2011'], ['Sets from 2011 to 2013', 'Sets van 2011 tot 2013'], ['xy', 3]],
+    ['dp', 'era', ['bw'], 1, 16e3, 1, ['Diamond & Pearl, 2007', 'Diamond & Pearl, 2007'], ['Sets from 2007 to 2011, HeartGold too', 'Sets van 2007 tot 2011, ook HeartGold'], ['bw', 3]],
+    ['ex', 'era', ['dp'], 1, 32e3, 1, ['EX, 2003', 'EX, 2003'], ['Sets from 2003 to 2007', 'Sets van 2003 tot 2007'], ['dp', 3]],
+    ['wotc', 'era', ['ex'], 1, 6e4, 1, ['Base Set, 1999', 'Base Set, 1999'], ['Where it all began: 1999 to 2003', 'Waar het begon: 1999 tot 2003'], ['ex', 3]],
+    ['ja', 'era', ['tins'], 1, 200, 1, ['Import from Japan', 'Import uit Japan'], ['Japanese packs and boxes, with their box guarantees', 'Japanse pakjes en dozen, met wat er zeker in een doos zit'], ['', 3]],
+    ['ko', 'era', ['ja'], 1, 700, 1, ['Import from Korea', 'Import uit Korea'], ['Korean packs and boxes', 'Koreaanse pakjes en dozen'], ['', 6]],
+    ['zh', 'era', ['ko'], 1, 1400, 1, ['Import from China', 'Import uit China'], ['Packs and boxes from Taiwan and from the mainland', 'Pakjes en dozen uit Taiwan en van het vasteland'], ['', 10]],
+  ].map(([id, branch, need, max, cost, grow, name, does, sets]) => ({ id, branch, need, max, cost, grow, name, does, sets }));
+  const BRANCH = { life: ['You and your room', 'Jij en je kamer', '#19a08a'], supply: ['Supply', 'Aanvoer', '#f0a020'], era: ['Eras and imports', 'Tijdperken en import', '#3b8fe0'], stream: ['Stream', 'Stream', '#f0523d'], sell: ['Selling', 'Verkopen', '#a066e0'], care: ['Protection and grading', 'Bescherming en grading', '#6bb12f'] };
+  const O = { T, BRANCH, by: Object.fromEntries(T.map((u) => [u.id, u])) };
+  if (typeof module !== 'undefined') module.exports = O; else root.Tree = O;
+})(globalThis);
