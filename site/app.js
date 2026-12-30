@@ -1,9 +1,9 @@
 (function () {
   'use strict';
   const T = {
-    en: { tell: 'Found a bug or have an idea?', by: { discord: 'Tell it on Discord', mail: 'Send a mail' }, about: 'About', made: 'How it was made', why: 'Why I made it', hard: 'What was hard', fix: 'How I solved it', built: 'Built with', counts: 'Visits are counted with GoatCounter, without cookies and without following you.', board: 'Progress', newsT: 'Fresh from the jar', newsP: 'What came out last, newest first.', out: 'Just out', upd: 'Last update:', fresh: 'New', play: 'Play clip', pause: 'Pause clip', mailT: 'Keep in touch', mailP: 'Found a bug, have an idea, or want to know what comes next?', jar: 'Mystery jar', tabHome: 'Home', tabNews: 'News', all: 'All news', back: 'All', latest: 'Just out of the jar', things: (n) => `${n} ${n === 1 ? 'project' : 'projects'}`, title: 'Mister Pickle Studios: games and handy apps', lead: 'Small games and handy apps, kept fresh in brine. Pick a shelf and try a piece of each one.', soon: 'Download coming soon', other: 'Nederlands', shot: 'Show photo:', big: 'Enlarge photo:', close: 'Close', poke: 'Mister Pickle, tap to make him jump', contents: (n) => `Contents: ${n} projects`, inside: 'What’s in it', nav: 'Projects', taste: 'Try it here', hello: ['Hello! Mind the brine.', 'Again! Again!', 'I am a professional.', 'You found the good jar.'],
+    en: { tell: 'Found a bug or have an idea?', by: { discord: 'Tell it on Discord', mail: 'Send a mail' }, about: 'About', made: 'How it was made', why: 'Why I made it', hard: 'What was hard', fix: 'How I solved it', built: 'Built with', counts: 'Visits are counted with GoatCounter, without cookies and without following you.', board: 'Progress', newsT: 'Fresh from the jar', newsP: 'What came out last, newest first.', out: 'Just out', upd: 'Last update:', fresh: 'New', play: 'Play clip', pause: 'Pause clip', mailT: 'Keep in touch', mailP: 'Found a bug, have an idea, or want to know what comes next?', jar: 'Mystery jar', tabHome: 'Home', tabNews: 'News', tabBoard: 'Progress', older: 'Show older news', enter: 'Come in', all: 'All news', back: 'All', latest: 'Just out of the jar', things: (n) => `${n} ${n === 1 ? 'project' : 'projects'}`, title: 'Mister Pickle Studios: games and handy apps', lead: 'Small games and handy apps, kept fresh in brine. Pick a shelf and try a piece of each one.', soon: 'Download coming soon', other: 'Nederlands', shot: 'Show photo:', big: 'Enlarge photo:', close: 'Close', poke: 'Mister Pickle, tap to make him jump', contents: (n) => `Contents: ${n} projects`, inside: 'What’s in it', nav: 'Projects', taste: 'Try it here', hello: ['Hello! Mind the brine.', 'Again! Again!', 'I am a professional.', 'You found the good jar.'],
       endT: 'More is still pickling', end: 'New projects land on this shelf when they are ready. Almost everything here is free.', up: 'Back to the jar', foot: 'Pokémon, Nintendo, Roblox, Spotify, Discord and Windows are trademarks of their owners and are not affiliated with Mister Pickle Studios.' },
-    nl: { tell: 'Een bug gevonden of een idee?', by: { discord: 'Zeg het op Discord', mail: 'Stuur een mail' }, about: 'Over', made: 'Hoe het gemaakt is', why: 'Waarom ik het maakte', hard: 'Wat moeilijk was', fix: 'Hoe ik het oploste', built: 'Gebouwd met', counts: 'Bezoeken worden geteld met GoatCounter, zonder cookies en zonder je te volgen.', board: 'Voortgang', newsT: 'Vers uit de pot', newsP: 'Wat er het laatst uitkwam, het nieuwste eerst.', out: 'Net uit', upd: 'Laatste update:', fresh: 'Nieuw', play: 'Speel filmpje', pause: 'Pauzeer filmpje', mailT: 'Blijf op de hoogte', mailP: 'Een bug gevonden, een idee, of benieuwd wat er nog komt?', jar: 'Geheime pot', tabHome: 'Home', tabNews: 'Nieuws', all: 'Al het nieuws', back: 'Alle', latest: 'Net uit de pot', things: (n) => `${n} ${n === 1 ? 'project' : 'projecten'}`, title: 'Mister Pickle Studios: games en handige apps', lead: 'Kleine games en handige apps, vers gehouden in pekel. Kies een plank en proef van elk een stukje.', soon: 'Download volgt binnenkort', other: 'English', shot: 'Toon foto:', big: 'Vergroot foto:', close: 'Sluiten', poke: 'Mister Pickle, tik om hem te laten springen', contents: (n) => `Inhoud: ${n} projecten`, inside: 'Wat zit erin', nav: 'Projecten', taste: 'Probeer het hier', hello: ['Hallo! Let op de pekel.', 'Nog eens! Nog eens!', 'Ik ben een professional.', 'Je hebt de goede pot gevonden.'],
+    nl: { tell: 'Een bug gevonden of een idee?', by: { discord: 'Zeg het op Discord', mail: 'Stuur een mail' }, about: 'Over', made: 'Hoe het gemaakt is', why: 'Waarom ik het maakte', hard: 'Wat moeilijk was', fix: 'Hoe ik het oploste', built: 'Gebouwd met', counts: 'Bezoeken worden geteld met GoatCounter, zonder cookies en zonder je te volgen.', board: 'Voortgang', newsT: 'Vers uit de pot', newsP: 'Wat er het laatst uitkwam, het nieuwste eerst.', out: 'Net uit', upd: 'Laatste update:', fresh: 'Nieuw', play: 'Speel filmpje', pause: 'Pauzeer filmpje', mailT: 'Blijf op de hoogte', mailP: 'Een bug gevonden, een idee, of benieuwd wat er nog komt?', jar: 'Geheime pot', tabHome: 'Home', tabNews: 'Nieuws', tabBoard: 'Voortgang', older: 'Toon ouder nieuws', enter: 'Kom binnen', all: 'Al het nieuws', back: 'Alle', latest: 'Net uit de pot', things: (n) => `${n} ${n === 1 ? 'project' : 'projecten'}`, title: 'Mister Pickle Studios: games en handige apps', lead: 'Kleine games en handige apps, vers gehouden in pekel. Kies een plank en proef van elk een stukje.', soon: 'Download volgt binnenkort', other: 'English', shot: 'Toon foto:', big: 'Vergroot foto:', close: 'Sluiten', poke: 'Mister Pickle, tik om hem te laten springen', contents: (n) => `Inhoud: ${n} projecten`, inside: 'Wat zit erin', nav: 'Projecten', taste: 'Probeer het hier', hello: ['Hallo! Let op de pekel.', 'Nog eens! Nog eens!', 'Ik ben een professional.', 'Je hebt de goede pot gevonden.'],
       endT: 'Er ligt nog meer in te maken', end: 'Nieuwe projecten komen op deze plank zodra ze klaar zijn. Bijna alles hier is gratis.', up: 'Terug naar de pot', foot: 'Pokémon, Nintendo, Roblox, Spotify, Discord en Windows zijn merken van hun eigenaars en horen niet bij Mister Pickle Studios.' },
   };
   const $ = (s) => document.querySelector(s);
@@ -102,10 +102,11 @@
   const tint = (id) => PROJECTS.find((p) => p.id === id)?.band || (id === 'game' ? '#d8412f' : '#5f9e2f');
   const jarOf = (n, i) => h('li', { class: 'njar', style: `--c:${tint(n.on)};--i:${i}` }, h('a', { href: n.url },
     h('span', { class: 'top', 'aria-hidden': 'true' }), h('span', { class: 'ntag' }, h('span', { class: 'when' }, time(n), Date.now() - new Date(n.at) < 3 * 864e5 && h('b', {}, T[lang].fresh)), h('strong', {}, n[lang][0]), h('span', {}, n[lang][1])), h('i', { 'aria-hidden': 'true' }), h('i', { 'aria-hidden': 'true' }), h('i', { 'aria-hidden': 'true' })));
+  let more = false;
   function news() {
     const t = T[lang], top = NEWS.find((n) => n.big) || NEWS[0], f = $('#fresh');
     f.href = top.url; f.replaceChildren(h('b', {}, t.out), h('span', {}, top[lang][0]), time(top));
-    $('#news .fill').replaceChildren(h('div', { class: 'news-in' }, h('h1', {}, t.newsT), h('p', {}, t.newsP), h('ol', { class: 'newsrow', tabindex: '0', 'aria-label': t.newsT }, ...NEWS.map(jarOf))));
+    $('#news .fill').replaceChildren(h('div', { class: 'news-in' }, h('h1', {}, t.newsT), h('p', {}, t.newsP), h('ol', { class: 'newsrow', 'aria-label': t.newsT }, ...NEWS.slice(0, more ? NEWS.length : 8).map(jarOf)), !more && NEWS.length > 8 && h('button', { type: 'button', class: 'btn older', onclick: () => { more = true; news(); } }, t.older)));
     // The front page shows one jar per project, three at most
     const some = NEWS.filter((n, i) => NEWS.findIndex((m) => m.url === n.url) === i).slice(0, 3);
     $('#latest .fill').replaceChildren(drip('#14213d', 3), h('div', { class: 'news-in' }, h('div', { class: 'row' }, h('h2', {}, t.latest), h('a', { href: '#news' }, t.all)), h('ol', { class: 'newsrow' }, ...some.map(jarOf))));
@@ -113,9 +114,17 @@
   // ---- the shelves: one tab per kind ----
   const thing = (id) => ({ url: '#' + id, ...EXTRAS[id], ...PROJECTS.find((p) => p.id === id), ...TILES[id], id }), TOTAL = new Set(SHELVES.flatMap((s) => s.items)).size;
   const shelfOf = (id) => SHELVES.find((s) => s.items.includes(id));
+  // The street: one shop per kind, with its own world behind the glass
   function doors() {
     const t = T[lang];
-    $('#doors .fill').replaceChildren(h('div', { class: 'doors' }, ...SHELVES.map((s) => { const peek = h('span', { class: 'dpeek', 'aria-hidden': 'true' }); place(peek, 'peek-' + s.peek); const body = h('span', { class: 'dbody' }), a = h('a', { class: 'door', href: '#' + s.id, style: `--band:${s.band}` }, peek, body); live(body, s.id === 'software' ? 'display' : s.id); body.append(h('span', { class: 'dtext' }, h('strong', {}, s[lang][0]), h('span', {}, s[lang][1]), h('small', {}, s.items.map((i) => thing(i).name).join(', ')))); return a; })));
+    $('#doors .fill').replaceChildren(h('div', { class: 'street' }, ...SHELVES.map((s, i) => {
+      const glass = h('span', { class: 'glass' }), who = h('span', { class: 'keeper', 'aria-hidden': 'true' }); place(who, 'peek-' + s.peek); live(glass, s.id === 'software' ? 'display' : s.id);
+      return h('a', { class: `shop s${i}`, href: '#' + s.id, style: `--band:${s.band};--lit:${s.tab}` },
+        h('span', { class: 'roof', 'aria-hidden': 'true' }), h('span', { class: 'attic', 'aria-hidden': 'true' }, ...[0, 1, 2].map(() => h('i', {}))),
+        h('span', { class: 'sign' }, h('strong', {}, s[lang][0])), h('span', { class: 'awn', 'aria-hidden': 'true' }),
+        h('span', { class: 'front' }, glass, h('span', { class: 'entry', 'aria-hidden': 'true' }, who, h('b', {}, t.enter))),
+        h('span', { class: 'plaque' }, h('span', {}, s[lang][1]), h('small', {}, s.items.map((x) => thing(x).name).join(', '))));
+    })));
   }
   function premium() {
     const p = PREMIUM[lang], buy = (x, q, cls) => h('a', { class: 'btn ' + cls, href: `${PREMIUM.url}?wanted=true&${q}=true` }, h('span', {}, x[0]), h('small', {}, `${x[1]} (${x[2]})`));
@@ -128,27 +137,32 @@
   const clear = () => { loose.forEach((el) => { watch.unobserve(el); running.delete(el); }); loose.clear(); };
   // Letters that hop when you come in or touch them; read out as one word
   const hop = (word) => { const e = h('h1', { 'aria-label': word, class: 'hop' }); e.append(...[...word].map((c, i) => h('span', { 'aria-hidden': 'true', style: `--i:${i}` }, c === ' ' ? '\u00a0' : c))); return e; };
-  function card(id, i) {
-    const p = thing(id), t = T[lang], pct = BOARD.share(id), news1 = NEWS.find((n) => n.on === id || (id === 'rip' && n.url === 'rip/')); let art;
-    if (p.film) { art = h('video', { src: `clips/${p.film}.mp4`, poster: `clips/${p.film}.webp`, loop: '', playsinline: '', preload: 'none', 'aria-hidden': 'true', tabindex: '-1' }); art.muted = true; seen.observe(art); } else art = h('img', { src: `img/${p.img}.webp`, alt: '', decoding: 'async' });
-    const peek = h('span', { class: 'cpeek', 'aria-hidden': 'true' }); place(peek, PROJECTS.some((x) => x.id === id) ? 'peek-' + id : 'mascot');
-    const a = h('a', { class: 'pcard' + (p.pan ? ' pan' : ''), href: p.url, style: `--band:${p.band};--on:${p.ink};--i:${i}` + (p.pos ? `;--pos:${p.pos}` : '') }, peek, h('span', { class: 'cin' }, h('span', { class: 'art' }, art), h('span', { class: 'ctext' }, h('strong', {}, p.name), h('span', {}, p[lang]), h('span', { class: 'cfoot' }, news1 && h('small', {}, t.upd + ' ', time(news1)), pct !== null && h('span', { class: 'cbar', role: 'img', 'aria-label': `${t.board}: ${pct}%` }, h('i', { style: `width:${pct}%` }), h('b', {}, pct + '%'))))));
-    // Tiles lean towards the pointer
-    a.addEventListener('pointermove', (e) => { if (calm.matches || e.pointerType !== 'mouse') return; const q = a.getBoundingClientRect(), u = (e.clientX - q.left) / q.width - .5, v = (e.clientY - q.top) / q.height - .5; a.style.setProperty('--rx', (-v * 9).toFixed(2) + 'deg'); a.style.setProperty('--ry', (u * 11).toFixed(2) + 'deg'); a.style.setProperty('--gx', (u * 100 + 50).toFixed(0) + '%'); a.style.setProperty('--gy', (v * 100 + 50).toFixed(0) + '%'); });
-    a.addEventListener('pointerleave', () => { a.style.setProperty('--rx', '0deg'); a.style.setProperty('--ry', '0deg'); });
-    return h('li', {}, a);
+  function screen(p) {
+    if (!p.film) return h('img', { src: `img/${p.img}.webp`, alt: '', decoding: 'async' });
+    const v = h('video', { src: `clips/${p.film}.mp4`, poster: `clips/${p.film}.webp`, loop: '', playsinline: '', preload: 'none', 'aria-hidden': 'true', tabindex: '-1' }); v.muted = true; seen.observe(v); return v;
   }
+  const when = (id) => { const n = NEWS.find((x) => x.on === id || (id === 'rip' && x.url === 'rip/')); return n && h('small', {}, T[lang].upd + ' ', time(n)); };
+  const look3 = (p, i) => `--band:${p.band};--on:${p.ink};--i:${i}` + (p.pos ? `;--pos:${p.pos}` : '');
+  const bits = (cls, n = 1) => Array.from({ length: n }, () => h('i', { class: cls }));
+  const TILE = {
+    // An arcade machine per game
+    games: (id, i) => { const p = thing(id); return h('li', {}, h('a', { class: 'pcard cab' + (p.pan ? ' pan' : ''), href: p.url, style: look3(p, i) },
+      h('span', { class: 'marquee' }, h('strong', {}, p.name)), h('span', { class: 'bezel' }, h('span', { class: 'art' }, screen(p))),
+      h('span', { class: 'panel2', 'aria-hidden': 'true' }, h('i', { class: 'stick' }), ...bits('kn', 4)),
+      h('span', { class: 'belly' }, h('span', {}, p[lang]), when(id), h('span', { class: 'slots', 'aria-hidden': 'true' }, ...bits('slot', 2))))); },
+    // A pocket in the binder per app
+    pokemon: (id, i) => { const p = thing(id); return h('li', {}, h('a', { class: 'pcard pocket' + (p.pan ? ' pan' : ''), href: p.url, style: look3(p, i) },
+      h('span', { class: 'sheet' }, h('strong', {}, p.name), h('span', { class: 'art' }, screen(p)), h('span', { class: 'ctext' }, h('span', {}, p[lang]), when(id))), h('span', { class: 'sleeve2', 'aria-hidden': 'true' }))); },
+  };
   function shelfPages() {
     $('#shelfpage').querySelectorAll('video').forEach((v) => seen.unobserve(v));
     $('#shelfpage').replaceChildren(...SHELVES.filter((s) => s.items.length > 1).map((s) => {
-      let n = 0; const buddy = h('button', { type: 'button', class: 'sbuddy', 'aria-label': 'Mister Pickle', onclick: () => { buddy.classList.remove('jump'); void buddy.offsetWidth; buddy.classList.add('jump'); speak(buddy, s[lang][2][n++ % 3]); } }); place(buddy, 'peek-' + s.peek);
-      const el = h('section', { class: 'spagewrap', style: `--band:${s.band}` }, h('div', { class: 'spage' }, h('div', { class: 'shead' }, h('div', {}, hop(s[lang][0]), h('p', {}, s[lang][1])), buddy), h('ul', { class: 'pcards' }, ...s.items.map(card)))); el.dataset.shelf = s.id; el.hidden = true; return live(el, s.id);
+      const el = h('section', { class: 'spagewrap in-' + s.id, style: `--band:${s.band}` }, h('div', { class: 'spage' }, h('div', { class: 'shead' }, hop(s[lang][0]), h('p', {}, s[lang][1])), h('ul', { class: 'pcards' }, ...s.items.map(TILE[s.id])))); el.dataset.shelf = s.id; el.hidden = true; return live(el, s.id);
     }));
   }
-  function shelfBars() { document.querySelectorAll('.spagewrap .pcards').forEach((u) => { const s = SHELVES.find((x) => x.id === u.closest('.spagewrap').dataset.shelf); if (!u.querySelector('.cbar')) u.replaceChildren(...s.items.map(card)); }); }
   // The brine runs off the page when you open another tab
   function wipe(c) { const w = $('#wipe'); if (calm.matches || !w) return; w.replaceChildren(drip(c, 4)); w.style.setProperty('--c', c); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); }
-  const ICONS = { top: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z', games: 'M7 8h10a4 4 0 0 1 4 4.500 4 4 0 0 1-7 3h-4a4 4 0 0 1-7-3A4 4 0 0 1 7 8zM8 10.500v3M6.500 12h3M16 11v.01M18 13v.01', pokemon: 'M9 4h10v14H9zM9 7 4 8.500 7.500 21l6-1.700M12 8h4v4h-4z', software: 'M3 5h18v11H3zM9 20h6M12 16v4', news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-3 2M7.500 9h6M7.500 12.500h6M7.500 16h4' };
+  const ICONS = { top: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z', games: 'M7 8h10a4 4 0 0 1 4 4.500 4 4 0 0 1-7 3h-4a4 4 0 0 1-7-3A4 4 0 0 1 7 8zM8 10.500v3M6.500 12h3M16 11v.01M18 13v.01', pokemon: 'M9 4h10v14H9zM9 7 4 8.500 7.500 21l6-1.700M12 8h4v4h-4z', software: 'M3 5h18v11H3zM9 20h6M12 16v4', news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-3 2M7.500 9h6M7.500 12.500h6M7.500 16h4', progress: 'M5 20V11M12 20V4M19 20v-6M3 20h18' };
   const tabIcon = (id) => { const e = document.createElement('i'); e.className = 'ti'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[id]}"/></svg>`; return e; };
   const SIGNS = {
     discord: '<path d="M8 12q16-8 32 0 7 12 6 24-6 4-11 5l-3-5M8 12Q1 24 2 36q6 4 11 5l3-5m-4-2q12 6 24 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="25" r="4" fill="currentColor"/><circle cx="31" cy="25" r="4" fill="currentColor"/>',
@@ -181,7 +195,7 @@
     document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t[e.dataset.t]; });
     $('#lang').lang = lang === 'nl' ? 'en' : 'nl'; $('#mascot').setAttribute('aria-label', t.poke); $('#tabs').setAttribute('aria-label', t.nav);
     const c = $('#contents'); if (c) c.textContent = t.contents(TOTAL);
-    $('#tabs').replaceChildren(...[['top', t.tabHome, '#dfe88f'], ...SHELVES.map((s) => [s.id, s[lang][0], s.tab]), ['news', t.tabNews, '#ffd35c']].map(([id, name, c]) => h('a', { href: '#' + id, style: `--tab:${c}` }, tabIcon(id), name)));
+    $('#tabs').replaceChildren(...[['top', t.tabHome, '#dfe88f'], ...SHELVES.map((s) => [s.id, s[lang][0], s.tab]), ['news', t.tabNews, '#ffd35c'], ['progress', t.tabBoard, '#a5d8d6']].map(([id, name, c]) => h('a', { href: '#' + id, style: `--tab:${c}` }, tabIcon(id), h('span', {}, name))));
     running.forEach((_, el) => { if (el.tagName === 'ARTICLE') { watch.unobserve(el); running.delete(el); } });
     $('#projects').replaceChildren(...PROJECTS.map((p, n) => {
       const toy = h('div', { class: 'toy ' + p.id });
@@ -208,26 +222,26 @@
   place(jar, 'hero').then(() => { $('#contents').textContent = T[lang].contents(TOTAL); });
   jar.addEventListener('click', () => { jar.classList.remove('jump'); void jar.offsetWidth; jar.classList.add('jump'); speak(jar, T[lang].hello[hops++ % 4]); });
 
-  for (const [id, sc] of [['doors', 'brine'], ['premium', 'premium'], ['latest', 'news'], ['about', 'garden'], ['news', 'news'], ['progress', 'bench']]) running.set($('#' + id), { back: stageScene($('#' + id), sc).frame });
-  watch.observe($('#doors'));
+  for (const [id, sc] of [['doors', 'street'], ['premium', 'premium'], ['about', 'garden'], ['news', 'news'], ['progress', 'bench']]) running.set($('#' + id), { back: stageScene($('#' + id), sc).frame });
+  watch.observe($('#doors')); { const T = SCENES.hour(); document.body.classList.toggle('late', T < 6.5 || T >= 20.5); }
   // ---- one thing at a time: home, a shelf, a project, the news or the game ----
   function route() {
-    let id = location.hash.slice(1), was = document.body.dataset.view + '/' + document.body.dataset.at; const spot = id === 'contact' || id === 'about' || id === 'progress' || id === 'premium' ? id : '';
+    let id = location.hash.slice(1), was = document.body.dataset.view + '/' + document.body.dataset.at; const spot = id === 'contact' || id === 'about' || id === 'premium' ? id : '';
     if (id === 'contact' && document.body.dataset.view) return;
     let shelf = SHELVES.find((s) => s.id === id); if (shelf?.items.length === 1) id = shelf.items[0];
-    const p = PROJECTS.find((x) => x.id === id), view = id === 'game' ? 'game' : p ? 'project' : shelf ? 'shelf' : id === 'news' || id === 'progress' ? 'news' : 'home';
+    const p = PROJECTS.find((x) => x.id === id), view = id === 'game' ? 'game' : p ? 'project' : shelf ? 'shelf' : id === 'news' || id === 'progress' ? id : 'home';
     // Coming from the Pokémon shelf, Rip Room keeps you there; every project has one shelf
     if (p) shelf = shelfOf(p.id); if (view === 'game') shelf = SHELVES[0];
     Object.assign(document.body.dataset, { view, at: p?.id || shelf?.id || view }); document.body.classList.toggle('playing', view === 'game');
-    const tab = shelf ? shelf.id : view === 'news' ? 'news' : 'top'; document.querySelectorAll('#tabs a').forEach((a) => { if (a.hash === '#' + tab) { a.setAttribute('aria-current', 'page'); a.parentElement.scrollTo({ left: a.offsetLeft - 60 }); } else a.removeAttribute('aria-current'); });
+    const tab = shelf ? shelf.id : view === 'news' || view === 'progress' ? view : 'top'; document.querySelectorAll('#tabs a').forEach((a) => { if (a.hash === '#' + tab) { a.setAttribute('aria-current', 'page'); a.parentElement.scrollTo({ left: a.offsetLeft - 60 }); } else a.removeAttribute('aria-current'); });
     document.querySelectorAll('#projects > article').forEach((a) => { a.hidden = a.id !== p?.id; });
-    document.querySelectorAll('.spagewrap').forEach((e) => { e.hidden = view !== 'shelf' || e.dataset.shelf !== shelf.id; }); if (view === 'shelf') BOARD.ready(shelfBars);
+    document.querySelectorAll('.spagewrap').forEach((e) => { e.hidden = view !== 'shelf' || e.dataset.shelf !== shelf.id; });
     const sub = $('#sub'); sub.hidden = !p || shelf.items.length < 2; sub.setAttribute('aria-label', shelf?.[lang][0] || '');
     if (!sub.hidden) sub.replaceChildren(...shelf.items.map((i) => { const x = thing(i), a = h('a', { href: x.url }, x.name); if (i === p.id) a.setAttribute('aria-current', 'page'); return a; }));
-    const name = view === 'game' ? 'Out of the Jar' : p?.name || shelf?.[lang][0] || (view === 'news' ? T[lang].tabNews : ''); document.title = name ? `${name}: Mister Pickle Studios` : T[lang].title;
+    const name = view === 'game' ? 'Out of the Jar' : p?.name || shelf?.[lang][0] || (view === 'news' ? T[lang].tabNews : view === 'progress' ? T[lang].tabBoard : ''); document.title = name ? `${name}: Mister Pickle Studios` : T[lang].title;
     if (view === 'game') VISITS.tell('see/out-of-the-jar'); else if (view === 'shelf') VISITS.tell('see/' + shelf.id);
     if (view === 'game') PickleGame.show($('#game'), lang); else PickleGame.hide();
-    if (was !== view + '/' + document.body.dataset.at && was !== 'undefined/undefined') wipe(p?.band || shelf?.band || (view === 'news' ? '#ffb81f' : '#5f9e2f'));
+    if (was !== view + '/' + document.body.dataset.at && was !== 'undefined/undefined') wipe(p?.band || shelf?.band || (view === 'news' ? '#ffb81f' : view === 'progress' ? '#5fb0ad' : '#5f9e2f'));
     if (was !== view + '/' + document.body.dataset.at) scrollTo({ top: 0, behavior: 'instant' });
     if (spot) document.getElementById(spot).scrollIntoView();
   }
