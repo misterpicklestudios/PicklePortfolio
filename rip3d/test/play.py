@@ -18,7 +18,9 @@ def page(b,lang='en-US',size=(1280,720),init=''):
     p.goto(URL); p.wait_for_function('globalThis.APP&&document.querySelector("#play")',timeout=90000); return p
 A=lambda p,x: p.evaluate('()=>{const a=APP,w=a.world;return '+x+'}')
 def shot(p,n,wait=1500): p.wait_for_timeout(wait); p.screenshot(path=f'{out}/{n}.png',timeout=90000); print('shot',n,flush=True)
-def until(p,x,t=60000): p.wait_for_function('()=>{const a=APP,w=a.world;return '+x+'}',timeout=t)
+def until(p,x,t=60000):
+    try: p.wait_for_function('()=>{const a=APP,w=a.world;return '+x+'}',timeout=t)
+    except Exception: print('STUCK ON',x,'\n  the game:',A(p,"JSON.stringify([a.mode,a.hand&&{t:a.hand.t,k:a.hand.k,id:a.hand.id},a.now&&[a.now.h,a.now.p,Object.keys(a.now)],a.pos,a.yaw,a.pitch,a.foot,document.activeElement?.outerHTML.slice(0,120),w.w.furn.map(f=>[f.id,f.t,f.s?.map(x=>x&&(x.id||x.key))]),[...document.querySelectorAll('.toast')].map(x=>x.textContent)])"),p.errs,flush=True); raise
 def stand(p,x,z,yaw,pitch=0): p.evaluate(f'APP.pos.set({x},0,{z});APP.yaw={yaw};APP.pitch={pitch};APP.vel.set(0,0,0)'); p.wait_for_timeout(900)
 ARGS=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
 if __name__=='__main__':
