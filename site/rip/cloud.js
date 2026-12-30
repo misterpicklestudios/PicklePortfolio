@@ -3,7 +3,7 @@ const Cloud = (() => {
   'use strict';
   const API = globalThis.RIP_API || 'https://riproom.misterpicklesstudios.workers.dev', LOGIN = 'https://clever-hour.misterpicklestudios.workers.dev/v1/login/google', KEY = 'pickle.rip.cloud', SAVE = 'pickle.rip';
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, write = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch { return false; } };
-  let st = read(KEY) || {}, info = st.info || null, state = st.token ? 'off' : 'none', claimed = false, game = null, at = 0, ready = false, busy = null, dead = false; const device = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''), hooks = [];
+  let st = read(KEY) || {}, info = st.info || null, state = st.token ? 'off' : 'none', claimed = false, game = null, at = 0, ready = false, busy = null, dead = false, quiet = false; const device = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''), hooks = [];
   const keep = () => write(KEY, st.token || st.verifier || st.invite ? st : null), tell = () => hooks.forEach((f) => f());
   const EN = {
     signIn: 'Sign in', title: 'Keep your game safe', lead: 'With an account your game is saved online. Go on with it on any phone or computer, and rip together with friends.', google: 'Sign in with Google', brand: 'Google shows the name Clever Hour, our other game: they share the sign-in. We only learn that it is you, no name and no email address.', guest: 'Go on without Google', guestP: 'Your game is saved too, but you need a code from this device to open it somewhere else.', code: 'I have a code', codeP: 'The code from your other device', go: 'Go', badCode: 'That code does not work. Make a new one.', fail: 'That did not work. Try again.', offline: 'No connection. Your game is still saved on this device.',
@@ -48,17 +48,20 @@ const Cloud = (() => {
     } else if (used && !(there.st?.packs > 0)) { st.rev = base; keep(); return null; }
     st.rev = base; st.sig = sigOf(there); keep(); write(SAVE, text); return there;
   }
-  async function boot(local) {
+  // apart: you play in the shared shop now. Your own game stays as it was saved, and is not touched
+  async function boot(local, apart) {
+    quiet = !!apart;
     const m = location.hash.match(/^#(login|crew|code)=([\w-]{1,100})$/); if (m) history.replaceState(null, '', location.pathname + location.search);
     if (m?.[1] === 'crew') { st.invite = m[2].toUpperCase().slice(0, 6); keep(); }
     if (m?.[1] === 'login') { const verifier = st.verifier || ''; delete st.verifier; try { const { token } = await call('login', { ticket: m[2], verifier }); enter(token); boot.hello = 'in'; } catch { keep(); boot.hello = 'fail'; } }
     if (m?.[1] === 'code') boot.code = m[2]; if (!st.token) { call('me').then((i) => { ready = i.ready; tell(); }).catch(() => 0); return local; }
+    if (apart) { try { know(await call('me')); state = 'live'; } catch { /* the shop will tell */ } return local; }
     try { return (await settle(local)) || local; } catch (e) { state = st.token ? 'off' : 'none'; return local; }
   }
 
   // ---- while you play
   async function push(last) {
-    if (!st.token || !game || dead || (busy && !last)) return; if (busy) await busy; if (dead) return; if (!claimed) { try { const s = game.get(), there = await settle(s); if (there) { game.stop(); location.reload(); return; } } catch { state = st.token ? 'off' : 'none'; tell(); return; } }
+    if (quiet || !st.token || !game || dead || (busy && !last)) return; if (busy) await busy; if (dead) return; if (!claimed) { try { const s = game.get(), there = await settle(s); if (there) { game.stop(); location.reload(); return; } } catch { state = st.token ? 'off' : 'none'; tell(); return; } }
     busy = (async () => {
       const s = game.get(), sig = sigOf(s); if (sig === st.sig && Date.now() - at < 3e5) return; if (state !== 'live') { state = 'busy'; tell(); } const data = await pack(JSON.stringify(s));
       try { const r = await call('save', { device, base: st.rev || 0, data, meta: metaOf(s) }, { last: last && data.length < 6e4 }); st.rev = r.rev; st.sig = sig; at = Date.now(); state = 'live'; keep(); tell(); }
@@ -68,7 +71,7 @@ const Cloud = (() => {
   // Another device took over. This one stops saving, and what it did last is kept on the side
   async function elsewhere(data, s, sig) { if (dead) return; dead = true; game.save(); sig = sigOf(s); game.stop(); await call('keep', { data, meta: metaOf(s) }).catch(() => 0); st.sig = sigOf(game.get()); keep(); hooks.dead?.(); dialog('must small', h('h2', {}, T().elseT), h('p', {}, T().elseP), h('div', { class: 'row' }, btn(T().elseB, () => location.reload()))); }
   function attach(g) {
-    game = g; setInterval(() => { if (!document.hidden || Date.now() - at > 12e4) push(); }, 30000); setTimeout(push, 4000); addEventListener('online', () => push()); document.addEventListener('visibilitychange', () => { document.hidden ? push(true) : claimed && check(); });
+    game = g; setInterval(() => { if (!document.hidden || Date.now() - at > 12e4) push(); }, 30000); setTimeout(push, 4000); addEventListener('online', () => push()); document.addEventListener('visibilitychange', () => { document.hidden ? push(true) : !quiet && claimed && check(); });
     if (boot.hello) { game.toast(boot.hello === 'in' ? fill(T().named, { n: info?.name || '' }) : T().fail, boot.hello === 'in' ? 'good' : 'bad'); }
     if (boot.code) open('code', boot.code);
   }
@@ -95,7 +98,7 @@ const Cloud = (() => {
         h('form', { class: 'row', onsubmit: async (e) => { e.preventDefault(); try { const r = await call('name', { name: name.value }); know({ ...info, name: r.name }); draw(); say.textContent = fill(t.named, { n: r.name }); } catch (x) { err(x, x.status === 422 ? t.badName : ''); } } }, h('label', { class: 'fld' }, h('span', {}, t.name), name), h('button', { class: 'btn alt' }, t.save)),
         info?.google ? h('p', {}, '✓ ' + t.isG) : ready ? h('section', {}, btn(t.addG, run(goGoogle), 'wide'), h('p', { class: 'note' }, t.addGP + ' ' + t.brand)) : '',
         h('section', {}, btn(t.link, run(async () => { const r = await call('link', {}); show.replaceChildren(h('b', { class: 'bigcode' }, r.code.replace(/(.{4})/, '$1 ')), h('p', { class: 'note' }, fill(t.linkP, { a: t.signIn, b: t.code }))); }), 'alt wide'), show),
-        h('details', { ontoggle: async (e) => { if (!e.target.open || olds.firstChild) return; try { const { saves } = await call('saves', {}); const f = new Intl.NumberFormat(lang() === 'nl' ? 'nl-BE' : 'en-US'); olds.replaceChildren(h('p', { class: 'note' }, saves.length ? t.olderP : t.none), h('ul', {}, saves.map((s) => h('li', {}, h('span', {}, h('b', {}, new Date(s.t).toLocaleString(lang() === 'nl' ? 'nl-BE' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })), h('small', {}, `${f.format(s.meta.packs || 0)} ${t.packs}, $${f.format(s.meta.value || 0)} ${t.value}`)), btn(t.back, run(async () => { if (!(await sure(t.backQ, t.back))) return; const { data } = await call('old', { n: s.n }), text = await unpack(data), now = game.get(); await call('keep', { data: await pack(JSON.stringify(now)), meta: metaOf(now) }); const r = await call('save', { device, base: st.rev || 0, data, meta: s.meta }); st.rev = r.rev; st.sig = sigOf(JSON.parse(text)); keep(); game.stop(); write(SAVE, text); location.reload(); }), 'alt'))))); } catch (x) { err(x); } } }, h('summary', {}, t.older), olds),
+        quiet ? '' : h('details', { ontoggle: async (e) => { if (!e.target.open || olds.firstChild) return; try { const { saves } = await call('saves', {}); const f = new Intl.NumberFormat(lang() === 'nl' ? 'nl-BE' : 'en-US'); olds.replaceChildren(h('p', { class: 'note' }, saves.length ? t.olderP : t.none), h('ul', {}, saves.map((s) => h('li', {}, h('span', {}, h('b', {}, new Date(s.t).toLocaleString(lang() === 'nl' ? 'nl-BE' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })), h('small', {}, `${f.format(s.meta.packs || 0)} ${t.packs}, $${f.format(s.meta.value || 0)} ${t.value}`)), btn(t.back, run(async () => { if (!(await sure(t.backQ, t.back))) return; const { data } = await call('old', { n: s.n }), text = await unpack(data), now = game.get(); await call('keep', { data: await pack(JSON.stringify(now)), meta: metaOf(now) }); const r = await call('save', { device, base: st.rev || 0, data, meta: s.meta }); st.rev = r.rev; st.sig = sigOf(JSON.parse(text)); keep(); game.stop(); write(SAVE, text); location.reload(); }), 'alt'))))); } catch (x) { err(x); } } }, h('summary', {}, t.older), olds),
         appBox(), h('div', { class: 'row end' }, btn(t.out, run(async () => { await push(true); await call('logout', {}).catch(() => 0); st = {}; info = null; state = 'none'; claimed = false; keep(); tell(); draw(); say.textContent = t.outP; }), 'alt'), btn(t.del, run(async () => { if (!(await sure(t.delQ, t.del))) return; await call('delete', {}); st = {}; info = null; state = 'none'; claimed = false; keep(); tell(); draw(); }), 'alt wipe')));
     }; draw(); if (!ready) call('me').then((i) => { ready = i.ready; if (ready && d.isConnected && !box.contains(document.activeElement?.closest('form'))) draw(); }).catch(() => 0); return d;
   }

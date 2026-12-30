@@ -1,6 +1,6 @@
 // The newest version when online; the game and the photos you have seen when offline.
 const SHELL = 'riproom-shell', PHOTOS = 'riproom-photos', HOSTS = ['tcgplayer-cdn.tcgplayer.com', 'images.scrydex.com', 'assets.tcgdex.net'];
-const FILES = ['./', 'rip.css', 'odds.js', 'tree.js', 'core.js', 'text.js', 'cloud.js', 'crew.js', 'ui.js', 'stage.js', 'data/index.json', 'icon.svg', 'icon-192.png', 'app.webmanifest', '../fonts/bowlby-one.woff2', '../fonts/figtree.woff2', '../brand/icon.svg'];
+const FILES = ['./', 'rip.css', 'odds.js', 'tree.js', 'core.js', 'text.js', 'shop.js', 'sync.js', 'cloud.js', 'crew.js', 'ui.js', 'stage.js', 'data/index.json', 'icon.svg', 'icon-192.png', 'app.webmanifest', '../fonts/bowlby-one.woff2', '../fonts/figtree.woff2', '../brand/icon.svg'];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(SHELL).then((c) => Promise.all(FILES.map((f) => c.add(new Request(f, { cache: 'reload' })).catch(() => 0))))); });
 self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
 let puts = 0;
