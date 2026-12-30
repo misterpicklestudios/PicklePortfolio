@@ -39,6 +39,8 @@ jobs:
       - run: |
           npx electron-builder --win --publish never -c.extraMetadata.version=9.9.9 -c.directories.output=newer
           node test/update.mjs "$LOCALAPPDATA/Programs/rip-room-3d/Rip Room 3D.exe" newer 9.9.9
+      # And once more while another program holds a file of the game
+      - run: node test/busy.mjs "$LOCALAPPDATA/Programs/rip-room-3d/Rip Room 3D.exe" out/Rip-Room-3D-Setup.exe $V && node test/installed.mjs "$LOCALAPPDATA/Programs/rip-room-3d/Rip Room 3D.exe"
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: "rip3d/out/Rip-Room-3D-Setup.exe\nrip3d/out/latest.yml", retention-days: 3 }
   # "[now]" in the message of a commit: out as soon as the installer is made and tested, the play test runs beside it
