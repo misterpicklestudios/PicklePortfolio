@@ -118,7 +118,7 @@ export class World extends Game {
     const busy = [...FIXED, ...this.w.furn.filter((f) => FURN[f.t] && FURN[f.t].on === 'floor' && !FURN[f.t].flat).map((f) => rect(f.x, f.z, f.r, FURN[f.t].size[0], FURN[f.t].size[2])), ...this.w.st.map((s) => rect(s.x, s.z, s.r, 1.7, 1.9))];
     const rooms = [[-4.6, 4.6, -3.2, 3.4], ...(this.lv('room') ? [[-11.6, -5.6, -3.6, 3.6]] : [])]; let best = null; for (const [x0, x1, z0, z1] of rooms) { for (let x = x0 + .85; x <= x1 - .85; x += .2) for (let z = z0 + 1; z <= z1 - 1; z += .2) for (const r of [0, Math.PI]) { const a = rect(x, z + (r ? -.45 : .45), 0, 1.8, 1.8); if (a[0] < x0 || a[1] > x1 || a[2] < z0 || a[3] > z1 || busy.some((b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2])) continue; const d = Math.hypot(x - 2.6, z + .6); if (!best || d < best.d) best = { d, x: round(x), z: round(z), r }; } if (best) break; } return best;
   }
-  crowd(n) { const want = Math.max(0, Math.min(3, n - 1)); while (this.w.st.length > want) this.w.st.pop(); while (this.w.st.length < want) { const s = this.spot(); if (!s) break; this.w.st.push({ id: 's' + this.id(), x: s.x, z: s.z, r: s.r }); } }
+  crowd(n) { const want = Math.max(0, Math.min(3, n - 1)); while (this.w.st.length > want) { const used = new Set(this.seat.values()), i = this.w.st.findIndex((s) => !used.has(s.id)); this.w.st.splice(i < 0 ? this.w.st.length - 1 : i, 1); } while (this.w.st.length < want) { const s = this.spot(); if (!s) break; this.w.st.push({ id: 's' + this.id(), x: s.x, z: s.z, r: s.r }); } }
 
   // ---- what changed since the last look, for the others in a shared room
   pack() { return JSON.parse(JSON.stringify(this.s)); }
@@ -147,7 +147,7 @@ const ACTS = {
   furn({ t }) { const f = FURN[t]; if (!f || (f.up && !this.lv(f.up))) return { no: 'none' }; if (!this.pay(f.cost)) return { no: 'cash' }; const p = this.parcel({ furn: t, big: f.size[1] > .9 || f.size[0] > 1.2 ? 3 : 2 }, 180 * .8 ** this.lv('ship')); return { t: p.t }; },
   // ---- parcels
   grab({ id }, by) { const p = this.w.parcels.find((x) => x.id === id); if (!p || p.at === 'way' || p.by && p.by !== by) return { no: 'gone' }; p.by = by; p.at = 'hand'; delete p.n; this.bump('grab'); return { p }; },
-  put({ id, x, z }, by) { const p = this.w.parcels.find((q) => q.id === id && q.by === by); if (!p) return { no: 'gone' }; delete p.by; p.at = 'room'; p.x = round(num(x, -13, 6)); p.z = round(num(z, -4, 9)); return {}; },
+  put({ id, x, z }, by) { const p = this.w.parcels.find((q) => q.id === id && q.by === by); if (!p) return { no: 'gone' }; delete p.by; p.at = 'room'; p.x = round(num(x, -26, 6)); p.z = round(num(z, -6.7, 9)); return {}; },
   // Whoever leaves puts down what they carried
   left(_, by) { for (const p of this.w.parcels) if (p.by === by) { delete p.by; p.at = 'porch'; p.n = this.porch(); } this.beds.delete(by); this.seat.delete(by); return {}; },
   open({ id }, by) {

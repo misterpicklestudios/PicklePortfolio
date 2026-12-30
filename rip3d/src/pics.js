@@ -1,5 +1,8 @@
 // Which photo belongs to what. The photos stay where they are: TCGplayer, Scrydex and TCGdex
 import RT from './rules/riptext.js';
+import LOGOS from './logos.json';
+// The real logo of a set, where there is one
+export const logo = (s) => LOGOS[s.key] || '';
 export const { RAR, KIND, SHORT } = RT;
 const HUE = { wotc: 212, ecard: 268, ex: 354, dp: 196, hgss: 38, bw: 232, xy: 150, sm: 24, swsh: 205, sv: 4, me: 130 }, swap = new Map(), lead = new Map(); let langs = {};
 export const shot = (id, size = '400w') => typeof id === 'string' ? `https://images.scrydex.com/pokemon/${id}/${size === '200w' ? 'small' : size === '400w' ? 'medium' : 'large'}` : `https://tcgplayer-cdn.tcgplayer.com/product/${swap.get(id) || id}_${size}.jpg`;
