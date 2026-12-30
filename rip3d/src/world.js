@@ -2,7 +2,7 @@
 // Nothing here draws. Every change goes through act(), so in a shared room the host can do it for everybody.
 import Core from './rules/core.js';
 import Tree from './rules/tree.js';
-import { Factory, slim, ACT as FACT } from './factory.js';
+import { PAYS, Factory, slim, ACT as FACT } from './factory.js';
 import { Bots, BACT } from './bots.js';
 import { Orders, OACT, co0 } from './orders.js';
 const { Game, RARE, COND } = Core, round = (x) => Math.round(x * 100) / 100, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -102,6 +102,9 @@ export class World extends Game {
   value() { let v = super.value(); for (const x of [...this.w.pile, ...this.w.twin]) v += x[2] * COND[0]; for (const f of this.w.furn) for (const x of f.s || []) if (x?.t === 'slab') v += x.v; return v; }
   best(k, id) { const e = this.s.c[k]?.[id]; return e ? (e[2] ? 2 : e[1] ? 1 : 0) : 0; }
   drop1(k, id, st = this.best(k, id)) { const set = this.byKey.get(k), e = this.s.c[k][id]; e[st]--; if (!(e[0] + e[1] + e[2])) this.gone(set, id); else { this.mark(set); this.sum.v = null; } }
+  // What fans pay for one pack of this set. how: 'hand', 'mach' (the machine in your room) or 'fac'. A big tipper comes on top of it, by luck
+  fanPay(set, how = 'hand') { return this.tip(set) * PAYS[how]; }
+  perPack(p) { return this.price(p) / Math.max(1, this.packsIn(p)); }
   // A finished master set: once, a share of what it is worth, and a crowd of fans
   pays(set) { const f = this.files.get(set.id); if (!f) return 0; let v = 0; for (const c of f.cards) v += this.worth(set, c, 0) + (c.rev ? this.worth(set, c, 1) : 0); return round(Math.max(25, v * .08)); }
   finish(set) { const s = this.s; if (set.promo || !this.files.get(set.id) || s.full[set.key] || this.owned(set) < this.size(set)) return 0; s.full[set.key] = 1; this.dirty = true; const x = this.pays(set); s.cash += x; s.fans += 250; this.say('full', { k: set.key, x }); return x; }
@@ -135,7 +138,7 @@ export class World extends Game {
     for (const p of w.parcels) if (p.at === 'way' && p.t <= now) { p.at = 'porch'; delete p.t; p.n = this.porch(); this.say('van', { id: p.id }); }
     for (let i = w.list.length - 1; i >= 0; i--) if (w.list[i].t <= now) { const [x] = w.list.splice(i, 1); w.out.push({ ...x, t: undefined }); this.say('sold', { k: x.k, id: x.id, g: x.g, v: x.v }); }
     const back = this.s.at.filter((x) => x.t <= now && !x.way); if (back.length) { for (const x of back) x.way = 1; this.parcel({ grade: back.map((x) => x.gid) }, 1); }
-    for (const f of w.furn) if (f.t === 'mach' && f.q > 0) { f.a = (f.a || 0) + dt + skip / PACE * .25; let n = 0; while (f.a >= 30 && f.q > 0 && n++ < 40) { f.a -= 30; const set = this.byKey.get(f.k); if (!set || !this.cards(set)) { f.a = 0; break; } const got = this.roll(set, null); if (!got) break; f.q--; const r = this.keep(set, got, 0, null); this.s.cash -= r.tip * .5; const b = r.cards.reduce((a, x) => x.v > a.v ? x : a); if (b.v >= 5) this.say('mach', { k: set.key, id: b.c.id + (b.r ? 'r' : ''), v: b.v }); } if (f.a > 30) f.a = 30; }
+    for (const f of w.furn) if (f.t === 'mach' && f.q > 0) { f.a = (f.a || 0) + dt + skip / PACE * .25; let n = 0; while (f.a >= 30 && f.q > 0 && n++ < 40) { f.a -= 30; const set = this.byKey.get(f.k); if (!set || !this.cards(set)) { f.a = 0; break; } const got = this.roll(set, null); if (!got) break; f.q--; const r = this.keep(set, got, 0, null); this.s.cash -= r.tip * (1 - PAYS.mach); const b = r.cards.reduce((a, x) => x.v > a.v ? x : a); if (b.v >= 5) this.say('mach', { k: set.key, id: b.c.id + (b.r ? 'r' : ''), v: b.v }); } if (f.a > 30) f.a = 30; }
     if (skip) { for (let i = Math.min(480, skip / PACE) * .5; i > 0; i -= 5) this.ftick(Math.min(5, i)); this.btick(Math.min(480, skip / PACE) * .5); } else { this.ftick(dt); this.btick(dt); }
     this.otick(); this.quests();
   }
