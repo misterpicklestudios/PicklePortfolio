@@ -105,7 +105,7 @@ class App {
   // ---- doing things
   async act(name, a) { const r = this.net.role === 'guest' ? await this.net.ask(name, a) : this.world.act(name, a, this.net.me || 'me'); this.after(); return r; }
   after() { for (const e of this.world.events.splice(0)) { this.event(e); this.net.event(e); } this.dirty = true; this.net.flush(); }
-  mayGuest(a) { return this.opt.spend || !['order', 'furn', 'up', 'sell', 'unlist', 'bulk', 'single', 'grade', 'place', 'store', 'paint', 'fput', 'fdel', 'frot', 'fset', 'fup', 'bbuy'].includes(a); }
+  mayGuest(a) { return this.opt.spend || !['order', 'furn', 'up', 'sell', 'unlist', 'bulk', 'single', 'grade', 'place', 'store', 'paint', 'fput', 'fstart', 'fclear', 'fdel', 'frot', 'fset', 'fup', 'bbuy'].includes(a); }
   changed(d) { this.dirty = true; if (d && (d.s || Object.keys(d).some((k) => k.startsWith('c.') || k === 'w.pile')) && this.mode === 'binder') clearTimeout(this.bt), this.bt = setTimeout(() => this.binder.refresh(), 250); if ((this.mode === 'pc' && d) || (this.mode === 'net' && !d)) clearTimeout(this.rt), this.rt = setTimeout(() => !document.activeElement?.matches('#win input,#win select') && this.ui.redraw?.(), 150); if (!d && !$('win').hidden && $('win').classList.contains('net')) this.ui.net(); }
   event(e) {
     const { t, ui, world: w } = this, T = t.ev, s = e.k && w.byKey.get(e.k), nm = () => ui.name(e.k, e.id); switch (e.e) {

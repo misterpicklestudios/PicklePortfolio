@@ -10,7 +10,7 @@ for(let i=0;i<4;i++)w.act('fup',{id:r});for(let i=0;i<3000;i++)w.tick(.1);APP.di
 if __name__=='__main__':
     with sync_playwright() as pw:
         b=pw.chromium.launch(args=ARGS); p=page(b,size=(1600,900)); PI=3.14159; p.evaluate(GROW); p.evaluate("APP.world.w.furn=APP.world.w.furn.filter(f=>f.t!=='cabinet')"); p.evaluate(UP); p.evaluate('APP.walk()'); until(p,"a.plant.on"); p.wait_for_timeout(4000 if not real else 40000)
-        p.mouse.move(600,250)
+        p.evaluate("APP.ui.tab='fac';APP.pc()"); p.click('#fstart'); until(p,'w.w.fb.length===5'); shot(p,'h0-start',800); p.evaluate("APP.world.act('fclear')"); p.evaluate('APP.walk()'); p.wait_for_timeout(800); p.mouse.move(600,250)
         stand(p,-13,-1,PI/2,-.1); shot(p,'f0-empty'); stand(p,-14.5,-1,PI/2,-.75); p.keyboard.press('b'); until(p,"a.mode==='build'"); p.wait_for_timeout(600); print(A(p,'a.plant.aim&&[a.plant.aim.i,a.plant.aim.j]')); p.keyboard.press('2'); until(p,"a.plant.kindNow==='buy'"); stand(p,-14.5,-1,PI/2,-.75); print(A(p,'[a.mode,a.locked,a.plant.kindNow,!!a.plant.aim]')); p.mouse.down(); p.mouse.up(); until(p,'w.w.fb.length===1',9000); shot(p,'f1-build',900); p.keyboard.press('e'); until(p,"a.mode==='block'"); p.wait_for_selector('.pick .pc1'); shot(p,'f2-buyer',1500); p.locator('.pick .pc1').first.click(); until(p,'w.w.fb[0].key'); p.fill('#fq','surging'); p.wait_for_timeout(500); print('found',p.locator('.pick .pc1').count()); p.keyboard.press('Escape'); p.keyboard.press('Escape') if A(p,"a.mode==='block'") else 0; until(p,"a.mode==='build'")
         # a belt with the mouse held down
         d0=A(p,'w.w.fb.length'); p.keyboard.press('1'); stand(p,-14.5,1.5,PI/2,-.75); p.wait_for_timeout(500); p.mouse.down(); p.wait_for_timeout(300)

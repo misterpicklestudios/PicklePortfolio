@@ -148,5 +148,5 @@ export class Plant {
   copy() { const b = this.aim?.b; if (!b) return; const i = this.tools().indexOf(b.t); if (i >= 0) { this.dir = b.d; this.choose(i); } }
   async remove(b = this.aim?.b) { if (!b) return; const r = await this.app.act('fdel', { id: b.id }); if (r.no) return this.app.no(r); sfx.lid(); }
   async turn(s = 1) { const b = this.aim?.b; if (b && !(this.kindNow === 'belt' && b.t === 'belt')) { const r = await this.app.act('frot', { id: b.id }); if (r.no) this.app.no(r); } else this.dir = (this.dir + s + 4) % 4; sfx.flick(); }
-  key(c) { if (/^Digit\d$/.test(c)) return this.choose((+c[5] + 9) % 10), true; switch (c) { case 'KeyR': this.turn(); return true; case 'KeyX': case 'Delete': this.remove(); return true; case 'KeyC': this.copy(); return true; case 'KeyE': case 'KeyF': if (this.aim?.b) this.app.ui.block(this.aim.b.id); return true; case 'KeyB': case 'KeyQ': this.app.walk(); return true; default: return false; } }
+  key(c) { if (/^Digit\d$/.test(c)) return this.choose((+c[5] + 9) % 10), true; switch (c) { case 'KeyR': this.turn(); return true; case 'KeyX': case 'Delete': this.remove(); return true; case 'KeyC': this.copy(); return true; case 'KeyE': case 'KeyF': if (this.aim?.b) this.app.ui.block(this.aim.b.id); return true; case 'KeyB': this.app.walk(); return true; default: return false; } }
 }

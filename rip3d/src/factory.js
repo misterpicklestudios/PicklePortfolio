@@ -100,6 +100,13 @@ export const ACT = {
   frot({ id }) { const b = this.w.fb.find((x) => x.id === id); if (!b) return { no: 'gone' }; b.d = (b.d + 1) % 4; return {}; },
   fset({ id, key, keep, f, off }) { const b = this.w.fb.find((x) => x.id === id); if (!b) return { no: 'gone' }; if (b.t === 'buy' && key !== undefined) { const p = this.prod.get(key); if (!p || !this.open(p)) return { no: 'none' }; b.key = key; } if (b.t === 'buy' && keep !== undefined && +keep >= 0 && +keep < 1e9) b.keep = Math.floor(+keep); if (b.t === 'sort' && RULES.some((r) => r[0] === f)) b.f = f; if (off !== undefined) b.off = off ? 1 : 0; return {}; },
   fup({ id }) { const b = this.w.fb.find((x) => x.id === id), B = b && BLOCK[b.t]; if (!b || !(B.t || b.t === 'gen' || b.t === 'store')) return { no: 'none' }; if (b.l >= TOP) return { no: 'full' }; if (!this.pay(this.fcost(b))) return { no: 'cash' }; b.l++; return { l: b.l }; },
+  // A first line in one go: buy, rip, crate, on the first free row
+  fstart() {
+    if (!this.lv('hall')) return { no: 'none' }; const L = [['buy', 0], ['belt', 1], ['rip', 2], ['belt', 3], ['crate', 4]], cost = L.reduce((a, [t]) => a + BLOCK[t].cost, 0); if (this.s.cash < cost) return { no: 'cash' }; for (const j of [3, 1, 8, 10, 4, 2, 7, 9, 0, 11, 5, 6]) for (let i = 1; i < FW - 5; i++) { if (L.some(([, k]) => this.fat(i + k, j))) continue; let first = null; for (const [t, k] of L) { const r = ACT.fput.call(this, { t, i: i + k, j, d: 0 }); if (r.no) return r; first ||= r.id; }
+      const p = this.sets.filter((s) => this.setOpen(s)).flatMap((s) => this.shelf[s.i]).filter((x) => x.kind === 'pack' && this.open(x)).sort((a, b) => (this.s.done[a.set.key] ? 1 : 0) - (this.s.done[b.set.key] ? 1 : 0) || a.price - b.price)[0]; if (p) ACT.fset.call(this, { id: first, key: p.key }); return { cost, key: p?.key }; } return { no: 'taken' };
+  },
+  // Everything back in the box: all the money, and what lay on the belts goes to the room
+  fclear() { let back = 0; for (const b of [...this.w.fb]) back += ACT.fdel.call(this, { id: b.id }).back || 0; return { back: round(back) }; },
   ship() { return {}; }, // world.js puts the real one here
 };
 export const canUp = (b) => !!(BLOCK[b.t].t || b.t === 'gen' || b.t === 'store');
