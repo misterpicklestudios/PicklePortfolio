@@ -1,0 +1,17 @@
+name: Rip Room 3D logos
+# Only when asked, or when the list of names changes on the test branch: looks which set logos exist and leaves the list on the branch rip3d-logos
+on: { push: { branches: [rip3d], paths: ['rip3d/test/logos.mjs'] }, workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: rip3d } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --ignore-scripts && mkdir -p logos && node test/logos.mjs logos/logos.json | tee logos/log.txt
+      - run: |
+          cd logos && git init -q -b rip3d-logos && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm logos
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" rip3d-logos
