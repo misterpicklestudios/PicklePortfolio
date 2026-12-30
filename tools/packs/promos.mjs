@@ -1,4 +1,4 @@
-// node promos.mjs raw.json site/rip/data rip3d/promos.json [-v]
+// node promos.mjs raw.json site/rip/data ../rip-room-3d/promos.json [-v]
 // Which promos belong to which set, for the grandmaster sets of Rip Room 3D. A promo belongs to a set when it is
 //   1. another print of one of its cards (same number, total and name): prerelease, stamps, cosmos and cracked ice foils, deck and store exclusives, prize packs, first editions;
 //   2. named after the set; 3. one of its four prerelease promos, or the promo of its Elite Trainer Box; 4. inside one of its products, by name.
