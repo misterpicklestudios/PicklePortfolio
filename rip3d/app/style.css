@@ -134,3 +134,4 @@ textarea, input[type=text], input[type=search], select { background: #fff; color
 .slogo { height: 58px; max-width: 190px; object-fit: contain; } .shead h2 { flex: 1; } .shead { gap: 16px; align-items: center !important; } .blogo { height: 46px; max-width: 130px; object-fit: contain; }
 #win.arcw { width: min(790px, 94vw); background: #2a1748; color: #fffdf2; } .arcw canvas { width: 100%; border-radius: 12px; cursor: none; } .arcw .row p { flex: 1; font-weight: 600; }
 .pc nav button { white-space: nowrap; } @media (max-width: 1250px) { .pc nav button { padding: 11px 10px; } .pc nav { gap: 0; } } .pc1.pr b { color: var(--leaf); }
+body.pc #toasts { top: auto; bottom: 7vh; right: 7vw; }
