@@ -14,6 +14,14 @@ else app.whenReady().then(() => {
   const full = () => w.setFullScreen(!w.isFullScreen()), mine = (e) => e.senderFrame?.url.startsWith('riproom://game/'); ipcMain.on('full', (e) => mine(e) && full()); ipcMain.on('quit', (e) => mine(e) && app.quit()); ipcMain.on('lock', (e) => mine(e) && w.webContents.executeJavaScript("document.getElementById('gl').requestPointerLock()?.catch?.(()=>APP.ask())", true).catch(() => 0));
   w.webContents.on('before-input-event', (e, k) => { if (k.type === 'keyDown' && (k.key === 'F11' || (k.key === 'Enter' && k.alt))) { full(); e.preventDefault(); } });
   w.webContents.setWindowOpenHandler(({ url }) => { if (url.startsWith('https://')) shell.openExternal(url); return { action: 'deny' }; }); w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('riproom://game/')) e.preventDefault(); });
+  // New versions: looks when the game starts and every half hour, downloads in the background, and installs when you say so or when you quit
+  const up = { state: '', version: '', pct: 0, now: app.getVersion() }, tell = (x) => { Object.assign(up, x); if (!w.isDestroyed()) w.webContents.send('update', up); }; ipcMain.on('updates', (e) => mine(e) && tell({}));
+  if (app.isPackaged && process.platform === 'win32') {
+    const { autoUpdater: U } = require('electron-updater'), look = () => { if (up.state !== 'load' && up.state !== 'ready') U.checkForUpdates().catch(() => 0); }; U.autoDownload = true; U.autoInstallOnAppQuit = true; U.disableDifferentialDownload = true;
+    U.on('update-available', (i) => tell({ state: 'load', version: i.version, pct: 0 })); U.on('download-progress', (p) => { const n = Math.round(p.percent); if (n !== up.pct) tell({ pct: n }); }); U.on('update-downloaded', (i) => tell({ state: 'ready', version: i.version }));
+    // Not found or no internet: silent. Found but not in: then the player gets a button to the page
+    U.on('error', (e) => { console.warn(String(e)); if (up.version) tell({ state: 'fail' }); }); ipcMain.on('update', (e) => { if (mine(e) && up.state === 'ready') U.quitAndInstall(true, true); }); setTimeout(look, 3000); setInterval(look, 18e5);
+  }
   app.on('second-instance', () => { if (w.isMinimized()) w.restore(); w.focus(); });
 });
 app.on('window-all-closed', () => app.quit());

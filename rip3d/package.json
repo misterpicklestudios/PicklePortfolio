@@ -23,12 +23,15 @@
       "package.json"
     ],
     "electronLanguages": [
-      "en-US",
-      "nl"
+      "en-US"
     ],
     "directories": {
       "output": "out",
       "buildResources": "build"
+    },
+    "publish": {
+      "provider": "generic",
+      "url": "https://github.com/misterpicklestudios/PicklePortfolio/releases/download/rip3d"
     },
     "win": {
       "target": "nsis",
@@ -55,5 +58,8 @@
     "peer": "^1.0.2",
     "peerjs": "^1.5.5",
     "three": "^0.188.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

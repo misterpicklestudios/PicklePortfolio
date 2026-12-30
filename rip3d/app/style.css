@@ -109,3 +109,5 @@ textarea, input[type=text], input[type=search], select { background: #fff; color
 @media (max-width: 1150px) { .shop { grid-template-columns: 220px 1fr 230px; } #win.pc { inset: 2vh 2vw; } }
 @media (prefers-reduced-motion: reduce) { .conf { display: none; } }
 .nw { display: grid; text-align: left; line-height: 1.25; } .nw b { max-width: 17rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; } .nw small { font-weight: 600; }
+
+#upd { display: grid; gap: 6px; } #win.menu #upd small { margin: 0 0 6px; } #win.menu #updgo, #win.menu #upd .go { background: #c93a2b; color: #fff; } #upd[hidden] { display: none; }
