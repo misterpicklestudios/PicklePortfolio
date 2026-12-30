@@ -32,4 +32,4 @@ export class Net {
   lost() { const was = this.role; this.end(); if (was === 'guest') this.app.home(true); }
   end() { const p = this.p; if (this.role === 'host') { for (const id of this.players.keys()) this.app.world.act('left', {}, id); this.app.world.crowd(1); } this.role = 'solo'; this.code = ''; this.p = this.c = null; this.oops = null; this.said1 = false; for (const f of this.wait.values()) f({ no: 'net' }); this.wait.clear(); this.players.clear(); this.conns.clear(); this.app.world.players = 1; try { p?.destroy(); } catch { /* already gone */ } this.app.changed(); }
 }
-const pose = (p) => Array.isArray(p) && p.length === 6 && p.slice(0, 4).every(Number.isFinite) ? [Math.max(-27, Math.min(8, p[0])), Math.max(-8, Math.min(12, p[1])), p[2], p[3], String(p[4] || '').slice(0, 8), p[5] ? 1 : 0] : null;
+const pose = (p) => Array.isArray(p) && p.length === 6 && p.slice(0, 4).every(Number.isFinite) ? [Math.max(-27, Math.min(8, p[0])), Math.max(-24, Math.min(12, p[1])), p[2], p[3], String(p[4] || '').slice(0, 8), p[5] ? 1 : 0] : null;

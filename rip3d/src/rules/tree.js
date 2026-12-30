@@ -24,16 +24,27 @@
 
     ['hall', 'fact', ['room', 'botw'], 1, 1100, 1, ['Factory hall', ''], ['A big hall behind the second room. Build your own line with belts, buying robots, rippers, bulk bins and crates', '']],
     ['fsplit', 'fact', ['hall'], 1, 350, 1, ['Junctions', ''], ['Splitters, crossings and buffers', '']],
-    ['fpow', 'fact', ['hall'], 6, 300, 1.9, ['Thicker cables', ''], ['8 more power for the factory, and pickle batteries that you can place', '']],
+    ['fpow', 'fact', ['hall'], 14, 300, 1.9, ['Thicker cables', ''], ['8 more power for the factory, and pickle batteries that you can place', '']],
     ['fopen', 'fact', ['hall', 'etb'], 1, 900, 1, ['Unboxing line', ''], ['A press that takes boxes apart, and a dock that fetches your parcels', '']],
     ['fsort', 'fact', ['fsplit'], 1, 900, 1, ['Smart sorting', ''], ['Sorters: by what you miss, by value, by hit, by kind', '']],
     ['ffile', 'fact', ['fsort', 'bfile'], 1, 1600, 1, ['Binder robot', ''], ['Files the cards you miss, straight from the belt', '']],
     ['fslv', 'fact', ['fsort', 'slv'], 1, 1200, 1, ['Sleeving station', ''], ['Sleeves and toploaders on the line, so cards sell for more', '']],
     ['fsell', 'fact', ['fsort', 'bsale'], 1, 2200, 1, ['Mail order', ''], ['A listing robot for real buyers, and a tube to the mailbox', '']],
     ['fgrade', 'fact', ['fslv', 'grade'], 1, 5000, 1, ['Grading line', ''], ['Sends in what is worth grading, by itself', '']],
-    ['fspeed', 'fact', ['hall'], 8, 500, 1.85, ['Fine tuning', ''], ['Belts and machines run 12% faster', '']],
+    ['fspeed', 'fact', ['hall'], 12, 500, 1.85, ['Fine tuning', ''], ['Belts and machines run 12% faster', '']],
+    ['fstack', 'fact', ['fopen', 'fspeed'], 7, 2000, 2.6, ['Stacks', ''], ['Machines work with whole stacks of packs at once: 2, 3, 4, 6, 8, 12 and then 16', '']],
+    ['fmk', 'fact', ['fsort', 'fspeed'], 5, 4000, 2.8, ['Heavy machines', ''], ['Machines can go one level higher, up to 10', '']],
+    ['hall2', 'fact', ['fsort'], 2, 12000, 9, ['Extension', ''], ['Moves the back wall of the hall: 112 more places to build', '']],
     ['fshow', 'fact', ['fopen'], 1, 1500, 1, ['Scoreboard', ''], ['A big screen with the numbers of your factory. Brings 10% more fans', '']],
     ['fboost', 'fact', ['ffile', 'fpow'], 1, 7000, 1, ['Overclocking', ''], ['A block that makes the machines around it 40% faster', '']],
+
+    ['trade', 'trade', ['store'], 1, 120, 1, ['Trade desk', ''], ['Shops send you orders. Fill them with your doubles and packs: every order makes your name bigger, and a bigger name gets bigger orders', '']],
+    ['thag', 'trade', ['trade'], 12, 160, 1.85, ['Negotiating', ''], ['Orders pay 6% more', '']],
+    ['tslot', 'trade', ['trade'], 5, 250, 2.6, ['Bigger order book', ''], ['One more order at the same time', '']],
+    ['tfast', 'trade', ['thag'], 8, 400, 2, ['Express courier', ''], ['Orders that are done in time pay 6% extra', '']],
+    ['fbay', 'trade', ['trade', 'hall'], 1, 700, 1, ['Shipping bay', ''], ['A block for the factory: it packs what your orders need, straight from the belt', '']],
+    ['fplan', 'trade', ['fbay', 'fsplit'], 1, 3500, 1, ['Order planner', ''], ['Buying robots can follow your orders and buy the right packs by themselves', '']],
+    ['fclerk', 'trade', ['fplan', 'tslot'], 1, 12000, 1, ['Order clerk', ''], ['Accepts new orders by itself, so the factory never stops', '']],
 
     ['tins', 'supply', [], 1, 45, 1, ['Shop account', 'Klant bij de winkel'], ['Blisters, tins and bundles', 'Blisters, tins en bundles']],
     ['etb', 'supply', ['tins'], 1, 130, 1, ['Loyalty card', 'Klantenkaart'], ['Elite Trainer Boxes, collections and UPCs', 'Elite Trainer Boxes, collecties en UPC’s']],
@@ -66,7 +77,7 @@
     ['ko', 'era', ['ja'], 1, 700, 1, ['Import from Korea', 'Import uit Korea'], ['Korean packs and boxes', 'Koreaanse pakjes en dozen'], ['', 6]],
     ['zh', 'era', ['ko'], 1, 1400, 1, ['Import from China', 'Import uit China'], ['Packs and boxes from Taiwan and from the mainland', 'Pakjes en dozen uit Taiwan en van het vasteland'], ['', 10]],
   ].map(([id, branch, need, max, cost, grow, name, does, sets]) => ({ id, branch, need, max, cost, grow, name, does, sets }));
-  const BRANCH = { bots: ['Bots', '', '#2f8f9d'], fact: ['Factory', '', '#7a6a55'], life: ['You and your room', 'Jij en je kamer', '#19a08a'], supply: ['Supply', 'Aanvoer', '#f0a020'], era: ['Eras and imports', 'Tijdperken en import', '#3b8fe0'], stream: ['Stream', 'Stream', '#f0523d'], sell: ['Selling', 'Verkopen', '#a066e0'], care: ['Protection and grading', 'Bescherming en grading', '#6bb12f'] };
+  const BRANCH = { trade: ['Orders', '', '#c8382a'], bots: ['Bots', '', '#2f8f9d'], fact: ['Factory', '', '#7a6a55'], life: ['You and your room', 'Jij en je kamer', '#19a08a'], supply: ['Supply', 'Aanvoer', '#f0a020'], era: ['Eras and imports', 'Tijdperken en import', '#3b8fe0'], stream: ['Stream', 'Stream', '#f0523d'], sell: ['Selling', 'Verkopen', '#a066e0'], care: ['Protection and grading', 'Bescherming en grading', '#6bb12f'] };
   const O = { T, BRANCH, by: Object.fromEntries(T.map((u) => [u.id, u])) };
   if (typeof module !== 'undefined') module.exports = O; else root.Tree = O;
 })(globalThis);
