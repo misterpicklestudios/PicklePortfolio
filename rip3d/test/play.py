@@ -13,7 +13,7 @@ def fake(p):
         r.fulfill(content_type='image/svg+xml',headers={'access-control-allow-origin':'*'},body=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}"><rect width="{w}" height="{h}" fill="hsl({n*37%360} 55% 55%)"/><rect x="30" y="60" width="{w-60}" height="{h*.45}" fill="hsl({n*91%360} 60% 75%)"/><circle cx="250" cy="{h*.3}" r="90" fill="hsl({n*53%360} 60% 40%)"/><text x="40" y="{h*.65}" font-size="42" font-family="sans-serif" fill="#fff">{n}</text></svg>')
     for d in ('tcgplayer-cdn.tcgplayer.com','images.scrydex.com','assets.tcgdex.net'): p.route(f'https://{d}/**',go)
 def page(b,lang='en-US',size=(1280,720),init=''):
-    c=b.new_context(viewport=dict(width=size[0],height=size[1]),locale=lang,bypass_csp=True); p=c.new_page(); p.errs=[]; p.on('pageerror',lambda e:p.errs.append(str(e))); p.on('console',lambda m:m.type in('error',) and 'favicon' not in m.text and p.errs.append(m.text)); p.add_init_script('globalThis.RIP_TEST=1;'+init)
+    c=b.new_context(viewport=dict(width=size[0],height=size[1]),locale=lang,bypass_csp=True); p=c.new_page(); p.errs=[]; p.on('pageerror',lambda e:p.errs.append(str(e))); p.on('console',lambda m:('Peer' in m.text and print(m.text[:160])) or m.type in('error',) and 'favicon' not in m.text and p.errs.append(m.text)); p.add_init_script('globalThis.RIP_TEST=1;'+init)
     if not real: fake(p)
     p.goto(URL); p.wait_for_function('globalThis.APP&&document.querySelector("#play")',timeout=90000); return p
 A=lambda p,x: p.evaluate('()=>{const a=APP,w=a.world;return '+x+'}')

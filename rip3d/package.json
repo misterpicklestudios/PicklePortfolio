@@ -18,6 +18,7 @@
     "copyright": "Mister Pickle Studios",
     "files": [
       "main.cjs",
+      "preload.cjs",
       "dist/**/*",
       "package.json"
     ],
