@@ -163,18 +163,8 @@ export class World extends Game {
     const set = this.byKey.get(k), book = this.s.c[k] = this.s.c[k] || {}, had = !!book[id]; let st = st0; if (!st && this.lv('top') && v >= 8 && this.pay(.15)) st = 2; else if (!st && this.lv('slv') && ((this.s.slv || 0) > 0 ? this.s.slv-- : this.pay(.02))) st = 1;
     const before = this.progress(set), e = book[id] || (book[id] = [0, 0, 0, 0]); e[st]++; e[3] = v; this.mark(set); this.sum.v = null; this.bump('file'); this.check(set); const full = had ? 0 : this.finish(set); if (!had) this.levels(set); const now = this.progress(set); for (const at of [.25, .5, .75]) if (before < at && now >= at) this.say('part', { k, n: at * 100 }); return { nw: !had, full };
   }
-  // ---- every desk has its own pile of packs (d = the desk; without it, the desk of the house). What you open goes to the desk that is yours: the one you sat at last
-  deskBy(by) { const H = this.homes ||= new Map([['me', '']]), l = this.desks().map((d) => d.id); if (by !== 'me' && !/^p\d/.test(by)) return ''; if (H.has(by) && l.includes(H.get(by))) return H.get(by); const used = new Set(H.values()), d = by === 'me' ? '' : this.w.st.find((s) => !used.has(s.id))?.id || l.find((x) => x && !used.has(x)) || ''; H.set(by, d); return d; }
-  atDesk(by, fn) { const o = this.at; this.at = this.deskBy(by); try { return fn(); } finally { this.at = o; } }
-  packsAt(d) { return this.s.packs.filter((q) => (q.d || '') === d); }
-  addPacks(set, n, hits, pic) { const s = this.s, all = s.packs, d = this.at || ''; s.packs = all.filter((q) => (q.d || '') === d); const n0 = s.packs.length; super.addPacks(set, n, hits, pic); const nw = s.packs.slice(n0); if (d) for (const q of nw) q.d = d; s.packs = [...all, ...nw]; }
-  front(k) { const q = this.s.packs, d = this.at || '', i = q.findIndex((x) => x.k === k && (x.d || '') === d), j = i < 0 ? q.findIndex((x) => x.k === k) : i; if (j > 0) q.unshift(q.splice(j, 1)[0]); }
-  tidy() { const o = this.s.packs, a = this.at; this.s.packs = []; for (const q of o) { this.at = q.d || ''; this.addPacks(this.byKey.get(q.k), q.n, q.h, q.pic); } this.at = a; for (const k of Object.keys(this.s.stock)) if (this.prod.get(k)?.kind === 'pack') while (this.s.stock[k]) this.unpack(k); }
-  // Lays packs on another desk
-  haul(l, d) { if (!l.length) return 0; let n = 0; const o = this.at; this.at = d; this.s.packs = this.s.packs.filter((q) => !l.includes(q)); for (const q of l) { this.addPacks(this.byKey.get(q.k), q.n, q.h, q.pic); n += q.n; } this.at = o; return n; }
-  // A desk that is gone leaves its packs on the desk of the house
-  strays() { const l = new Set(this.desks().map((d) => d.id)); this.haul(this.s.packs.filter((q) => q.d && !l.has(q.d)), ''); }
-  packsAway(d) { return this.s.packs.reduce((a, q) => a + ((q.d || '') === d ? 0 : Math.ceil(q.n / 2)), 0); }
+  // ---- one pile of packs for the whole room: every desk shows it and opens from it. (Version 0.2.19 and 0.2.20 gave each desk its own; tidy() puts those together again when a save opens)
+  packsAt() { return this.s.packs; }
   packN(k) { return this.s.packs.reduce((a, q) => a + (q.k === k ? q.n : 0), 0); }
   usePacks(k, n) { for (const q of [...this.s.packs]) { if (q.k !== k || n < 1) continue; const m = Math.min(q.n, n); n -= m; q.n -= m; if (q.h) { q.h.splice(0, m); if (!q.h.length) delete q.h; } if (q.n <= 0) this.s.packs.splice(this.s.packs.indexOf(q), 1); } }
   // ---- extra desks: one for every friend who comes in, on a free piece of floor, and the ones you bought
@@ -183,7 +173,7 @@ export class World extends Game {
     const busy = [...FIXED, ...this.w.furn.filter((f) => FURN[f.t] && FURN[f.t].on === 'floor' && !FURN[f.t].flat).map((f) => rect(f.x, f.z, f.r, FURN[f.t].size[0], FURN[f.t].size[2])), ...this.w.st.map((s) => rect(s.x, s.z, s.r, 1.7, 1.9))];
     const rooms = [[-4.6, 4.6, -3.2, 3.4], ...(this.lv('room') ? [[-11.6, -5.6, -3.6, 3.6]] : [])]; let best = null; for (const [x0, x1, z0, z1] of rooms) { for (let x = x0 + .85; x <= x1 - .85; x += .2) for (let z = z0 + 1; z <= z1 - 1; z += .2) for (const r of [0, Math.PI]) { const a = rect(x, z + (r ? -.45 : .45), 0, 1.8, 1.8); if (a[0] < x0 || a[1] > x1 || a[2] < z0 || a[3] > z1 || busy.some((b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2])) continue; const d = Math.hypot(x - 2.6, z + .6); if (!best || d < best.d) best = { d, x: round(x), z: round(z), r }; } if (best) break; } return best;
   }
-  crowd(n) { const want = Math.max(0, Math.min(3, n - 1)); while (this.w.st.length > want) { const used = new Set([...this.seat.values(), ...(this.homes?.values() || [])]), i = this.w.st.findIndex((s) => !used.has(s.id)); this.w.st.splice(i < 0 ? this.w.st.length - 1 : i, 1); } while (this.w.st.length < want) { const s = this.spot(); if (!s) break; this.w.st.push({ id: 's' + this.id(), x: s.x, z: s.z, r: s.r }); } this.strays(); }
+  crowd(n) { const want = Math.max(0, Math.min(3, n - 1)); while (this.w.st.length > want) { const used = new Set(this.seat.values()), i = this.w.st.findIndex((s) => !used.has(s.id)); this.w.st.splice(i < 0 ? this.w.st.length - 1 : i, 1); } while (this.w.st.length < want) { const s = this.spot(); if (!s) break; this.w.st.push({ id: 's' + this.id(), x: s.x, z: s.z, r: s.r }); } }
 
   // ---- what changed since the last look, for the others in a shared room
   pack() { return JSON.parse(JSON.stringify(this.s)); }
@@ -205,9 +195,7 @@ Object.assign(World.prototype, Factory, Bots); Object.defineProperties(World.pro
 const ACTS = {
   ...FACT, ...BACT, ...OACT,
   // Who sits where: two people cannot share a chair
-  sit({ id }, by) { if (id == null) { this.seat.delete(by); return {}; } for (const [who, d] of this.seat) if (d === id && who !== by) return { no: 'seat' }; if (!this.desks().some((d) => d.id === id) && id !== 'pc') return { no: 'gone' }; this.seat.set(by, id); if (id !== 'pc') { this.deskBy(by); this.homes.set(by, id); const own = new Set(this.homes.values()); this.haul(this.s.packs.filter((q) => (q.d || '') !== id && !own.has(q.d || '')), id); } return {}; },
-  // Half of what lies on the other desks comes to yours
-  share(_, by) { const me = this.deskBy(by), o = this.at; let n = 0; this.at = me; for (const q of this.s.packs.filter((x) => (x.d || '') !== me)) { const m = Math.ceil(q.n / 2), h = q.h?.splice(0, m); q.n -= m; if (q.h && !q.h.length) delete q.h; this.addPacks(this.byKey.get(q.k), m, h, q.pic); n += m; } this.s.packs = this.s.packs.filter((q) => q.n > 0); this.at = o; return n ? { n } : { no: 'none' }; },
+  sit({ id }, by) { if (id == null) { this.seat.delete(by); return {}; } for (const [who, d] of this.seat) if (d === id && who !== by) return { no: 'seat' }; if (!this.desks().some((d) => d.id === id) && id !== 'pc') return { no: 'gone' }; this.seat.set(by, id); return {}; },
   // items: [[product key, how many]], fast: today, for a price
   order({ items, cards, fast }) {
     const l = [], w = this.w, cs = []; let sum = 0, big = 0; for (const [k, id] of (cards || []).slice(0, 200)) { const c = this.card(k, String(id)); if (!c || !this.setOpen(c.set) || (!c.c.promo && !this.lv('single'))) continue; sum += this.cardPrice(c); cs.push([k, c.id, round(this.worth(c.set, c.c, c.r))]); } for (const [k, n0] of (items || []).slice(0, 40)) { const p = this.prod.get(k), n = Math.floor(num(n0, 0, 200)); if (!p || !n || !this.open(p)) continue; l.push([k, n]); sum += n * this.price(p); big = Math.max(big, p.kind === 'case' || p.kind === 'display' ? 3 : p.kind === 'box' ? 2 : 1); } if (!l.length && !cs.length) return { no: 'none' }; const ship = shipping(this, fast); sum = round(sum + ship); if (!this.pay(sum)) return { no: 'cash' };
@@ -218,18 +206,18 @@ const ACTS = {
   grab({ id }, by) { const p = this.w.parcels.find((x) => x.id === id); if (!p || p.at === 'way' || p.by && p.by !== by) return { no: 'gone' }; p.by = by; p.at = 'hand'; delete p.n; this.bump('grab'); return { p }; },
   put({ id, x, z }, by) { const p = this.w.parcels.find((q) => q.id === id && q.by === by); if (!p) return { no: 'gone' }; delete p.by; p.at = 'room'; p.x = round(num(x, -26, 6)); p.z = round(num(z, -22.7, 9)); return {}; },
   // Whoever leaves puts down what they carried
-  left(_, by) { for (const p of this.w.parcels) if (p.by === by) { delete p.by; p.at = 'porch'; p.n = this.porch(); } this.beds.delete(by); this.seat.delete(by); if (by !== 'me') this.homes?.delete(by); return {}; },
+  left(_, by) { for (const p of this.w.parcels) if (p.by === by) { delete p.by; p.at = 'porch'; p.n = this.porch(); } this.beds.delete(by); this.seat.delete(by); return {}; },
   open({ id }, by) {
     const w = this.w, i = w.parcels.findIndex((q) => q.id === id && (!q.by || q.by === by) && q.at !== 'way'); if (i < 0) return { no: 'gone' }; const [p] = w.parcels.splice(i, 1); this.bump('open');
     if (p.furn) { w.loose[p.furn] = (w.loose[p.furn] || 0) + 1; return { furn: p.furn }; }
     if (p.grade) { const out = []; for (const gid of p.grade) { const j = this.s.at.findIndex((x) => x.gid === gid); if (j >= 0) out.push(this.back(this.s.at.splice(j, 1)[0])); } return { slabs: out }; }
     if (p.cards) for (const [k, cid, v] of p.cards) this.gain(k, cid, v);
-    for (const [k, n] of p.items || []) { const q = this.prod.get(k); if (!q) continue; if (q.kind === 'pack') this.atDesk(by, () => this.addPacks(q.set, n, null, q.id)); else this.s.stock[k] = (this.s.stock[k] || 0) + n; } return { items: p.items, cards: p.cards };
+    for (const [k, n] of p.items || []) { const q = this.prod.get(k); if (!q) continue; if (q.kind === 'pack') this.addPacks(q.set, n, null, q.id); else this.s.stock[k] = (this.s.stock[k] || 0) + n; } return { items: p.items, cards: p.cards };
   },
   // ---- the desk
-  unpack({ key }, by) { const p = this.prod.get(key), r = p && this.atDesk(by, () => { const r = this.unpack(key); if (r && !p.inner) this.front(p.set.key); return r; }); if (!r) return { no: 'gone' }; const e = this.promosIn(p), got = !e ? [] : e.any ? [e.ids[Math.floor(this.rnd() * e.ids.length)]] : e.ids; this.cards(p.set); for (const id of got) { const c = (this.promo.sets[p.set.id] || []).find((x) => String(x[0]) === id); if (c) this.gain(p.set.key, id, c[4]); } return { inner: r.inner?.key || '', n: r.n, promos: got }; },
+  unpack({ key }) { const p = this.prod.get(key), r = p && this.unpack(key); if (!r) return { no: 'gone' }; if (!p.inner) this.front(p.set.key); const e = this.promosIn(p), got = !e ? [] : e.any ? [e.ids[Math.floor(this.rnd() * e.ids.length)]] : e.ids; this.cards(p.set); for (const id of got) { const c = (this.promo.sets[p.set.id] || []).find((x) => String(x[0]) === id); if (c) this.gain(p.set.key, id, c[4]); } return { inner: r.inner?.key || '', n: r.n, promos: got }; },
   rip({ k }, by) {
-    const set = this.byKey.get(k); if (!set || !this.s.packs.some((q) => q.k === k)) return { no: 'gone' }; if (!this.cards(set)) return { no: 'wait' }; const r = this.atDesk(by, () => { this.front(k); return this.rip(); }); if (!r) return { no: 'wait' };
+    const set = this.byKey.get(k); if (!set || !this.s.packs.some((q) => q.k === k)) return { no: 'gone' }; if (!this.cards(set)) return { no: 'wait' }; this.front(k); const r = this.rip(); if (!r) return { no: 'wait' };
     const cards = r.cards.map((x) => ({ id: x.c.id + (x.r ? 'r' : ''), v: round(x.v), nw: x.isNew })), b = cards.reduce((a, x) => x.v > a.v ? x : a); this.say('pull', { by, k, id: b.id, v: b.v, god: r.god || r.demi, rare: Math.max(...r.cards.map((x) => x.r ? 0 : RARE[x.c.k])) }); return { cards, tip: round(r.tip), big: r.big, more: r.more, god: r.god, demi: r.demi, value: round(r.value) };
   },
   // ---- binders
@@ -253,7 +241,7 @@ const ACTS = {
   aim({ k, l }) { if (!this.byKey.has(k) || !LEVELS.includes(l)) return { no: 'none' }; this.w.goal[k] = l; return {}; },
   // ---- the room
   place({ t, x, y, z, r }) { const w = this.w; if (!Object.hasOwn(FURN, t) || !Object.hasOwn(w.loose, t) || !w.loose[t]) return { no: 'none' }; if (!--w.loose[t]) delete w.loose[t]; const f = { id: this.id(), t, x: round(num(x, -13, 5)), y: round(num(y, 0, 3)), z: round(num(z, -4, 4)), r: num(r, -99, 99), s: [] }; w.furn.push(f); this.bump('furn'); return { id: f.id }; },
-  store({ id }) { const w = this.w, i = w.furn.findIndex((f) => f.id === id); if (i < 0) return { no: 'gone' }; const f = w.furn[i]; (f.s || []).forEach((x, n) => x && ACTS.unshow.call(this, { id, n })); if (f.q) this.addPacks(this.byKey.get(f.k), f.q); w.furn.splice(i, 1); if (f.t === 'bench') this.strays(); w.loose[f.t] = (w.loose[f.t] || 0) + 1; return { t: f.t }; },
+  store({ id }) { const w = this.w, i = w.furn.findIndex((f) => f.id === id); if (i < 0) return { no: 'gone' }; const f = w.furn[i]; (f.s || []).forEach((x, n) => x && ACTS.unshow.call(this, { id, n })); if (f.q) this.addPacks(this.byKey.get(f.k), f.q); w.furn.splice(i, 1); w.loose[f.t] = (w.loose[f.t] || 0) + 1; return { t: f.t }; },
   // A binder lies open on a stand: which set, and at which page
   page({ id, p, l }) { const x = this.w.furn.find((q) => q.id === id)?.s[0]; if (x?.t !== 'book') return { no: 'gone' }; x.p = Math.floor(num(p, 0, 999)); if (LEVELS.includes(l)) x.l = l; return {}; },
   fill({ id, k }) { const f = this.w.furn.find((q) => q.id === id), d = f && FURN[f.t]; if (!d?.slots || d.book) return { no: 'none' }; const on = new Set(); for (const q of this.w.furn) for (const x of q.s || []) if (x) on.add(x.k + x.id); const l = []; if (f.t === 'slabs') for (const x of this.s.slabs) { if (!k || x.k === k) l.push([x.v, { sid: x.sid }]); } else for (const kk in this.s.c) if (!k || kk === k) for (const cid in this.s.c[kk]) if (!on.has(kk + cid) && this.free(kk, cid) > 0) l.push([this.worthCard(kk, cid), { k: kk, cid }]); l.sort((a, b) => b[0] - a[0]); let c = 0; for (let n = 0; n < d.slots && l.length; n++) if (!f.s[n]) { if (!ACTS.show.call(this, { id, n, ...l.shift()[1] }).no) c++; } return c ? { n: c } : { no: 'none' }; },

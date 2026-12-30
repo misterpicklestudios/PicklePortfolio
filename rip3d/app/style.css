@@ -53,7 +53,7 @@ body.menu #hud, body.block #hud, body.build #h-aim, body.build #h-todo, body.men
 #deskbar, #bookbar { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; padding: 10px 14px; border-radius: 16px; background: rgba(13, 28, 19, .92); max-width: calc(100vw - 40px); }
 #deskbar > span { max-width: 340px; font-weight: 600; }
 #deskbar button, #bookbar button { flex: none; }
-.piles { display: flex; gap: 6px; }
+.piles { position: relative; display: flex; gap: 6px; min-width: 0; max-width: min(620px, 52vw); overflow-x: auto; padding: 5px 7px 7px; scrollbar-width: thin; scrollbar-color: var(--lime) transparent; }
 .piles:empty { display: none; }
 .piles button { position: relative; padding: 4px; background: rgba(255, 255, 255, .1); height: 58px; min-width: 44px; }
 .piles button.on { box-shadow: 0 0 0 2px var(--lime); }
