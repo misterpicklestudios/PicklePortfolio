@@ -10,3 +10,4 @@ const o = JSON.parse(JSON.stringify(g.s)); delete o.w.twin; o.w.pile = [[s.key, 
   w.furn.push({ id: 'bb', t: 'bench', x: 0, y: 0, z: 0, r: 0, s: [] }); g.act('sit', { id: 'bb' }); assert(!g.act('rip', { k: s.key }).no); van('me'); g.act('store', { id: 'bb' }); assert.equal(g.left(), 12);
   // a save of version 0.2.19 or 0.2.20, with a pile on every desk: everything comes together, nothing is lost
   const old = JSON.parse(JSON.stringify(g.s)); old.packs = [{ k: s.key, n: 3 }, { k: s.key, n: 4, d: 'bb', pic: 7 }, { k: s.key, n: 2, d: 'gone', h: [null, 5] }]; const h = make(old); assert.equal(h.s.packs.length, 1); assert.equal(h.left(), 9); assert.equal(h.s.packs[0].h.length, 9); assert(!('d' in h.s.packs[0])); h.usePacks(s.key, 9); assert.equal(h.left(), 0); console.log('desks ok'); }
+await import('./spare.mjs'); // here, so that it also runs on every pull request

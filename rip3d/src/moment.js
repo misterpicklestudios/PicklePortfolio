@@ -1,0 +1,66 @@
+// The moment for a really big hit: the room goes dim, the card comes closer and turns, warm light and paper confetti, and then everything is as it was.
+// Everything here is made once and hidden when it is not used, so nothing has to be built at the moment itself. Times go by the clock: a slow computer shows fewer pictures, not a longer wait
+import * as THREE from 'three';
+import { sfx } from './sound.js';
+import { h, f } from './ui.js';
+import { title, kindOf } from './pics.js';
+import Core from './rules/core.js';
+const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (t, a, b) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
+const LEN = 3, TURN = 1, OPEN = 1.42, BACK = 2.7, SMALL = 1.9, FAR = 2.4, N = 64, M = 40, PAPER = ['#d8412f', '#dfe88f', '#fffdf2', '#7fc4ff', '#ffc24a']; // the colours of the confetti the game already had
+export class Moment {
+  constructor(app) {
+    this.app = app; this.on = null; this.dim = 1; this.calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'); this.box = h('div', { id: 'big', hidden: true, 'aria-live': 'polite' }); this.shade = h('div', { id: 'bigdim' }); document.body.append(this.shade, this.box);
+    const g = this.g = new THREE.Group(), pic = (s, draw) => { const c = document.createElement('canvas'); c.width = c.height = s; draw(c.getContext('2d'), s / 2); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+    const soft = (x, r, l) => { const q = x.createRadialGradient(r, r, 0, r, r, r); for (const [at, c] of l) q.addColorStop(at, c); x.fillStyle = q; x.fillRect(0, 0, r * 2, r * 2); }, add = { transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false };
+    const glow = pic(256, (x, r) => soft(x, r, [[0, 'rgba(255,214,140,1)'], [.35, 'rgba(255,176,84,.5)'], [.7, 'rgba(255,140,50,.12)'], [1, 'rgba(255,120,40,0)']])), dot = pic(32, (x, r) => soft(x, r, [[0, 'rgba(255,240,205,1)'], [.4, 'rgba(255,205,120,.7)'], [1, 'rgba(255,180,90,0)']]));
+    // soft beams, like a lamp in a dusty room
+    const rays = pic(512, (x, r) => { x.translate(r, r); let a = 0; for (let i = 0; i < 14; i++) { const w = .03 + (i * 7 % 5) * .018; a = i * PI / 7 + (i % 3 - 1) * .09; const q = x.createRadialGradient(0, 0, r * .12, 0, 0, r); q.addColorStop(0, 'rgba(255,205,130,.8)'); q.addColorStop(1, 'rgba(255,190,110,0)'); x.fillStyle = q; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, r, a - w, a + w); x.fill(); } });
+    this.back = new THREE.Group(); this.halo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glow, ...add })); this.rays = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: rays, ...add })); this.back.add(this.halo, this.rays);
+    this.paper = new THREE.InstancedMesh(new THREE.PlaneGeometry(.42, .7), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), N); const c = new THREE.Color(); for (let i = 0; i < N; i++) this.paper.setColorAt(i, c.set(PAPER[i % 5])); this.bits = Array.from({ length: N }, () => ({ p: V(0, 0, 0), v: V(0, 0, 0), r: V(0, 0, 0), s: 1 }));
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(M * 3), 3)); this.dust = new THREE.Points(geo, new THREE.PointsMaterial({ map: dot, size: .0035, ...add })); this.motes = Array.from({ length: M }, (_, i) => ({ a: i * 2.4, r: 2.5 + (i * 7 % 11) * .75, y: (i * 5 % 13) - 6, w: .35 + (i % 4) * .12 }));
+    for (const o of [this.halo, this.rays, this.paper, this.dust]) { o.frustumCulled = false; o.castShadow = o.receiveShadow = false; o.renderOrder = 5; g.add(o === this.halo || o === this.rays ? this.back : o); } this.hide(); this.warm = 0;
+  }
+  get mode() { return this.app.opt.big ?? 2; }
+  // In auto open, or with the switch on small: only a note, a little confetti and a soft sound
+  get full() { return this.mode === 2 && !this.app.desk.auto; }
+  hide() { this.g.visible = false; this.g.removeFromParent(); this.halo.material.opacity = this.rays.material.opacity = this.dust.material.opacity = 0; this.paper.visible = false; this.back.visible = this.dust.visible = false; }
+  put(on, x, y, z, s, ry = 0) { on.add(this.g); this.g.visible = true; this.g.position.set(x, y, z); this.g.scale.setScalar(s); this.g.rotation.set(0, ry, 0); }
+  // Paper that flies up from behind the card and flutters down
+  burst(at, n, force) { this.paper.visible = true; this.paper.count = n; const b = this.app.bench, away = b.dir; this.bits.slice(0, n).forEach((q) => { const a = Math.random() * PI * 2, k = (.45 + Math.random() * .55) * force; q.p.copy(at).addScaledVector(away, 1.2 + Math.random() * 1.6); const wide = .35 + Math.random() * .9; q.p.x += Math.cos(a) * 2.6 * wide; q.p.y += Math.sin(a) * 3.4 * wide; q.v.set(Math.cos(a) * 24 * k, 8 * k + Math.sin(a) * 15 * k, 3 * k * Math.sin(a * 3)); q.r.set(a, a * 2, 2 + Math.random() * 5); q.s = .55 + Math.random() * .5; }); this.wave = this.t; this.fly(0); }
+  fly(dt) { const m = this.mx ||= new THREE.Object3D(), life = this.t - this.wave, k = clamp((this.on.len + .15 - this.t) / .5), n = this.paper.count; for (let i = 0; i < n; i++) { const q = this.bits[i]; q.v.multiplyScalar(Math.exp(-dt * 1.7)); q.v.y -= 13 * dt; q.p.addScaledVector(q.v, dt); q.p.x += Math.sin(life * q.r.z + q.r.x) * dt * 1.6; m.position.copy(q.p); m.rotation.set(q.r.x + life * q.r.z, q.r.y, q.r.x + life * 1.3); m.scale.setScalar(q.s * k); m.updateMatrix(); this.paper.setMatrixAt(i, m.matrix); } this.paper.instanceMatrix.needsUpdate = true; }
+  mote(at) { const p = this.dust.geometry.attributes.position; this.motes.forEach((q, i) => { const a = q.a + this.t * q.w; p.setXYZ(i, at.x + Math.cos(a) * q.r, at.y + ((q.y + this.t * (1.1 + q.w * 2) + 7) % 14) - 7, at.z + Math.sin(a) * 2.5 - 1); }); p.needsUpdate = true; }
+  note(set, x, small, who) { this.box.className = small ? 'small' : ''; this.box.replaceChildren(h('small', {}, who || this.app.t.hits.name), h('strong', {}, x.c.n), h('div', {}, h('span', { class: 'rk r' + Core.RARE[x.c.k] }, kindOf(x.c, x.r)), h('span', { class: 'st' }, `${title(set)} · ${x.c.num}`), h('b', {}, this.app.usd(x.v)))); this.box.hidden = false; }
+  begin(o) { this.stop(); this.t = 0; this.t0 = performance.now(); this.on = o; }
+  // ---- the whole show, for a card that lies face down on the mat. Done when the card is back where it was, face up
+  play(m, x, set, at) {
+    const { app } = this, b = app.bench; if (!this.full) { this.small(x, set); return null; } this.begin({ kind: 'full', len: LEN, m, x, set, at: at.clone(), near: b.at(24.2, 0, 1), run: app.desk.run }); this.put(app.holder, 0, 0, 0, 1); this.lamps = [...app.furn.values()].map((o) => o.g.userData.light).filter(Boolean).map((l) => [l, l.intensity]); document.body.classList.add('bigon'); sfx.rise(TURN + .15);
+    this.skip = () => { if (this.on) this.on.fast = true; }; b.hot.push(this.skip); return new Promise((done) => { this.on.done = done; });
+  }
+  small(x, set) { if (!this.mode) return; const { app } = this, b = app.bench; this.begin({ kind: 'small', len: SMALL, run: null }); this.note(set, x, 1); sfx.glory(.6); if (this.calm?.matches) return; this.put(app.holder, 0, 0, 0, 1); this.burst(b.at(29, 0, 1), 22, .8); }
+  // ---- a friend had one: light and paper above that desk, and the sound from there. You go on with what you were doing
+  far(e, set, c, who) {
+    const { app } = this, x = { c: c.c, r: c.r, v: e.v }; if (!this.mode) return false; app.ui.toast(f(app.t.hits.friend, { a: who, n: x.c.n, x: app.usd(x.v) }), 'gold', app.ui.cardImg(e.k, e.id)); const d = app.world.desks().find((q) => q.id === e.desk) || app.world.desks()[0], px = d.x + Math.sin(d.r) * .06, pz = d.z + Math.cos(d.r) * .06, away = Math.hypot(app.cam.position.x - px, app.cam.position.z - pz); sfx.glory(clamp(.85 - away / 14, .12) * (this.mode === 2 ? .8 : .45)); if (this.mode < 2 || this.on || app.desk.live || this.calm?.matches) return true;
+    this.begin({ kind: 'far', len: FAR, run: null, at: V(0, 13, 0) }); this.put(app.scene, px, .77, pz, .01, d.r); this.back.visible = this.dust.visible = true; this.burst(this.on.at, 34, 1.15); const g = app.bench.glow; this.lent = g.distance; g.distance = 4; g.color.set('#ffc46a'); app.holder.updateWorldMatrix(true, false); g.position.copy(app.holder.worldToLocal(V(px, 1.12, pz))); return true;
+  }
+  // A machine had one: a soft sound, not more than once in a while
+  bot(e, set) { if (!this.mode || !set) return false; const { app } = this, n = performance.now(); if (n - (this.botT ?? -1e9) > 15000) { this.botT = n; sfx.glory(.35); } app.file(set.id).then(() => app.ui.toast(f(app.t.hits.bot, { n: app.ui.name(e.k, e.id), x: app.usd(e.v) }), 'gold', app.ui.cardImg(e.k, e.id))); return true; }
+  // Back to how it was, whatever happened
+  stop() {
+    const o = this.on; if (!o) return; this.on = null; this.dim = 1; this.box.hidden = true; document.body.classList.remove('bigon'); this.shade.style.opacity = 0; for (const [l, v] of this.lamps || []) l.intensity = v; this.lamps = null; if (this.lent) { this.app.bench.glow.distance = this.lent; this.app.bench.glow.intensity = 0; this.lent = 0; } const b = this.app.bench; if (this.skip) { b.hot = b.hot.filter((x) => x !== this.skip); this.skip = null; } this.hide(); if (o.kind === 'full') { sfx.hush(); if (o.run === this.app.desk.run) { b.ahead = 0; b.boost = 1; o.m.position.copy(o.at); o.m.rotation.set(b.tilt, 0, 0); } o.done(); }
+  }
+  // Every picture, after the house has set its lights and before the bench moves
+  tick() {
+    const { app } = this, o = this.on, b = app.bench; if (!o) { if (this.warm < 4 && app.desk.live) { if (!this.warm++) { this.put(app.holder, 0, 0, 0, 1); this.back.visible = this.dust.visible = this.paper.visible = true; this.paper.count = 1; this.paper.setMatrixAt(0, new THREE.Matrix4().makeScale(0, 0, 0)); } else if (this.warm === 4) this.hide(); } return; } /* the first time at a desk: drawn unseen, so the graphics card knows it already */
+    const now = performance.now(), dt = clamp((now - this.t0) / 1000, 0, 1) * (o.fast ? 5 : 1); this.t0 = now; this.t += dt; const t = this.t, soft = Math.min(dt, .05); if ((o.run != null && o.run !== app.desk.run) || (o.kind === 'small' && !app.desk.live) || (o.kind === 'far' && app.desk.live) || t >= o.len) return this.stop(); if (this.paper.visible) this.fly(soft); if (o.kind === 'small') { this.box.classList.toggle('out', t > SMALL - .25); return; }
+    const out = o.kind === 'far' ? 1 - step(t, FAR - 1.5, FAR) : 1 - step(t, BACK, LEN), calm = this.calm?.matches;
+    if (o.kind === 'far') { const up = step(t, 0, .35) * out, c = app.cam.position, G = this.g.position; this.back.position.copy(o.at); this.back.rotation.set(0, Math.atan2(c.x - G.x, c.z - G.z) - this.g.rotation.y, 0); this.halo.scale.setScalar(62); this.rays.scale.setScalar(80); this.halo.material.opacity = .4 * up; this.rays.material.opacity = .3 * up; this.rays.rotation.z = t * .12; this.dust.material.size = .025; this.dust.material.opacity = .8 * up; this.mote(o.at); b.glow.intensity = 1.6 * up; return; }
+    // the room: down before the card moves, up again at the end
+    const k = this.dim = 1 - .8 * step(t, 0, .7) * out, H = app.house; for (const l of [H.sun, H.hemi, H.lampL, H.lamp2, H.porchL]) l.intensity *= k; H.spot.intensity *= mix(1, k, .8); app.scene.environmentIntensity *= mix(1, k, .85); for (const [l, v] of this.lamps) l.intensity = v * k; this.shade.style.opacity = (1 - k) * 1.1;
+    // the card: closer, a little further away from you as if it holds its breath, and then round
+    const m = o.m, go = step(t, .1, TURN) * out, turn = calm ? step(t, TURN, OPEN) : (() => { const q = clamp((t - TURN) / (OPEN - TURN)); return q >= 1 ? 1 : 1 - (1 - q) ** 2.6; })(), over = calm ? 0 : Math.sin(clamp((t - OPEN) / .55) * PI) * .1 * (1 - clamp((t - OPEN) / .55)), lean = calm ? 0 : .3 * step(t, .3, TURN);
+    m.position.lerpVectors(o.at, o.near, go); if (!calm) m.position.y += Math.sin(t * 2.1) * .07 * go; m.rotation.set(b.tilt + b.ptr.sy * .12 * turn * out, mix(PI + lean, 0, turn) - over + (b.ptr.sx * .3 + (calm ? 0 : Math.sin(t * 1.6) * .04)) * turn * out, (calm ? 0 : Math.sin(t * 9) * .006 * step(t, .4, TURN)) * (1 - turn));
+    if (!o.open && t >= TURN) { o.open = true; sfx.glory(1); if (!calm) this.burst(m.position, N, 1); app.act('bighit'); } if (!o.said && t >= OPEN - .1 && !o.fast) { o.said = true; this.note(o.set, o.x); } this.box.classList.toggle('out', t > BACK || !!o.fast);
+    const lit = mix(.55 * step(t, .25, TURN), 1, step(t, TURN, OPEN)) * out; this.back.visible = true; this.dust.visible = !calm; this.back.position.copy(m.position).addScaledVector(b.dir, 2.5); this.back.rotation.set(b.tilt, 0, 0); this.halo.scale.setScalar(mix(13, 23, lit)); this.rays.scale.setScalar(mix(16, 30, lit)); this.halo.material.opacity = .42 * lit; this.rays.material.opacity = .3 * lit * step(t, .4, OPEN); this.rays.rotation.z = calm ? 0 : t * .1; this.dust.material.size = .0035; this.dust.material.opacity = .75 * lit; if (!calm) this.mote(m.position);
+    b.glow.color.set('#ffcf8a'); b.glow.position.copy(m.position).add(V(2, 9, 13)); b.glow.intensity = .13 * lit + .01;
+  }
+}

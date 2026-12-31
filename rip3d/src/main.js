@@ -11,12 +11,17 @@ import { makeBench, setBench, cardMesh, slabMesh, sealed, release, shine } from 
 import { learn, cardPic, cardPic2, boxPic, packPic, foil, hue, title, logo } from './pics.js';
 import { Binder } from './binder.js';
 import { Desk } from './desk.js';
+import { Moment } from './moment.js';
 import { UI, f, h } from './ui.js';
 import './ui2.js';
+import { SAVE, copy, over, pack, start, store, swap, unpack } from './spare.js';
+import { rescue } from './spareui.js';
+import './pullbook.js';
 import { TEXT } from './text.js';
-import { Net } from './net.js';
+import { Net, clean } from './net.js';
 import { pickle, moveP, hold, INK, HATS } from './avatar.js';
 import { sfx } from './sound.js';
+import { Radio } from './radio.js';
 import { amb } from './amb.js';
 import { Plant } from './plant.js';
 import { Robots } from './robots.js';
@@ -25,16 +30,18 @@ import { BLOCK, KITS } from './factory.js';
 import { BOT } from './bots.js';
 import { WHO, TITLES } from './orders.js';
 import Core from './rules/core.js';
-const $ = (id) => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, SAVE = 'pickle.rip3d', OPT = 'pickle.rip3d.opt', clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = THREE.MathUtils.damp, NONE = V(0, 0, 0);
-const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pack = async (s) => { const b = new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); let o = ''; for (let i = 0; i < b.length; i += 8192) o += String.fromCharCode(...b.subarray(i, i + 8192)); return 'RIP3D.' + btoa(o); }, unpack = async (s) => { s = s.trim(); if (!s.startsWith('RIP3D.')) throw new Error('save'); const b = Uint8Array.from(atob(s.slice(6)), (c) => c.charCodeAt(0)), o = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()); if (typeof o.cash !== 'number' || !o.w || !o.c) throw new Error('save'); return o; };
+const $ = (id) => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, OPT = 'pickle.rip3d.opt', clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = THREE.MathUtils.damp, NONE = V(0, 0, 0);
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 
 class App {
   constructor(data) {
     this.data = data; this.version = globalThis.RIP_VERSION || 'dev'; this.opt = { gfx: 2, vol: .8, amb: .6, mouse: 1, fov: 72, spend: true, name: '', ink: 4, hat: 0, ...read(OPT) }; this.look = this.opt; this.update = { state: '' }; this.wasd = 'W A S D'; this.wait = new Map(); this.mode = 'menu'; this.keys = new Set(); this.tw = new Set(); this.files = new Map(); this.hand = null; this.yaw = -2.5; this.pitch = -.05; this.pos = V(1.4, 0, 2.2); this.vel = V(0, 0, 0); this.others = new Map();
     this.world = this.home0 = this.make(read(SAVE), true); this.world.crowd(1); this.seat = null; this.zip = 0; learn(this.world, data); this.ui = new UI(this); this.net = new Net(this); this.f = f; this.gl(); this.bench = makeBench(innerWidth / innerHeight); setBench(this.bench); this.house = new House(this.scene); this.desk = new Desk(this); this.binder = new Binder(this); this.dynamic(); this.plant = new Plant(this); this.robots = new Robots(this); this.input(); this.useOpt(true); this.preload(); this.sync(true); this.preview();
+    this.radio = new Radio(this);
   }
+  get moment() { return this.bigM ||= new Moment(this); }
   get foot() { return this.mode === 'walk' || this.mode === 'place' || this.mode === 'build'; }
-  make(state, saved) { return new World(this.data, { state, saved, load: (id) => { this.file(id); } }); }
+  make(state, saved) { return Object.assign(new World(this.data, { state, saved, load: (id) => { this.file(id); } }), { nameOf: (by) => clean(by === 'me' || by === 'host' ? this.look.name : this.net?.players.get(by)?.name) }); }
   get t() { return TEXT[this.lang]; } get lang() { return 'en'; } usd(x) { return this.ui.usd(x); } titleOf(s) { return title(s); }
   // One set's cards, read when needed
   file(id) { const w = this.world, had = this.files.get(id); if (w.files.has(id)) return Promise.resolve(); if (had && !had.then) { w.addFile(id, had); return Promise.resolve(); } if (had) return had.then(() => { if (!this.world.files.has(id)) this.world.addFile(id, this.files.get(id)); }); const p = fetch(`data/${id}.json`).then((r) => r.json()).then((x) => { this.files.set(id, x); if (!this.world.files.has(id)) this.world.addFile(id, x); }).catch((e) => { this.files.delete(id); console.warn(id, e); }); this.files.set(id, p); return p; }
@@ -132,8 +139,9 @@ class App {
       case 'quest': sfx.up(); ui.toast(f(T.quest, { q: t.q[e.id], x: e.x ? '. +' + ui.usd(e.x) : '' }), 'gold'); break;
       case 'open': (this.opened ||= []).push(s); clearTimeout(this.ot); this.ot = setTimeout(() => { const l = this.opened.splice(0); if (l.length > 2) ui.toast(f(T.openN, { n: l.length }), 'gold'); else for (const x of l) ui.toast(f(T.open, { s: title(x) }), 'gold', packPic(x, 0, '200w')); }, 200); break;
       case 'done': sfx.full(); ui.toast(f(T.done, { s: title(s) }), 'gold'); break; case 'full': sfx.full(); ui.conf(140); ui.toast(f(T.full, { s: title(s), x: ui.usd(e.x) }), 'gold'); break; case 'level': sfx.full(); ui.conf(e.l === 'grand' ? 200 : 90); ui.toast(f(T.level, { l: t.lv[e.l], s: title(s), x: ui.usd(e.x) }), 'gold'); break; case 'part': ui.toast(f(T.part, { s: title(s), n: e.n }), 'good'); break;
-      case 'morning': this.inBed = false; $('fade').classList.add('on'); setTimeout(() => { $('fade').classList.remove('on'); ui.toast(f(T.morning, { n: w.day() })); }, 1100); break; case 'mach': this.file(s?.id).then(() => ui.toast(f(T.mach, { n: nm(), x: ui.usd(e.v) }), '', ui.cardImg(e.k, e.id))); break;
-      case 'pull': { const me = this.net.me || 'me'; if (e.by === me || !this.net.on) break; if (e.v >= 3 || e.rare >= 5) this.file(s?.id).then(() => ui.toast(f(T.pull, { a: this.net.players.get(e.by)?.name || '?', n: nm(), x: ui.usd(e.v) }), e.god ? 'gold' : 'good', ui.cardImg(e.k, e.id))); break; }
+      case 'morning': this.inBed = false; $('fade').classList.add('on'); setTimeout(() => { $('fade').classList.remove('on'); ui.toast(f(T.morning, { n: w.day() })); }, 1100); break; case 'mach': if (e.hit && this.moment.bot(e, s)) break; this.file(s?.id).then(() => ui.toast(f(T.mach, { n: nm(), x: ui.usd(e.v) }), '', ui.cardImg(e.k, e.id))); break;
+      case 'pull': { const me = this.net.me || 'me'; if (e.by === me || !this.net.on || e.late) break; if (e.v >= 3 || e.rare >= 5) this.file(s?.id).then(() => ui.toast(f(T.pull, { a: this.net.players.get(e.by)?.name || '?', n: nm(), x: ui.usd(e.v) }), e.god ? 'gold' : 'good', ui.cardImg(e.k, e.id))); break; }
+      case 'hit': { const own = e.by === 'me' && this.net.role !== 'guest', who = this.net.players.get(e.by === 'me' ? 'host' : e.by)?.name; if (own || e.by === this.net.me || !who || !s) break; this.file(s.id).then(() => { const c = this.world.card(e.k, e.id); if (c && !this.moment.far(e, s, c, who)) ui.toast(f(T.pull, { a: who, n: nm(), x: ui.usd(e.v) }), 'good', ui.cardImg(e.k, e.id)); }); break; }
       default: }
   }
   no(r) { sfx.no(); const T = this.t.ev; this.ui.toast({ seat: T.seat, cash: T.cash, early: T.early, host: T.host, full: T.full2, other: T.other, net: this.t.net.err.net }[r.no] || T.fail, 'bad'); }
@@ -176,6 +184,7 @@ class App {
       case 'pc': return { h: S.pc, k: [[E, S.use], ...put], e: () => { this.drop(); this.pc(); } };
       case 'out': return w.w.out.length && !H ? { h: f(S.out, { n: w.w.out.length }), k: [[E, S.outT]], e: () => { this.give({ t: 'mail' }); sfx.slide(); } } : this.can({ ...o, kind: 'pc' });
       case 'post': return H?.t === 'mail' ? { h: S.post, k: [[E, S.postT]], e: () => this.post() } : { h: S.post, p: w.w.out.length ? S.outT : S.post0, k: put };
+      case 'pullbook': { const n = w.w.pb.n, T = t.pb; return { h: T.title, p: n ? f(n === 1 ? T.see1 : T.see, { n: this.ui.num(n) }) : T.see0, k: H ? put : [[E, T.read]], e: H ? null : () => { this.set('pick'); sfx.slide(); this.ui.pullbook(null); } }; }
       case 'bulkbox': { const b = w.bulkN(); return { h: S.bulk, p: b.n ? f(S.bulkP, { n: this.ui.num(b.n), x: this.ui.usd(b.v) }) : S.bulk0, k: H ? put : [[E, S.bulkO]], e: H ? null : () => { this.set('pick'); this.ui.bulkbox(); } }; }
       case 'newbox': return w.w.pile.length && !H ? { h: f(S.newbox, { n: w.w.pile.length }), k: [[E, S.newboxT]], e: () => this.openNew() } : this.can({ ...o, kind: 'desk' });
       case 'binder': { const s = o.set, n = w.w.pile.filter((x) => x[0] === s.key).length; return { l: logo(s), h: title(s), p: this.ui.levelText(s) + (n ? ` · ${f(S.nw, { n })}` : ''), k: H ? put : [[E, S.openB], ['F', S.along]], e: () => { this.drop(); this.openBinder(s); }, f: H ? null : () => this.carry(s) }; }
@@ -184,7 +193,8 @@ class App {
       case 'bed': return this.inBed ? { h: S.bed, k: [[E, S.wake]], e: () => this.bed(false) } : { h: S.bed, p: w.canSleep() ? '' : S.sleep0, k: w.canSleep() ? [[E, S.sleep]] : put, e: w.canSleep() ? () => this.bed(true) : null };
       case 'switch': return { h: S.switch, k: [[E, S.on]], e: () => { amb.key(); this.act('lamp'); } };
       case 'slot': { const x = F?.s?.[o.n], mv = [['R', S.move], ['X', S.store]]; if (!F) return null; if (FURN[F.t].book) { const bs = x && w.byKey.get(x.k); return bs ? { h: title(bs), p: this.ui.levelText(bs), k: [[E, S.openHere], ['F', S.shelve], ...mv], e: () => this.openBinder(bs, { id: o.id, p: x.p, l: x.l }), f: async () => { await this.act('unshow', { id: o.id, n: 0 }); sfx.slide(); }, r: () => this.lift(F), x: () => this.stow(F) } : { h: FURN.stand.name[this.ui.li], k: [[E, bk ? S.showIt : S.pickB], ...mv], e: () => this.bookAt(o), r: () => this.lift(F), x: () => this.stow(F) }; } if (x) return { h: x.t === 'prod' ? w.prod.get(x.key)?.name : (x.t === 'slab' ? `${x.g} · ` : '') + this.ui.name(x.k, x.id), p: this.usd(w.valueOf1(x)), k: [[E, S.down], ...mv], e: () => { sfx.slide(); this.act('unshow', { id: o.id, n: o.n }); }, r: () => this.lift(F), x: () => this.stow(F) }; return { h: S.slot, k: [[E, H?.t === 'prod' || H?.t === 'card' ? S.showIt : S.show], ...mv], e: () => this.showAt(o), r: () => this.lift(F), x: () => this.stow(F) }; }
-      case 'furn': return !F ? null : { h: FURN[F.t].name[this.ui.li], k: [['R', S.move], ['X', S.store]], r: () => this.lift(F), x: () => this.stow(F) };
+      case 'furn': if (F?.t === 'radio') return this.radio.see(F);
+        return !F ? null : { h: FURN[F.t].name[this.ui.li], k: [['R', S.move], ['X', S.store]], r: () => this.lift(F), x: () => this.stow(F) };
       case 'mach': return !F ? null : { h: FURN.mach.name[this.ui.li], p: ((k) => f(S.mach, { n: F.q || 0 }) + (k ? '. ' + f(this.t.pay.desk, { x: this.ui.usd(w.fanPay(w.byKey.get(k), 'mach')) }) : ''))(F.q ? F.k : w.s.packs[0]?.k), k: [...(w.left() ? [[E, S.feed]] : []), ['R', S.move]], e: w.left() ? async () => { const r = await this.act('feed', { id: F.id, k: F.q ? F.k : w.s.packs[0].k }); if (r.no) this.no(r); else sfx.slide(); } : null, r: () => this.lift(F) };
       case 'wall': return this.house.plug2.visible && this.house.wide && o.p && o.p.x < -11.8 && Math.abs(o.p.z + 1) < 1.05 ? { p: S.wall2, k: put } : this.house.plug.visible && o.p && o.p.x < -4.9 && Math.abs(o.p.z + 1.6) < .65 ? { p: S.wall, k: put } : { k: put };
       default: return { k: put };
@@ -231,8 +241,8 @@ class App {
   swap(w) { this.set('menu'); this.at0(null); this.desk.pick = null; this.plant.at.clear(); this.hand = null; this.give(null); this.world = w; this.ui.shop = null; this.ui.cart.clear(); this.ui.qk = null; for (const [, m] of this.parcels) { this.house.unhit(m.userData.hit); m.removeFromParent(); } this.parcels.clear(); this.vanFor = null; this.house.jobs = []; const keep = w.w.furn; w.w.furn = []; this.furnish(); w.w.furn = keep; this.spineSig = ''; this.names = ''; this.stockSig = null; this.mailN = -1; for (const [id, x] of this.files) if (!x.then && !w.files.has(id) && [...w.byKey.values()].some((s) => s.id === id && (w.s.c[s.key] || w.s.open[s.key]))) w.addFile(id, x); this.preload(); this.sync(true); }
 
   // ---- saving
-  save() { if (this.wiped) return; try { localStorage.setItem(SAVE, JSON.stringify(this.home0.s)); } catch (e) { console.warn(e); } }
-  code() { return pack(JSON.stringify(this.home0.s)); } async load(x) { const s = await unpack(x); this.wiped = true; localStorage.setItem(SAVE, JSON.stringify(s)); location.reload(); } wipe() { this.wiped = true; localStorage.removeItem(SAVE); location.reload(); }
+  save() { if (this.wiped || store(JSON.stringify(this.home0.s)) || this.noRoom) return; this.noRoom = true; this.ui?.toast(this.t.spare.full, 'bad'); }
+  code() { return pack(JSON.stringify(this.home0.s)); } async load(x) { try { await swap(await unpack(x), JSON.stringify(this.home0.s)); } catch (e) { if (e.message === 'room') this.ui.toast(this.t.spare.full, 'bad'); throw e; } this.wiped = true; location.reload(); } async wipe() { await over(JSON.stringify(this.home0.s)); this.wiped = true; location.reload(); }
 
   // ---- hands on keys and mouse
   input() {
@@ -270,7 +280,8 @@ class App {
   }
   frame(now) {
     const real = clamp((now - (this.t0 || now)) / 1000, 0, .5), dt = Math.min(real, .06); this.t0 = now; this.pass(real); /* a slow computer does not make a slow factory */ for (const t of this.tw) { t.at += dt; const x = Math.min(1, t.at / t.len); t.fn(t.e(x), x); if (x >= 1) { this.tw.delete(t); t.done(); } } const w = this.world, H = this.house; if (this.foot && !this.plant.above) this.move(dt); this.view(dt); this.robots.update(dt); this.plant.update(dt, this.world.hour()); this.crowd(dt); if (this.preV) moveP(this.preV, dt); const heads = [this.pos, ...[...this.others.values()].map((g) => g.position), ...this.robots.heads()]; H.update(dt, w.hour(), w.w.lamp, this.inside ? heads : [NONE], !!w.lv('room')); this.scene.environmentIntensity = H.env; if (H.flagUp > 0) H.flagUp -= dt; H.flag.rotation.x = damp(H.flag.rotation.x, H.flagUp > 0 ? -1.4 : 0, 8, dt); const dayN = clamp((w.hour() - 5.5) / 3, 0, 1) * clamp((21 - w.hour()) / 3, 0, 1); this.scene.fog.color.copy(H.sky.material.uniforms.b.value); void dayN; this.r.toneMappingExposure = 1.02;
-    this.desk.tick(dt); this.bench.step(dt); shine(dt); this.binder.tick(dt, this.bench.ptr); for (const x of w.w.furn) if (x.t === 'spin') { const g = this.furn.get(x.id)?.items[0]; if (g) g.rotation.y += dt * .5; } else if (x.t === 'mach' && x.q) for (const r of this.furn.get(x.id)?.g.userData.roll || []) r.rotation.x += dt * 6; for (const x of w.w.furn) { const u = x.t === 'clock' || x.t === 'arcade' ? this.furn.get(x.id)?.g.userData : null; if (u?.hands) { const hh = w.hour(); u.hands[0].rotation.z = -hh / 12 * PI * 2; u.hands[1].rotation.z = -(hh % 1) * PI * 2; } if (u?.arc) arcade(u.arc, dt); } if (this.dirty) { this.dirty = false; this.sync(); } if ((this.hudT = (this.hudT || 0) + dt) > .1) { this.hudT = 0; this.ui.hud(); if (this.mode === 'pc') this.ui.money(); amb.tick(.1, w.hour() > 7 && w.hour() < 20, this.pos.z > 4.2); }
+    this.desk.tick(dt); this.moment.tick(); this.bench.step(dt); shine(dt); this.binder.tick(dt, this.bench.ptr); for (const x of w.w.furn) if (x.t === 'spin') { const g = this.furn.get(x.id)?.items[0]; if (g) g.rotation.y += dt * .5; } else if (x.t === 'mach' && x.q) for (const r of this.furn.get(x.id)?.g.userData.roll || []) r.rotation.x += dt * 6; for (const x of w.w.furn) { const u = x.t === 'clock' || x.t === 'arcade' ? this.furn.get(x.id)?.g.userData : null; if (u?.hands) { const hh = w.hour(); u.hands[0].rotation.z = -hh / 12 * PI * 2; u.hands[1].rotation.z = -(hh % 1) * PI * 2; } if (u?.arc) arcade(u.arc, dt); } if (this.dirty) { this.dirty = false; this.sync(); } if ((this.hudT = (this.hudT || 0) + dt) > .1) { this.hudT = 0; this.ui.hud(); if (this.mode === 'pc') this.ui.money(); amb.tick(.1, w.hour() > 7 && w.hour() < 20, this.pos.z > 4.2); }
+    this.radio.tick(dt);
     if (this.mode === 'walk') { this.cam.updateMatrixWorld(); const n = this.now = this.can(this.look1()); this.ui.see(n && (n.h || n.p || n.k?.length) ? { l: n.l, h: n.h, p: n.p, k: n.k } : null); } if (this.mode === 'place') { this.cam.updateMatrixWorld(); this.aimGhost(); this.ui.prompt(this.t.place); } if (this.mode === 'build') { this.cam.updateMatrixWorld(); this.plant.build(dt); }
     const hg = this.handG; hg.position.y = damp(hg.position.y, this.mode === 'walk' ? Math.sin((this.walkT || 0) * 8) * .5 * (this.bob || 0) : -40, 10, dt); hg.visible = !!this.hand; this.veil.material.opacity = damp(this.veil.material.opacity, this.mode === 'binder' ? .72 : 0, 8, dt); this.veil.visible = this.veil.material.opacity > .01; if ((this.scT = (this.scT || 0) + dt) > 1) { this.scT = 0; this.monitor(); }
     this.keep(); this.r.setRenderTarget(null); this.r.clear(); if (this.comp) this.comp.render(dt); else this.r.render(this.scene, this.cam); if (this.hand || this.binder.g.visible || this.veil.visible) { this.r.clearDepth(); this.r.render(this.fg, this.fgCam); }
@@ -281,5 +292,6 @@ class App {
   monitor() { const w = this.world, x = this.house.screenC.getContext('2d'), way = w.w.parcels.filter((p) => p.at === 'way').length, sig = [Math.floor(w.w.min / 10), Math.round(w.s.cash), way, w.w.list.length, w.w.out.length, this.lang].join(); if (sig === this.monS) return; this.monS = sig; x.fillStyle = '#f4f0dd'; x.fillRect(0, 0, 640, 360); x.fillStyle = '#16321c'; x.fillRect(0, 0, 640, 46); x.fillStyle = '#dfe88f'; x.font = '26px Bowlby One,sans-serif'; x.textAlign = 'left'; x.fillText('PickleOS', 18, 33); x.textAlign = 'right'; x.fillText(this.ui.clock(), 622, 33); x.textAlign = 'left'; x.fillStyle = '#16321c'; x.font = '54px Bowlby One,sans-serif'; x.fillText(this.usd(w.s.cash), 34, 128); x.font = '700 27px Figtree,sans-serif'; [`${this.t.pc.way}: ${way}`, `${this.t.pc.sale}: ${w.w.list.length}`, `${f(this.t.see.out, { n: w.w.out.length })}`].forEach((s, i) => { x.fillStyle = '#fffdf2'; x.fillRect(34, 162 + i * 60, 572, 50); x.fillStyle = i === 2 && w.w.out.length ? '#c8382a' : '#16321c'; x.fillText(s, 52, 197 + i * 60); }); this.house.screenT.needsUpdate = true; }
 }
 (async () => {
-  await Promise.all([document.fonts.load('400 20px "Bowlby One"'), document.fonts.load('700 20px Figtree')]).catch(() => 0); const data = await Promise.all(['index', 'promos'].map((f) => fetch(`data/${f}.json`).then((r) => r.json()))).then(([a, b]) => join(a, b)), app = globalThis.APP = new App(data); app.KITS = KITS; await app.file(app.world.sets.find((s) => app.world.s.open[s.key])?.id); document.body.className = 'menu'; app.ui.menu(true); const loop = (n) => { requestAnimationFrame(loop); app.frame(n); }; requestAnimationFrame(loop); setInterval(() => { if (!app.world.s.w) return; app.net.flush(); app.ui.tick(); }, 500);
-})().catch((e) => { console.error(e); $('boot').textContent = String(e.message || e); }); void INK; void HATS; void HOUR; void POST;
+  await Promise.all([document.fonts.load('400 20px "Bowlby One"'), document.fonts.load('700 20px Figtree')]).catch(() => 0); const data = await Promise.all(['index', 'promos'].map((f) => fetch(`data/${f}.json`).then((r) => r.json()))).then(([a, b]) => join(a, b)); await start((state) => new World(data, { state })); const app = globalThis.APP = new App(data); app.KITS = KITS; await app.file(app.world.sets.find((s) => app.world.s.open[s.key])?.id); document.body.className = 'menu'; app.ui.menu(true); const loop = (n) => { requestAnimationFrame(loop); app.frame(n); }; requestAnimationFrame(loop); setInterval(() => { if (!app.world.s.w) return; app.net.flush(); app.ui.tick(); }, 500);
+  setInterval(() => { if (!app.wiped && app.net.role !== 'guest') copy(JSON.stringify(app.home0.s)); }, 18e5); // a spare copy every half hour, next to the one of every start
+})().catch((e) => { console.error(e); ($('boot') || $('win')).textContent = String(e.message || e); rescue(); }); void INK; void HATS; void HOUR; void POST;
