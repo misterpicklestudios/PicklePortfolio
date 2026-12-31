@@ -1,33 +1,33 @@
 {
  "now": {
   "on": "rip",
-  "en": "Rip Room: one shared shop with friends, and a new upgrade tree",
-  "nl": "Rip Room: één gedeelde winkel met vrienden, en een nieuwe upgradeboom",
-  "updated": "2026-12-30T00:55:53+01:00",
+  "en": "Rip Room 3D: card shows, employees, a market and your own store",
+  "nl": "Rip Room 3D: kaartenbeurzen, personeel, een markt en je eigen winkel",
+  "updated": "2026-12-31T01:49:44+01:00",
   "steps": [
    {
-    "en": "Shared cash, binders, upgrades and machines",
-    "nl": "Gedeeld geld, mappen, upgrades en machines",
+    "en": "Employees instead of the factory",
+    "nl": "Personeel in plaats van de fabriek",
     "done": true
    },
    {
-    "en": "See live what your friends rip and buy",
-    "nl": "Live zien wat je vrienden openen en kopen",
+    "en": "A market with limited stock, moving prices and drops",
+    "nl": "Een markt met beperkte voorraad, bewegende prijzen en drops",
     "done": true
    },
    {
-    "en": "More upgrades, at a better pace",
-    "nl": "Meer upgrades, in een beter tempo",
+    "en": "Card shows with deals, haggling and your own stand",
+    "nl": "Kaartenbeurzen met koopjes, afdingen en je eigen tafel",
     "done": true
    },
    {
-    "en": "A clearer upgrade screen",
-    "nl": "Een duidelijker upgradescherm",
+    "en": "Your own store in town",
+    "nl": "Je eigen winkel in de stad",
     "done": true
    },
    {
-    "en": "Tested with several players at once",
-    "nl": "Getest met meerdere spelers tegelijk",
+    "en": "Old saves get their factory paid back",
+    "nl": "Oude saves krijgen hun fabriek terugbetaald",
     "done": true
    }
   ]
@@ -90,8 +90,8 @@
     1
    ],
    [
-    "A factory that is fun to build",
-    "Een fabriek die leuk is om te bouwen",
+    "Card shows, employees and a store of your own",
+    "Kaartenbeurzen, personeel en je eigen winkel",
     1
    ]
   ],
@@ -356,6 +356,12 @@
   ]
  },
  "done": [
+  {
+   "at": "2026-12-31T01:49:44+01:00",
+   "on": "rip",
+   "en": "Rip Room 3D: card shows, employees and a store of your own",
+   "nl": "Rip Room 3D: kaartenbeurzen, personeel en je eigen winkel"
+  },
   {
    "at": "2026-12-30T22:05:51+01:00",
    "on": "rip",
