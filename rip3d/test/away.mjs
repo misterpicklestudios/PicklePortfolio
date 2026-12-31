@@ -2,8 +2,8 @@
 import assert from 'node:assert'; import fs from 'node:fs'; import { World, join } from './load.mjs';
 const here = new URL('..', import.meta.url).pathname, read = (f) => JSON.parse(fs.readFileSync(here + f, 'utf8')), copy = (x) => JSON.parse(JSON.stringify(x));
 const open = (state, not, saved = true) => {
-  const d = join(read('shared/data/index.json'), read('promos.json')); if (not) { const i = d.sets.findIndex((s) => s.id === not); d.sets.splice(i, 1); d.products = d.products.filter((p) => p[1] !== i).map((p) => [p[0], p[1] > i ? p[1] - 1 : p[1], ...p.slice(2)]); }
-  const g = new World(d, { state, saved, load: (id) => { if (!g.files.has(id)) g.addFile(id, read(`shared/data/${id}.json`)); } }); return g;
+  const d = join(read('../site/rip/data/index.json'), read('promos.json')); if (not) { const i = d.sets.findIndex((s) => s.id === not); d.sets.splice(i, 1); d.products = d.products.filter((p) => p[1] !== i).map((p) => [p[0], p[1] > i ? p[1] - 1 : p[1], ...p.slice(2)]); }
+  const g = new World(d, { state, saved, load: (id) => { if (!g.files.has(id)) g.addFile(id, read(`../site/rip/data/${id}.json`)); } }); return g;
 };
 const g = open(), [s, o] = g.sets.filter((x) => x.lang === 'en' && ['pack', 'box'].every((k) => g.shelf[x.i].some((p) => p.kind === k))), of = (x, k) => g.shelf[x.i].find((p) => p.kind === k), pk = of(s, 'pack'), box = of(s, 'box'); g.s.open[o.key] = 1; g.load(s.id); g.load(o.id);
 const L = g.files.get(s.id).lists.set, M = g.files.get(o.id).lists.set, w = g.w, slab = (sid, id) => ({ sid, k: s.key, id, n: 'x', g: 10, v: 50, raw: 5 }); assert(L.length > 30 && s.key !== o.key);
