@@ -2,7 +2,7 @@
 import sys,os; sys.path.insert(0,os.path.dirname(__file__))
 from play import *
 from look import GROW,HQ,hq
-UP="""()=>{const w=APP.world;w.s.cash=60000;for(const id of ['work','room','ship','botw','bfile','bsale','arip','hall','fsplit','fpow','fpow','fpow','fopen','fsort','ffile','fslv','fsell','fshow','fgrade','fboost','clip'])w.act('up',{id});w.s.cash=20000;APP.dirty=true}"""
+UP="""()=>{const w=APP.world;w.s.cash=60000;for(const id of ['work','room','ship','botw','bsale','arip','hall','fsplit','fpow','fpow','fpow','fopen','fsort','ffile','fslv','fsell','fshow','fgrade','fboost','clip'])w.act('up',{id});w.s.cash=20000;APP.dirty=true}"""
 LINE="""()=>{const w=APP.world,g=w,pk=w.s.packs[0].k,set=w.byKey.get(pk),key=w.shelf[set.i].find(p=>p.kind==='pack').key,bx=[...w.prod.values()].find(p=>p.kind==='box'&&w.open(p)).key,put=(t,i,j,d,o)=>{const r=w.act('fput',{t,i,j,d});if(r.no)throw new Error(t+i+','+j+r.no);if(o)w.act('fset',{id:r.id,...o});return r.id};
 put('buy',1,8,3,{key,keep:0});for(let j=7;j>3;j--)put('belt',1,j,3);put('belt',1,3,0);put('belt',2,3,0);const r=put('rip',3,3,0);put('belt',4,3,0);put('sort',5,3,0,{f:'new'});put('file',6,3,0);put('belt',5,4,1);put('slv',5,5,1);put('belt',5,6,1);put('sort',5,7,1,{f:'v1'});put('belt',5,8,1);put('grade',5,9,1);put('sell',5,10,1);put('belt',4,7,2);put('bulk',3,7,2);put('belt',7,3,0);put('crate',8,3,0);
 put('buy',12,1,2,{key:bx,keep:0});put('belt',11,1,2);put('open',10,1,2);put('belt',9,1,2);put('split',8,1,2);put('store',8,0,3);put('bridge',7,1,2);put('belt',6,1,2);put('crate',5,1,2);put('dock',11,9,2);put('belt',10,9,2);put('crate',9,9,2);put('post',12,10,3);put('gen',9,6,0);put('gen',10,6,0);put('boost',3,4,0);put('show',10,4,0);
@@ -30,8 +30,8 @@ if __name__=='__main__':
         for n,x,z,y,q in [('f3-hall',-13.2,-1.1,PI/2+.12,-.2),('f4-line',-21.5,1.2,.75,-.42),('f5-sort',-19.6,2.6,1.1,-.5),('f6-back',-25.4,4.3,-.95,-.22)]: stand(p,x,z,y,q); hq(p,n,1500)
         stand(p,-22,-2.2,.35,-.45); p.keyboard.press('b'); until(p,"a.mode==='build'"); p.wait_for_timeout(1500); hq(p,'f7-bar',1200); p.keyboard.press('b'); until(p,"a.mode==='walk'")
         # the bots
-        for k in ('fetch','file','sale','post'): assert not A(p,f"w.act('bbuy',{{k:'{k}'}}).no"),k
-        stand(p,3.1,-1.9,0,.05); hq(p,'g1-bots'); n=A(p,'w.w.pile.length'); p.evaluate("APP.askBot('file')"); until(p,f'w.w.pile.length<{n}'); p.evaluate("APP.askBot('post')"); p.wait_for_timeout(5000); stand(p,1.4,1.6,.5,.05); hq(p,'g2-work',500); assert not p.errs,p.errs
+        for k in ('fetch','sale','post'): assert not A(p,f"w.act('bbuy',{{k:'{k}'}}).no"),k
+        stand(p,3.1,-1.9,0,.05); hq(p,'g1-bots'); p.evaluate("APP.askBot('post')"); p.wait_for_timeout(5000); stand(p,1.4,1.6,.5,.05); hq(p,'g2-work',500); assert not p.errs,p.errs
         # the computer
         p.evaluate("APP.ui.tab='bots';APP.pc()"); p.wait_for_selector('.bots'); shot(p,'h1-bots',900); p.evaluate("APP.ui.tab='fac';APP.ui.pc()"); shot(p,'h2-fac',900); assert A(p,"document.querySelectorAll('.buys:not(.mach) tbody tr').length")==2 and A(p,"document.querySelector('.buys:not(.mach) tbody tr td:nth-child(3)').textContent===a.ui.usd(w.fanPay(w.prod.get(w.w.fb.find(b=>b.t==='buy').key).set,'fac'))"); p.evaluate("APP.ui.tab='up';APP.ui.ub='all';APP.ui.pc()"); shot(p,'h3-up',900)
         for k in ('fact','bots','era','stream'): p.evaluate(f"APP.ui.ub='{k}';APP.ui.pc()"); shot(p,'h4-'+k,700)

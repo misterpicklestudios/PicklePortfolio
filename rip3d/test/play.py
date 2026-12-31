@@ -1,7 +1,7 @@
 """Plays Rip Room 3D from the first order to the binder, in a headless browser. Usage: python3 test/play.py [folder for screenshots] [real: use the real photos]"""
-import http.server,threading,functools,sys,time,json
+import http.server,threading,functools,os,sys,time,json
 from playwright.sync_api import sync_playwright
-out=sys.argv[1] if len(sys.argv)>1 else '/tmp'; real='real' in sys.argv
+out=sys.argv[1] if len(sys.argv)>1 else '/tmp'; real='real' in sys.argv; SLOW=bool(os.environ.get('RIP_SLOW')) # a computer with little power: light graphics, more time
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='dist'));threading.Thread(target=s.serve_forever,daemon=True).start()
@@ -13,12 +13,13 @@ def fake(p):
         r.fulfill(content_type='image/svg+xml',headers={'access-control-allow-origin':'*'},body=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}"><rect width="{w}" height="{h}" fill="hsl({n*37%360} 55% 55%)"/><rect x="30" y="60" width="{w-60}" height="{h*.45}" fill="hsl({n*91%360} 60% 75%)"/><circle cx="250" cy="{h*.3}" r="90" fill="hsl({n*53%360} 60% 40%)"/><text x="40" y="{h*.65}" font-size="42" font-family="sans-serif" fill="#fff">{n}</text></svg>')
     for d in ('tcgplayer-cdn.tcgplayer.com','images.scrydex.com','assets.tcgdex.net'): p.route(f'https://{d}/**',go)
 def page(b,lang='en-US',size=(1280,720),init=''):
-    c=b.new_context(viewport=dict(width=size[0],height=size[1]),locale=lang,bypass_csp=True); p=c.new_page(); p.errs=[]; p.on('pageerror',lambda e:p.errs.append(str(e))); p.on('console',lambda m:('Peer' in m.text and print(m.text[:160])) or m.type in('error',) and 'favicon' not in m.text and p.errs.append(m.text)); p.add_init_script('globalThis.RIP_TEST=1;'+init)
+    c=b.new_context(viewport=dict(width=size[0],height=size[1]),locale=lang,bypass_csp=True); p=c.new_page(); p.errs=[]; p.on('pageerror',lambda e:p.errs.append(str(e))); p.on('console',lambda m:('Peer' in m.text and print(m.text[:160])) or m.type in('error',) and 'favicon' not in m.text and p.errs.append(m.text)); p.add_init_script('globalThis.RIP_TEST=1;'+('localStorage.getItem("pickle.rip3d.opt")||localStorage.setItem("pickle.rip3d.opt",JSON.stringify({gfx:0}));' if SLOW else '')+init)
     if not real: fake(p)
     p.goto(URL); p.wait_for_function('globalThis.APP&&document.querySelector("#play")',timeout=90000); return p
 A=lambda p,x: p.evaluate('()=>{const a=APP,w=a.world;return '+x+'}')
 def shot(p,n,wait=1500): p.wait_for_timeout(wait); p.screenshot(path=f'{out}/{n}.png',timeout=90000); print('shot',n,flush=True)
 def until(p,x,t=60000):
+    t*=3 if SLOW else 1
     try: p.wait_for_function('()=>{const a=APP,w=a.world;return '+x+'}',timeout=t)
     except Exception: print('STUCK ON',x,'\n  the game:',A(p,"JSON.stringify([a.mode,a.hand&&{t:a.hand.t,k:a.hand.k,id:a.hand.id},a.now&&[a.now.h,a.now.p,Object.keys(a.now)],a.pos,a.yaw,a.pitch,a.foot,document.activeElement?.outerHTML.slice(0,120),w.w.furn.map(f=>[f.id,f.t,f.s?.map(x=>x&&(x.id||x.key))]),[...document.querySelectorAll('.toast')].map(x=>x.textContent)])"),p.errs,flush=True); raise
 def stand(p,x,z,yaw,pitch=0): p.evaluate(f'APP.pos.set({x},0,{z});APP.yaw={yaw};APP.pitch={pitch};APP.vel.set(0,0,0)'); p.wait_for_timeout(900)
