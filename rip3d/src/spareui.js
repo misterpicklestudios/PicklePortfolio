@@ -11,13 +11,13 @@ export function spareList(t, mine, hold, more = '') {
 }
 const { menu, sets, pHome } = UI.prototype, $ = (id) => document.getElementById(id);
 Object.assign(UI.prototype, {
-  spares() { const { app } = this; return spareList(this.t, () => JSON.stringify(app.home0.s), this.spareH ||= {}, app.net.on ? ' ' + this.t.spare.friends : ''); },
+  saveCopies() { const { app } = this; return spareList(this.t, () => JSON.stringify(app.home0.s), this.spareH ||= {}, app.net.on ? ' ' + this.t.spare.friends : ''); },
   // What happened to the save when the game started, in one sentence
   saveNote() { const S = this.t.spare; return now.how ? f(now.how === 'copy' ? S.opened : S.lost, { d: now.c ? when(now.c.at) : '' }) : ''; },
   menu(first) { menu.call(this, first); const n = this.saveNote(); if (n) $('upd').before(h('p', { class: 'saved', id: 'saved', role: 'status' }, n)); },
-  sets() { sets.call(this); $('win').append(this.spares()); },
+  sets() { sets.call(this); $('win').append(this.saveCopies()); },
   // The computer belongs to the room you are in: at a friend's place your own copies are under Settings
-  pHome() { const e = pHome.call(this); if (this.app.net.role !== 'guest') e.append(this.spares()); return e; },
+  pHome() { const e = pHome.call(this); if (this.app.net.role !== 'guest') e.append(this.saveCopies()); return e; },
 });
 // The game did not start: whatever the reason is, the copies are within reach
 export function rescue() { if (!copies().length) return; const t = TEXT.en; $('win').append(h('div', { class: 'rescue' }, h('p', {}, t.spare.stuck), spareList(t, () => localStorage.getItem(SAVE), {}))); }

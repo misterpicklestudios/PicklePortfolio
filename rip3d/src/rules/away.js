@@ -28,6 +28,11 @@
       if (p.items) keep('items', ([k, m]) => prod(k) || box(k, m)); if (p.cards) keep('cards', (x) => set(x[0]) || !a.pile.push(x)); if (p.grade) keep('grade', (g) => !gone.has(g)); return !n || p.items || p.cards || p.grade || p.furn; });
     // Sealed products and graded cards on show, and packs in a rip bot. A loose card on show is still counted in its binder, so it keeps its place
     for (const f of w.furn || []) { if (f.q > 0 && f.k && !set(f.k)) { a.packs.push({ k: f.k, n: f.q }); f.q = 0; } (f.s || []).forEach((x, i) => { if (x?.t === 'prod' && !prod(x.key)) box(x.key, 1); else if (x?.t === 'slab' && !set(x.k)) { const { t, ...slab } = x; void t; a.slabs.push(slab); } else return; f.s[i] = null; }); }
+    // What lies on your stand at a show and in your store is yours too. What dealers and customers have of the set just goes
+    const theirs = (x) => (x.ty === 's' ? prod(x.key) : set(x.k)); for (const S of [w.shop, w.sh && w.sh.st]) if (S && S.it) {
+      S.it = S.it.filter((x) => { if (x.ty === 's') return prod(x.key) || box(x.key, 1); if (x.ty === 'g') return set(x.x.k) || !a.slabs.push(x.x); if (set(x.k)) return true; const e = [0, 0, 0, x.v]; e[x.st || 0] = 1; book(a.c, x.k, x.id, e); return false; });
+      if (S.cu) S.cu = S.cu.filter((c) => (!c.it || theirs(c.it)) && (!c.i || S.it.some((x) => x.i === c.i))); }
+    for (const t of (w.sh && w.sh.tables) || []) t.it = t.it.filter(theirs);
     if (Object.values(a).some((x) => Object.keys(x).length)) s.away = a; else delete s.away;
   }
   if (typeof module !== 'undefined') module.exports = away; else root.Away = away;
