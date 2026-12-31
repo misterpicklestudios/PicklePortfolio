@@ -52,7 +52,7 @@ const START = () => ({ min: 9 * HOUR, nid: 1, parcels: [], pile: [], furn: [{ id
 
 export class World extends Game {
   constructor(data, opt = {}) {
-    super(join(data, data.promo || { sets: {}, products: {}, series: [] }), opt); this.w = this.s.w = { ...START(), ...this.s.w }; this.seat = new Map(); this.sink = null; if (!opt.state) this.s.cash = 25; this.crew = 0; this.touched = new Set(); this.events = []; this.players = 1; this.beds = new Set(); this.faces = data.faces || {}; this.bare = new Set(data.bare || []); this.last = {}; for (const p of this.w.parcels) delete p.by;
+    super(join(data, data.promo || { sets: {}, products: {}, series: [] }), opt); this.w = this.s.w = { ...START(), ...this.s.w }; this.seat = new Map(); this.sink = null; if (!opt.state) this.s.cash = 25; this.crew = 0; this.touched = new Set(); this.events = []; this.players = 1; this.beds = new Set(); this.faces = data.faces || {}; this.bare = new Set(data.bare || []); this.last = {}; for (const p of this.w.parcels) delete p.by; this.noFiler(); if (opt.saved) this.rest();
     if (typeof this.w.q === 'number') { for (const id of OLDQ.slice(0, this.w.q)) this.w.qd[id] = 1; delete this.w.q; delete this.w.bag; } this.promo = data.promo; for (const s of this.promo.series) this.addFile(s.id, []); this.openPromos(); this.news.length = 0; { const l = this.w.pile; this.w.pile = []; for (const x of l) this.into(...x); } }
   // ---- set, master set, grandmaster set
   // Set: every number once, as it comes from a pack. Master: also reverse holos and ball patterns. Grandmaster: also every promo, stamp, special foil and first print of these cards
@@ -66,6 +66,8 @@ export class World extends Game {
   owned(set) { return this.counts(set)?.master[0] ?? Object.keys(this.s.c[set.key] || {}).length; }
   size(set) { return this.files.get(set.id)?.master || set.m || set.n; }
   has(set, id) { return super.has(set, id) || this.w.furn.some((f) => f.s?.some((x) => x?.t === 'slab' && x.k === set.key && x.id === id)); }
+  // In the binder, or waiting in the box of new cards: one more of it is a double
+  got(set, id) { return this.has(set, id) || this.w.pile.some((x) => x[0] === set.key && x[1] === id); }
   goalOf(set) { return set.promo ? 'grand' : this.w.goal[set.key] || 'master'; }
   extras(set) { return this.files.get(set.id)?.extra || []; }
   // A promo binder joins the shelf when you finish the goals of a first set from its years
@@ -73,6 +75,8 @@ export class World extends Game {
   aims(s) { return s.promo ? null : super.aims(s); }
   check(s) { super.check(s); if (this.w) this.openPromos(); }
   levels(set) { const c = this.counts(set), d = this.w.lvl[set.key] ||= {}, f = this.files.get(set.id); if (!c) return; for (const l of LEVELS) { if (d[l] || c[l][0] < c[l][1] || (l !== 'grand' && set.promo) || (l === 'grand' && !f.extra.length)) continue; d[l] = 1; if (l === 'master') { this.finish(set); continue; } let v = 0; for (const id of f.lists[l]) { const x = this.card(set.key, id); v += this.worth(set, x.c, x.r); } const x = round(Math.max(l === 'set' ? 12 : 60, v * (l === 'set' ? .05 : .06))); this.s.cash += x; this.s.fans += l === 'set' ? 100 : 500; this.say('level', { k: set.key, l, x }); } }
+  // Up to version 0.2.35 a bot could file your cards. It is gone: what it carried waits for you again, and you get back what you paid for it
+  noFiler() { const w = this.w, b = w.bots.find((x) => x.k === 'file'); let x = 0; if (b) { w.pile.push(...(b.bag || [])); w.bots = w.bots.filter((q) => q !== b); x += 240; } if (this.s.up?.bfile) { delete this.s.up.bfile; x += 220; } this.s.cash = round(this.s.cash + x); }
   say(e, o = {}) { this.events.push({ e, ...o }); }
   mark(set) { this.touched?.add(set.key); if (this.lc) delete this.lc[set.key]; super.mark(set); }
   id() { return (this.w.nid++).toString(36) + 'n'; }
@@ -119,7 +123,7 @@ export class World extends Game {
   cardPrice(c) { return c.c.promo ? round(Math.max(.5, this.worth(c.set, c.c, 0) * 1.1)) : this.buyPrice(c.set, c.c, c.r); }
   // ---- a card comes into the room. Only a card you miss waits for its pocket; a double goes to the bulk box by itself
   into(k, id, v) {
-    const w = this.w, set = this.byKey.get(k); if (!set) return; id = String(id); if (!this.has(set, id)) { (w.pile.some((x) => x[0] === k && x[1] === id) || w.bots.some((b) => b.bag?.some((x) => x[0] === k && x[1] === id)) ? w.twin : w.pile).push([k, id, v]); return; }
+    const w = this.w, set = this.byKey.get(k); if (!set) return; id = String(id); if (!this.has(set, id)) { (w.pile.some((x) => x[0] === k && x[1] === id) ? w.twin : w.pile).push([k, id, v]); return; }
     const book = this.s.c[k] = this.s.c[k] || {}, e = book[id] || (book[id] = [0, 0, 0, 0]); let st = 0; if (this.lv('top') && v >= 8 && this.pay(.15)) st = 2; else if (this.lv('slv') && ((this.s.slv || 0) > 0 ? this.s.slv-- : this.pay(.02))) st = 1; e[st]++; e[3] = v; this.mark(set); this.sum.v = null; this.bump('box');
   }
   // Doubles of a card that was still waiting follow as soon as that card is in its pocket
@@ -143,6 +147,10 @@ export class World extends Game {
     this.otick(); this.quests();
   }
   porch() { const used = new Set(this.w.parcels.filter((p) => p.at === 'porch').map((p) => p.n)); let n = 0; while (used.has(n)) n++; return n; }
+  // What was still in somebody's hands goes back to the door: when a save opens, and when you go to a friend. Not in the copy a guest gets, because there the host really holds it
+  rest() { for (const p of this.w.parcels) if (p.at === 'hand') { delete p.by; p.at = 'porch'; p.n = this.porch(); } }
+  // Opening your room gives you another name in it: what you carry stays yours
+  rename(was, now) { for (const p of this.w.parcels) if (p.by === was) p.by = now; }
   // The night goes by in one go
   sleep() { const h = this.hour(), left = ((32 - h) % 24 || 24) * HOUR + 1; this.tick(0, left); this.beds.clear(); this.say('morning'); }
   poor() { const s = this.s, w = this.w; return !s.packs.length && !Object.keys(s.stock).length && !w.parcels.length && !w.list.length && !w.out.length && this.broke(); }

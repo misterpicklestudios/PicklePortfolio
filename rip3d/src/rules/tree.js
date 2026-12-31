@@ -15,11 +15,10 @@
     ['room', 'life', ['work'], 1, 350, 1, ['Second room', 'Tweede kamer'], ['Breaks through the wall: a whole extra room for your collection', 'Breekt de muur door: een hele extra kamer voor je verzameling']],
 
     ['botw', 'bots', ['ship'], 1, 110, 1, ['Bot workshop', ''], ['Unlocks bots: little robots that do chores when you ask. Starts with the Courier bot', '']],
-    ['bfile', 'bots', ['botw'], 1, 220, 1, ['Filing bot', ''], ['A bot that puts the cards you give it in their binders', '']],
     ['bsale', 'bots', ['botw', 'store'], 1, 380, 1, ['Sales and post bots', ''], ['One lists your doubles, the other brings what you sold to the mailbox', '']],
-    ['arip', 'bots', ['bfile'], 1, 600, 1, ['Rip bot', ''], ['A robot at its own table that rips the packs you give it', '']],
+    ['arip', 'bots', ['botw'], 1, 600, 1, ['Rip bot', ''], ['A robot at its own table that rips the packs you give it', '']],
     ['bspd', 'bots', ['botw'], 6, 90, 1.9, ['Better motors', ''], ['Bots work 20% faster', '']],
-    ['bbag', 'bots', ['bfile'], 5, 120, 2, ['Bigger backpacks', ''], ['Bots carry more: 20 more cards, and one more parcel', '']],
+    ['bbag', 'bots', ['botw'], 5, 120, 2, ['Bigger backpacks', ''], ['The Courier bot brings one more parcel per trip', '']],
     ['bauto', 'bots', ['bsale'], 1, 1200, 1, ['A mind of their own', ''], ['Bots start by themselves when there is work, you no longer have to ask', '']],
 
     ['hall', 'fact', ['room', 'botw'], 1, 1100, 1, ['Factory hall', ''], ['A big hall behind the second room. Build your own line with belts, buying robots, rippers, bulk bins and crates', '']],
@@ -30,7 +29,7 @@
     ['fpow', 'fact', ['hall'], 14, 300, 1.9, ['Thicker cables', ''], ['8 more power for the factory, and pickle batteries that you can place', '']],
     ['fopen', 'fact', ['hall', 'etb'], 1, 900, 1, ['Unboxing line', ''], ['A press that takes boxes apart, and a dock that fetches your parcels', '']],
     ['fsort', 'fact', ['fsplit'], 1, 900, 1, ['Smart sorting', ''], ['Sorters: by what you miss, by value, by hit, by kind', '']],
-    ['ffile', 'fact', ['fsort', 'bfile'], 1, 1600, 1, ['Binder robot', ''], ['Files the cards you miss, straight from the belt', '']],
+    ['ffile', 'fact', ['fsort'], 1, 1600, 1, ['Card catcher', ''], ['Takes the cards you miss off the belt and brings them to your room', '']],
     ['fslv', 'fact', ['fsort', 'slv'], 1, 1200, 1, ['Sleeving station', ''], ['Sleeves and toploaders on the line, so cards sell for more', '']],
     ['fsell', 'fact', ['fsort', 'bsale'], 1, 2200, 1, ['Mail order', ''], ['A listing robot for real buyers, and a tube to the mailbox', '']],
     ['fgrade', 'fact', ['fslv', 'grade'], 1, 5000, 1, ['Grading line', ''], ['Sends in what is worth grading, by itself', '']],

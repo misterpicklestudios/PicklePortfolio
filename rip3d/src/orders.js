@@ -34,7 +34,7 @@ export const Orders = {
   // Takes what the orders need out of a thing on the belt. safe: never a card you still miss
   otake(it, safe) {
     const act = this.co.act; if (!act.length) return 0; let n = 0; if (it.ty === 'p') { for (const o of act) for (const l of o.l) if (l.k === 'p' && l.s === it.k && l.g < l.n && (it.q || 1) > 0) { const m = Math.min(l.n - l.g, (it.q ?? 1)); l.g += m; it.q = (it.q ?? 1) - m; if (Array.isArray(it.h)) it.h.splice(0, m); n += m; } }
-    else if (it.ty === 'c') { const set = this.byKey.get(it.k); if (!set || !this.cards(set)) return 0; it.l = it.l.filter(([id, v, st]) => { if (safe && !this.has(set, id)) return true; const l = this.ocard(it, id, v, st || 0); if (!l) return true; l.g++; if (l.f) l.v = round(l.v + v); n++; return false; }); }
+    else if (it.ty === 'c') { const set = this.byKey.get(it.k); if (!set || !this.cards(set)) return 0; it.l = it.l.filter(([id, v, st]) => { if (safe && !this.got(set, id)) return true; const l = this.ocard(it, id, v, st || 0); if (!l) return true; l.g++; if (l.f) l.v = round(l.v + v); n++; return false; }); }
     if (n) this.ofin(); return n;
   },
   ofin() {
