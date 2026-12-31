@@ -8,7 +8,7 @@ export class Net {
   peer(id) { return new Promise((ok, no) => { const p = id ? new Peer(id, { debug: 0, ...this.opt }) : new Peer({ debug: 0, ...this.opt }); const t = setTimeout(() => { p.destroy(); no(new Error('net')); }, 15000); let up = false; p.on('open', () => { up = true; clearTimeout(t); ok(p); }); p.on('error', (e) => { clearTimeout(t); if (!up) p.destroy(); no(e); if (up) this.oops?.(e); }); }); }
   async host() {
     if (this.role === 'host') return this.code; for (let i = 0; i < 4; i++) { const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => AZ[b % AZ.length]).join(''); try { this.p = await this.peer(PRE + code); this.code = code; break; } catch (e) { if (e.type !== 'unavailable-id') throw e; } } if (!this.p) throw new Error('net');
-    this.role = 'host'; this.me = 'host'; this.app.world.since(true); this.p.on('connection', (c) => this.greet(c)); clearInterval(this.watch); this.watch = setInterval(() => this.stay(), 2000); globalThis.addEventListener?.('online', this.back ||= () => { if (this.role === 'host' && this.p?.open) this.p.disconnect(); this.stay(); }); this.app.changed(); return this.code;
+    this.app.world.rename(this.me || 'me', 'host'); this.role = 'host'; this.me = 'host'; this.app.world.since(true); this.p.on('connection', (c) => this.greet(c)); clearInterval(this.watch); this.watch = setInterval(() => this.stay(), 2000); globalThis.addEventListener?.('online', this.back ||= () => { if (this.role === 'host' && this.p?.open) this.p.disconnect(); this.stay(); }); this.app.changed(); return this.code;
   }
   // Friends can only find the room while the line to the server is open. It drops now and then (wifi, sleep): open it again, with the same code. Who is inside notices nothing
   stay() { if (this.role !== 'host') return clearInterval(this.watch); const p = this.p; if (!p || p.destroyed || !p.disconnected) return; try { p.reconnect(); } catch { /* again in a moment */ } }
@@ -47,4 +47,4 @@ export class Net {
 }
 // The code in what somebody typed or pasted: also "code: abc 234"
 export const codeIn = (x) => { const s = clean(x, 80).toUpperCase(), l = s.match(/\b[A-Z0-9]{6}\b/g)?.pop() || s.replace(/[^A-Z0-9]/g, ''); return l.length < 6 ? '' : l.slice(-6); };
-const pose = (p) => Array.isArray(p) && p.length === 6 && p.slice(0, 4).every(Number.isFinite) ? [Math.max(-27, Math.min(8, p[0])), Math.max(-24, Math.min(12, p[1])), p[2], p[3], String(p[4] || '').slice(0, 8), p[5] ? 1 : 0] : null;
+const pose = (p) => Array.isArray(p) && p.length === 6 && p.slice(0, 4).every(Number.isFinite) ? [Math.max(-27, Math.min(130, p[0])), Math.max(-24, Math.min(80, p[1])), p[2], p[3], String(p[4] || '').slice(0, 8), p[5] ? 1 : 0] : null;

@@ -2,11 +2,15 @@
 // Nothing here draws. Every change goes through act(), so in a shared room the host can do it for everybody.
 import Core from './rules/core.js';
 import Tree from './rules/tree.js';
-import { PAYS, Factory, slim, ACT as FACT } from './factory.js';
+import { Market, MACT, mk0 } from './market.js';
+import { Staff, SACT } from './staff.js';
+import { Shows, HACT } from './shows.js';
+import { factoryBack } from './old.js';
 import { Bots, BACT } from './bots.js';
 import { Orders, OACT, co0 } from './orders.js';
 const { Game, RARE, COND } = Core, round = (x) => Math.round(x * 100) / 100, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const HOUR = 60, DAY = 1440, PACE = 1.5; // minutes in the game per second
+export const PAYS = { hand: 1, mach: .5, staff: .6 }; // how much of the fans' money a pack brings in, by who rips it
 // Things for the room: price, what it stands on, size (w, h, d) in metres, places to show something
 export const FURN = {
   shelf: { cost: 22, on: 'wall', size: [1, .3, .22], slots: 4, name: ['Wall shelf', 'Wandplank'] },
@@ -41,19 +45,19 @@ export const FURN = {
   wall4: { cost: 150, on: 'wall', size: [1.6, .95, .22], slots: 10, name: ['Double display shelf', 'Dubbele toonplank'] },
 };
 // Older saves count in this order
-export const QUESTS = [['order', 0], ['fetch', 0], ['unbox', 0], ['rip1', 5], ['file', 5], ['show', 8], ['rip10', 10], ['ship', 12], ['trade1', 25], ['cam', 10], ['next1', 20], ['promo', 10], ['tins', 20], ['set25', 30], ['decor', 25], ['hit25', 30], ['etb', 40], ['rip100', 50], ['era', 60], ['bot1', 60], ['ten', 75], ['box', 80], ['full', 100], ['set50', 100], ['trade10', 150], ['room', 150], ['hall', 250], ['fput5', 100], ['fac1', 150], ['grade', 100], ['hit100', 150], ['rip500', 200], ['fac100', 400], ['bay1', 300], ['rank5', 400], ['master', 500], ['sets25', 750], ['fac1000', 1500], ['rank10', 2000], ['rank20', 10000], ['hit500', 1000], ['grand', 1500], ['wotc', 2500], ['rank35', 50000], ['rank60', 500000]];
+export const QUESTS = [['order', 0], ['fetch', 0], ['unbox', 0], ['rip1', 5], ['file', 5], ['show', 8], ['rip10', 10], ['ship', 12], ['trade1', 25], ['cam', 10], ['next1', 20], ['promo', 10], ['tins', 20], ['show1', 15], ['deal1', 15], ['drop1', 25], ['set25', 30], ['decor', 25], ['hit25', 30], ['etb', 40], ['rip100', 50], ['era', 60], ['bot1', 60], ['ten', 75], ['box', 80], ['full', 100], ['set50', 100], ['trade10', 150], ['room', 150], ['hall', 100], ['hire1', 60], ['grade', 100], ['hit100', 150], ['rip500', 200], ['staff100', 300], ['stand1', 100], ['vend25', 200], ['steal5', 250], ['rank5', 400], ['master', 500], ['sets25', 750], ['shop1', 800], ['staff1000', 1500], ['vend500', 1500], ['rank10', 2000], ['rank20', 10000], ['hit500', 1000], ['grand', 1500], ['wotc', 2500], ['rank35', 50000], ['rank60', 500000]];
 // The order of version 0.1, for saves from then
 const OLDQ = 'order fetch unbox rip1 file show rip10 ship cam next1 tins set25 decor hit25 etb rip100 era ten box set50 room grade hit100 rip500 master sets25 hit500 wotc'.split(' ');
 export const LEVELS = ['set', 'master', 'grand'];
 // Puts the promos next to the sets: extra cards per set, and promo series as sets of their own without packs
 export function join(data, P) { if (data.promo) return data; data.promo = P; for (const s of P.series) data.sets.push({ id: s.id, lang: s.lang, code: 'PROMO', name: s.name, on: s.on || '1999-01-01', era: s.era, promo: 1, n: s.cards.length, m: s.cards.length, pic: 0, top: Math.max(...s.cards.map((c) => c[4])) }); return data; }
 const promoCard = ([id, n, num, mark, p, base, est]) => ({ id, n, num, k: 'promo', p, rev: 0, pic: typeof id === 'string' ? base : id, base, mark, est, promo: 1 });
-const START = () => ({ min: 9 * HOUR, nid: 1, parcels: [], pile: [], furn: [{ id: 'a', t: 'shelf', x: -2.6, y: 1.55, z: 3.9, r: Math.PI, s: [] }, { id: 'b', t: 'rug', x: .4, y: 0, z: .4, r: 0, s: [] }, { id: 'c', t: 'plant', x: -4.55, y: 0, z: 3.5, r: 0, s: [] }], loose: {}, list: [], out: [], qd: {}, goal: {}, lvl: {}, n: {}, wall: 0, lamp: 1, name: '', fb: [], fs: { t: 0, in: 0, out: 0, packs: 0, h: [] }, fn: 0, bots: [], st: [], req: [], co: co0(), twin: [] });
+const START = () => ({ min: 9 * HOUR, nid: 1, parcels: [], pile: [], furn: [{ id: 'a', t: 'shelf', x: -2.6, y: 1.55, z: 3.9, r: Math.PI, s: [] }, { id: 'b', t: 'rug', x: .4, y: 0, z: .4, r: 0, s: [] }, { id: 'c', t: 'plant', x: -4.55, y: 0, z: 3.5, r: 0, s: [] }], loose: {}, list: [], out: [], qd: {}, goal: {}, lvl: {}, n: {}, wall: 0, lamp: 1, name: '', bots: [], st: [], req: [], co: co0(), twin: [], mk: mk0(), staff: [], cv: [], skeep: 0, sauto: 1, sh: null, shop: null });
 
 export class World extends Game {
   constructor(data, opt = {}) {
-    super(join(data, data.promo || { sets: {}, products: {}, series: [] }), opt); this.w = this.s.w = { ...START(), ...this.s.w }; this.seat = new Map(); this.sink = null; if (!opt.state) this.s.cash = 25; this.crew = 0; this.touched = new Set(); this.events = []; this.players = 1; this.beds = new Set(); this.faces = data.faces || {}; this.bare = new Set(data.bare || []); this.last = {}; for (const p of this.w.parcels) delete p.by;
-    if (typeof this.w.q === 'number') { for (const id of OLDQ.slice(0, this.w.q)) this.w.qd[id] = 1; delete this.w.q; delete this.w.bag; } this.promo = data.promo; for (const s of this.promo.series) this.addFile(s.id, []); this.openPromos(); this.news.length = 0; { const l = this.w.pile; this.w.pile = []; for (const x of l) this.into(...x); } }
+    super(join(data, data.promo || { sets: {}, products: {}, series: [] }), opt); this.w = this.s.w = { ...START(), ...this.s.w }; this.seat = new Map(); this.man = new Map(); this.sink = null; if (!opt.state) this.s.cash = 25; this.crew = 0; this.touched = new Set(); this.events = []; this.players = 1; this.beds = new Set(); this.faces = data.faces || {}; this.bare = new Set(data.bare || []); this.last = {}; for (const p of this.w.parcels) delete p.by; if (opt.saved) this.rest();
+    if (typeof this.w.q === 'number') { for (const id of OLDQ.slice(0, this.w.q)) this.w.qd[id] = 1; delete this.w.q; delete this.w.bag; } this.promo = data.promo; for (const s of this.promo.series) this.addFile(s.id, []); this.openPromos(); this.news.length = 0; { const x = factoryBack(this); if (x) this.say('factory', { x }); } { const l = this.w.pile; this.w.pile = []; for (const x of l) this.into(...x); } }
   // ---- set, master set, grandmaster set
   // Set: every number once, as it comes from a pack. Master: also reverse holos and ball patterns. Grandmaster: also every promo, stamp, special foil and first print of these cards
   addFile(id, list) {
@@ -83,7 +87,7 @@ export class World extends Game {
   // ---- what viewers pay: a share of the pack, never more than its price at first
   appeal() { let a = 0; for (const f of this.w.furn) { a += f.t === 'rug' || f.t === 'strip' ? .15 : .3; for (const x of f.s || []) if (x) a += Math.min(3, .35 * Math.log2(1 + this.valueOf1(x))); } return Math.min(.5, a * .01); }
   tip(set) { const p = set.pack <= 10 ? set.pack : 10 * (set.pack / 10) ** .85, share = .9 + .04 * (this.lv('light') + this.lv('mic')); return p * share * (1 + .14 * Math.log10(1 + this.s.fans / 40)) * (1 + this.bonus()) * (1 + this.appeal()) + .15; }
-  fanUp() { return (1 + .15 * this.lv('cam')) * (this.w.fb.some((b) => b.t === 'show' && !b.off) ? 1.1 : 1); }
+  fanUp() { return (1 + .15 * this.lv('cam')) * (1); }
   rate() { return .78 + .02 * this.lv('store'); }
   perSec() { return 0; }
   slots() { return 5 + 5 * this.lv('gslot'); }
@@ -102,8 +106,9 @@ export class World extends Game {
   value() { let v = super.value(); for (const x of [...this.w.pile, ...this.w.twin]) v += x[2] * COND[0]; for (const f of this.w.furn) for (const x of f.s || []) if (x?.t === 'slab') v += x.v; return v; }
   best(k, id) { const e = this.s.c[k]?.[id]; return e ? (e[2] ? 2 : e[1] ? 1 : 0) : 0; }
   drop1(k, id, st = this.best(k, id)) { const set = this.byKey.get(k), e = this.s.c[k][id]; e[st]--; if (!(e[0] + e[1] + e[2])) this.gone(set, id); else { this.mark(set); this.sum.v = null; } }
-  // What fans pay for one pack of this set. how: 'hand', 'mach' (the machine in your room) or 'fac'. A big tipper comes on top of it, by luck
-  fanPay(set, how = 'hand') { return this.tip(set) * PAYS[how]; }
+  // What fans pay for one pack of this set. how: 'hand', 'mach' (the machine in your room) or 'staff'. A big tipper comes on top of it, by luck
+  fanPay(set, how = 'hand') { return this.tip(set) * (how === 'staff' ? this.staffPay() : PAYS[how]); }
+  staffPay() { return PAYS.staff + .04 * this.lv('cams'); }
   perPack(p) { return this.price(p) / Math.max(1, this.packsIn(p)); }
   // A finished master set: once, a share of what it is worth, and a crowd of fans
   pays(set) { const f = this.files.get(set.id); if (!f) return 0; let v = 0; for (const c of f.cards) v += this.worth(set, c, 0) + (c.rev ? this.worth(set, c, 1) : 0); return round(Math.max(25, v * .08)); }
@@ -139,10 +144,14 @@ export class World extends Game {
     for (let i = w.list.length - 1; i >= 0; i--) if (w.list[i].t <= now) { const [x] = w.list.splice(i, 1); w.out.push({ ...x, t: undefined }); this.say('sold', { k: x.k, id: x.id, g: x.g, v: x.v }); }
     const back = this.s.at.filter((x) => x.t <= now && !x.way); if (back.length) { for (const x of back) x.way = 1; this.parcel({ grade: back.map((x) => x.gid) }, 1); }
     for (const f of w.furn) if (f.t === 'mach' && f.q > 0) { f.a = (f.a || 0) + dt + skip / PACE * .25; let n = 0; while (f.a >= 30 && f.q > 0 && n++ < 40) { f.a -= 30; const set = this.byKey.get(f.k); if (!set || !this.cards(set)) { f.a = 0; break; } const got = this.roll(set, null); if (!got) break; f.q--; const r = this.keep(set, got, 0, null); this.s.cash -= r.tip * (1 - PAYS.mach); const b = r.cards.reduce((a, x) => x.v > a.v ? x : a); if (b.v >= 5) this.say('mach', { k: set.key, id: b.c.id + (b.r ? 'r' : ''), v: b.v }); } if (f.a > 30) f.a = 30; }
-    if (skip) { for (let i = Math.min(480, skip / PACE) * .5; i > 0; i -= 5) this.ftick(Math.min(5, i)); this.btick(Math.min(480, skip / PACE) * .5); } else { this.ftick(dt); this.btick(dt); }
-    this.otick(); this.quests();
+    if (skip) this.btick(Math.min(480, skip / PACE) * .5); else this.btick(dt);
+    this.mtick(); this.stick(dt); this.shtick(); this.otick(); this.quests();
   }
   porch() { const used = new Set(this.w.parcels.filter((p) => p.at === 'porch').map((p) => p.n)); let n = 0; while (used.has(n)) n++; return n; }
+  // What was still in somebody's hands goes back to the door: when a save opens, and when you go to a friend. Not in the copy a guest gets, because there the host really holds it
+  rest() { for (const p of this.w.parcels) if (p.at === 'hand') { delete p.by; p.at = 'porch'; p.n = this.porch(); } }
+  // Opening your room gives you another name in it: what you carry stays yours
+  rename(was, now) { for (const p of this.w.parcels) if (p.by === was) p.by = now; }
   // The night goes by in one go
   sleep() { const h = this.hour(), left = ((32 - h) % 24 || 24) * HOUR + 1; this.tick(0, left); this.beds.clear(); this.say('morning'); }
   poor() { const s = this.s, w = this.w; return !s.packs.length && !Object.keys(s.stock).length && !w.parcels.length && !w.list.length && !w.out.length && this.broke(); }
@@ -150,7 +159,7 @@ export class World extends Game {
 
   // ---- aims, one after the other
   quest() { const x = QUESTS.find((q) => !this.w.qd[q[0]]); return x ? { id: x[0], pay: x[1] } : null; }
-  met(id) { const n = this.w.n, s = this.s, st = s.st; switch (id) { case 'order': return n.order; case 'fetch': return n.grab; case 'unbox': return n.open; case 'rip1': return st.packs >= 1; case 'file': return n.file >= 5; case 'show': return n.show; case 'promo': return n.promo; case 'full': case 'grand': return Object.values(this.w.lvl).some((x) => x[id === 'full' ? 'set' : 'grand']); case 'rip10': return st.packs >= 10; case 'ship': return n.ship; case 'decor': return n.furn >= 1; case 'next1': return this.doneN() >= 1; case 'set25': return this.most() >= .25; case 'set50': return this.most() >= .5; case 'hit25': return st.best?.v >= 25; case 'hit100': return st.best?.v >= 100; case 'hit500': return st.best?.v >= 500; case 'rip100': return st.packs >= 100; case 'rip500': return st.packs >= 500; case 'era': return this.lv('swsh') || this.lv('ja'); case 'ten': return this.doneN() >= 10; case 'sets25': return this.doneN() >= 25; case 'master': return Object.keys(s.full).length; case 'bot1': return n.bot >= 1 || this.lv('arip'); case 'trade1': return n.trade >= 1; case 'trade10': return n.trade >= 10; case 'bay1': return this.w.fb.some((b) => b.t === 'bay' && b.n > 0); case 'rank5': case 'rank10': case 'rank20': case 'rank35': case 'rank60': return this.co.r >= +id.slice(4); case 'fput5': return n.fput >= 5; case 'fac1': return n.fac >= 1; case 'fac100': return n.fac >= 100; case 'fac1000': return n.fac >= 1000; default: return this.lv(id); } }
+  met(id) { const n = this.w.n, s = this.s, st = s.st; switch (id) { case 'order': return n.order; case 'fetch': return n.grab; case 'unbox': return n.open; case 'rip1': return st.packs >= 1; case 'file': return n.file >= 5; case 'show': return n.show; case 'promo': return n.promo; case 'full': case 'grand': return Object.values(this.w.lvl).some((x) => x[id === 'full' ? 'set' : 'grand']); case 'rip10': return st.packs >= 10; case 'ship': return n.ship; case 'decor': return n.furn >= 1; case 'next1': return this.doneN() >= 1; case 'set25': return this.most() >= .25; case 'set50': return this.most() >= .5; case 'hit25': return st.best?.v >= 25; case 'hit100': return st.best?.v >= 100; case 'hit500': return st.best?.v >= 500; case 'rip100': return st.packs >= 100; case 'rip500': return st.packs >= 500; case 'era': return this.lv('swsh') || this.lv('ja'); case 'ten': return this.doneN() >= 10; case 'sets25': return this.doneN() >= 25; case 'master': return Object.keys(s.full).length; case 'bot1': return n.bot >= 1 || this.lv('arip'); case 'trade1': return n.trade >= 1; case 'trade10': return n.trade >= 10; case 'hire1': return n.hire >= 1; case 'staff100': return n.staff >= 100; case 'staff1000': return n.staff >= 1000; case 'drop1': return n.drop >= 1; case 'show1': return n.show1 >= 1; case 'deal1': return n.deal1 >= 1; case 'steal5': return n.steal >= 5; case 'stand1': return n.stand >= 1; case 'vend25': return n.vend >= 25; case 'vend500': return n.vend >= 500; case 'shop1': return n.shop >= 1; case 'rank5': case 'rank10': case 'rank20': case 'rank35': case 'rank60': return this.co.r >= +id.slice(4); default: return this.lv(id); } }
   quests() { const x = this.quest(); if (x && this.met(x.id)) { this.w.qd[x.id] = 1; this.s.cash = round(this.s.cash + x.pay); this.say('quest', { id: x.id, x: x.pay }); } while (this.news.length) { const [e, set] = this.news.shift(); if (e === 'open' || e === 'done') this.say(e, { k: set.key }); } }
 
   // Every morning a few people ask for one card in particular, and pay well over its price. They wait three days
@@ -182,7 +191,7 @@ export class World extends Game {
   pack() { return JSON.parse(JSON.stringify(this.s)); }
   since(all) {
     const d = {}, put = (path, v) => { const j = JSON.stringify(v) ?? 'null'; if (this.last[path] !== j) { this.last[path] = j; if (!all) d[path] = v ?? null; } };
-    for (const k in this.s) if (k !== 'c' && k !== 'w') put(k, this.s[k]); const fast = all || !this.fast || Date.now() - this.fast > 400; if (fast) this.fast = Date.now(); for (const k in this.w) if (fast || !['fb', 'fs', 'bots', 'co', 'fn', 'n'].includes(k)) put('w.' + k, k === 'fb' ? slim(this.w.fb) : this.w[k]); for (const k of this.touched) if (!all) d['c.' + k] = this.s.c[k] || null; this.touched.clear(); return d;
+    for (const k in this.s) if (k !== 'c' && k !== 'w') put(k, this.s[k]); const fast = all || !this.fast || Date.now() - this.fast > 400; if (fast) this.fast = Date.now(); for (const k in this.w) if (fast || !['bots', 'staff', 'co', 'n'].includes(k)) put('w.' + k, this.w[k]); for (const k of this.touched) if (!all) d['c.' + k] = this.s.c[k] || null; this.touched.clear(); return d;
   }
   apply(d) { for (const path in d) { const v = d[path]; if (path.startsWith('w.')) this.w[path.slice(2)] = v; else if (path.startsWith('c.')) { const k = path.slice(2); if (v) this.s.c[k] = v; else delete this.s.c[k]; const set = this.byKey.get(k); if (set) this.mark(set); this.sum.v = null; } else this.s[path] = v; } this.dirty = true; this.sum.v = null; this.tal = {}; this.done = {}; this.lc = {}; }
 }
@@ -194,22 +203,22 @@ export const shipping = (g, fast) => fast ? 4.99 : 0;
 // Where the furniture of the house itself stands, with room to walk: x0, x1, z0, z1
 const rect = (x, z, r, w, d) => { const q = Math.abs(Math.sin(r)) > .7, a = (q ? d : w) / 2, c = (q ? w : d) / 2; return [x - a, x + a, z - c, z + c]; }, DESK0 = { x: 4.55, z: -1.55, r: -Math.PI / 2 };
 const FIXED = [[-5, .75, -4, -2.75], [2, 4.7, -4, -2.9], [3.3, 5, -2.7, -.4], [3.3, 5, .2, 2.1], [-5, -2.7, 1, 2.8], [1.7, 3.7, 2.2, 4], [-5, -4, -2.4, -.8], [3.9, 5, 2.1, 4], [4.3, 5, -.6, .3]];
-Object.assign(World.prototype, Factory, Bots); Object.defineProperties(World.prototype, Object.getOwnPropertyDescriptors(Orders));
+Object.assign(World.prototype, Market, Staff, Shows, Bots); Object.defineProperties(World.prototype, Object.getOwnPropertyDescriptors(Orders));
 const ACTS = {
-  ...FACT, ...BACT, ...OACT,
+  ...MACT, ...SACT, ...HACT, ...BACT, ...OACT,
   // Who sits where: two people cannot share a chair
   sit({ id }, by) { if (id == null) { this.seat.delete(by); return {}; } for (const [who, d] of this.seat) if (d === id && who !== by) return { no: 'seat' }; if (!this.desks().some((d) => d.id === id) && id !== 'pc') return { no: 'gone' }; this.seat.set(by, id); return {}; },
   // items: [[product key, how many]], fast: today, for a price
   order({ items, cards, fast }) {
-    const l = [], w = this.w, cs = []; let sum = 0, big = 0; for (const [k, id] of (cards || []).slice(0, 200)) { const c = this.card(k, String(id)); if (!c || !this.setOpen(c.set) || (!c.c.promo && !this.lv('single'))) continue; sum += this.cardPrice(c); cs.push([k, c.id, round(this.worth(c.set, c.c, c.r))]); } for (const [k, n0] of (items || []).slice(0, 40)) { const p = this.prod.get(k), n = Math.floor(num(n0, 0, 200)); if (!p || !n || !this.open(p)) continue; l.push([k, n]); sum += n * this.price(p); big = Math.max(big, p.kind === 'case' || p.kind === 'display' ? 3 : p.kind === 'box' ? 2 : 1); } if (!l.length && !cs.length) return { no: 'none' }; const ship = shipping(this, fast); sum = round(sum + ship); if (!this.pay(sum)) return { no: 'cash' };
-    this.s.st.spent = round(this.s.st.spent + sum); this.bump('order'); const base = [150, 150, 270, 600][big] * (.85 + this.rnd() * .3) * .8 ** this.lv('ship'), first = w.n.order === 1; const p = this.parcel({ ...(l.length && { items: l }), ...(cs.length && { cards: cs }), big }, first ? 35 : fast ? base * .3 : base); return { sum, t: p.t };
+    const l = [], w = this.w, cs = []; let sum = 0, big = 0; let few = 0; for (const [k, id] of (cards || []).slice(0, 200)) { if (w.mk.c + cs.length >= this.mcards()) { few = 1; break; } const c = this.card(k, String(id)); if (!c || !this.setOpen(c.set) || (!c.c.promo && !this.lv('single'))) continue; sum += this.cardPrice(c); cs.push([k, c.id, round(this.worth(c.set, c.c, c.r))]); } for (const [k, n0] of (items || []).slice(0, 40)) { const p = this.prod.get(k), n1 = Math.floor(num(n0, 0, 200)); if (!p || !n1 || !this.open(p) || l.some((x) => x[0] === k)) continue; const at = l.reduce((a, [q, m]) => a + m * this.packsIn(this.prod.get(q)), 0), x = this.packsIn(p), free = this.mroom() - at, one = !w.mk.q && !at && x > free ? 1 : Math.max(0, Math.floor(free / x)), n = Math.min(n1, this.mleft(p), one); if (n < n1) few = 1; if (!n) continue; l.push([k, n]); sum += n * this.price(p); big = Math.max(big, p.kind === 'case' || p.kind === 'display' ? 3 : p.kind === 'box' ? 2 : 1); } if (!l.length && !cs.length) return { no: few ? 'sold' : 'none' }; const ship = shipping(this, fast); sum = round(sum + ship); if (!this.pay(sum)) return { no: 'cash' };
+    for (const [k, n] of l) this.mtook(this.prod.get(k), n); w.mk.c += cs.length; this.s.st.spent = round(this.s.st.spent + sum); this.bump('order'); const base = [150, 150, 270, 600][big] * (.85 + this.rnd() * .3) * .8 ** this.lv('ship'), first = w.n.order === 1; const p = this.parcel({ ...(l.length && { items: l }), ...(cs.length && { cards: cs }), big }, first ? 35 : fast ? base * .3 : base); return { sum, t: p.t, few };
   },
   furn({ t }) { const f = Object.hasOwn(FURN, t) && FURN[t]; if (!f || (f.up && !this.lv(f.up))) return { no: 'none' }; if (!this.pay(f.cost)) return { no: 'cash' }; const p = this.parcel({ furn: t, big: f.size[1] > .9 || f.size[0] > 1.2 ? 3 : 2 }, 180 * .8 ** this.lv('ship')); return { t: p.t }; },
   // ---- parcels
   grab({ id }, by) { const p = this.w.parcels.find((x) => x.id === id); if (!p || p.at === 'way' || p.by && p.by !== by) return { no: 'gone' }; p.by = by; p.at = 'hand'; delete p.n; this.bump('grab'); return { p }; },
   put({ id, x, z }, by) { const p = this.w.parcels.find((q) => q.id === id && q.by === by); if (!p) return { no: 'gone' }; delete p.by; p.at = 'room'; p.x = round(num(x, -26, 6)); p.z = round(num(z, -22.7, 9)); return {}; },
   // Whoever leaves puts down what they carried
-  left(_, by) { for (const p of this.w.parcels) if (p.by === by) { delete p.by; p.at = 'porch'; p.n = this.porch(); } this.beds.delete(by); this.seat.delete(by); return {}; },
+  left(_, by) { for (const p of this.w.parcels) if (p.by === by) { delete p.by; p.at = 'porch'; p.n = this.porch(); } this.beds.delete(by); this.seat.delete(by); this.man.delete(by); return {}; },
   open({ id }, by) {
     const w = this.w, i = w.parcels.findIndex((q) => q.id === id && (!q.by || q.by === by) && q.at !== 'way'); if (i < 0) return { no: 'gone' }; const [p] = w.parcels.splice(i, 1); this.bump('open');
     if (p.furn) { w.loose[p.furn] = (w.loose[p.furn] || 0) + 1; return { furn: p.furn }; }
@@ -230,7 +239,7 @@ const ACTS = {
     let n = 0; const w = this.w; for (const { k, id, sid, n: many = 1 } of (Array.isArray(l) ? l : []).filter(Boolean).slice(0, 500)) {
       if (w.list.length >= 400) break; const wait = (v) => this.waits(v);
       if (sid) { const i = this.s.slabs.findIndex((x) => x.sid === sid); if (i < 0) continue; const [x] = this.s.slabs.splice(i, 1); this.mark(this.byKey.get(x.k)); this.sum.v = null; w.list.push({ k: x.k, id: x.id, g: x.g, v: round(x.v * this.rate()), slab: x, t: wait(x.v) }); n++; continue; }
-      for (let j = Math.floor(num(many, 0, 99)); j > 0 && this.free(k, id) > 0; j--) { const st = this.best(k, id), v = this.worthCard(k, id); this.drop1(k, id, st); w.list.push({ k, id, st, raw: v, v: round(Math.max(.01, v * COND[st] * this.rate())), t: wait(v) }); n++; }
+      for (let j = Math.floor(num(many, 0, 99)); j > 0 && this.free(k, id) > 0; j--) { const st = this.best(k, id), v = this.worthCard(k, id); this.drop1(k, id, st); w.list.push({ k, id, st, raw: v, v: round(Math.max(.01, v * COND[st] * this.rate() * this.cheat(this.byKey.get(k)))), t: wait(v) }); n++; }
     } return { n };
   },
   // The card somebody asked for goes to the post at once. The last one may go too: you choose
@@ -259,4 +268,3 @@ const ACTS = {
   up({ id }) { return Object.hasOwn(Tree.by, id) && this.upgrade(id) ? {} : { no: 'cash' }; },
   bed({ on }, by) { if (!on) { this.beds.delete(by); return {}; } if (!this.canSleep()) return { no: 'early' }; this.beds.add(by); if (this.beds.size >= this.players) { this.sleep(); return { slept: 1 }; } return { wait: this.players - this.beds.size }; },
 };
-FACT.ship = ACTS.ship;
