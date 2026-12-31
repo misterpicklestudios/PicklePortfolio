@@ -3,7 +3,7 @@
   "on": "rip",
   "en": "Rip Room 3D: card shows, employees, a market and your own store",
   "nl": "Rip Room 3D: kaartenbeurzen, personeel, een markt en je eigen winkel",
-  "updated": "2026-12-31T01:49:44+01:00",
+  "updated": "2026-12-31T03:05:00+01:00",
   "steps": [
    {
     "en": "Employees instead of the factory",
@@ -26,8 +26,8 @@
     "done": true
    },
    {
-    "en": "Old saves get their factory paid back",
-    "nl": "Oude saves krijgen hun fabriek terugbetaald",
+    "en": "Old saves get up to $25,000 back for their factory",
+    "nl": "Oude saves krijgen tot 25.000 dollar voor hun fabriek terug",
     "done": true
    }
   ]
