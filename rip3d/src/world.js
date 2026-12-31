@@ -220,7 +220,7 @@ const ACTS = {
   furn({ t }) { const f = Object.hasOwn(FURN, t) && FURN[t]; if (!f || (f.up && !this.lv(f.up))) return { no: 'none' }; if (!this.pay(f.cost)) return { no: 'cash' }; const p = this.parcel({ furn: t, big: f.size[1] > .9 || f.size[0] > 1.2 ? 3 : 2 }, 180 * .8 ** this.lv('ship')); return { t: p.t }; },
   // ---- parcels
   grab({ id }, by) { const p = this.w.parcels.find((x) => x.id === id); if (!p || p.at === 'way' || p.by && p.by !== by) return { no: 'gone' }; p.by = by; p.at = 'hand'; delete p.n; this.bump('grab'); return { p }; },
-  put({ id, x, z }, by) { const p = this.w.parcels.find((q) => q.id === id && q.by === by); if (!p) return { no: 'gone' }; delete p.by; p.at = 'room'; p.x = round(num(x, -26, 6)); p.z = round(num(z, -22.7, 9)); return {}; },
+  put({ id, x, z }, by) { const p = this.w.parcels.find((q) => q.id === id && q.by === by); if (!p) return { no: 'gone' }; delete p.by; p.at = 'room'; p.x = round(num(x, -26, 6)); p.z = round(num(z, -6.7, 9)); return {}; },
   // Whoever leaves puts down what they carried
   left(_, by) { for (const p of this.w.parcels) if (p.by === by) { delete p.by; p.at = 'porch'; p.n = this.porch(); } this.beds.delete(by); this.seat.delete(by); this.man.delete(by); return {}; },
   open({ id }, by) {

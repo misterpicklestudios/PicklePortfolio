@@ -14,6 +14,8 @@ import { Desk } from './desk.js';
 import { UI, f, h } from './ui.js';
 import './ui2.js';
 import './ui3.js';
+import { SAVE, copy, over, pack, start, store, swap, unpack } from './spare.js';
+import { rescue } from './spareui.js';
 import { TEXT } from './text.js';
 import { Net } from './net.js';
 import { pickle, moveP, hold, INK, HATS } from './avatar.js';
@@ -28,8 +30,8 @@ import { NAMES } from './staff.js';
 import { BOT } from './bots.js';
 import { WHO, TITLES } from './orders.js';
 import Core from './rules/core.js';
-const $ = (id) => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, SAVE = 'pickle.rip3d', OPT = 'pickle.rip3d.opt', clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = THREE.MathUtils.damp, NONE = V(0, 0, 0);
-const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pack = async (s) => { const b = new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); let o = ''; for (let i = 0; i < b.length; i += 8192) o += String.fromCharCode(...b.subarray(i, i + 8192)); return 'RIP3D.' + btoa(o); }, unpack = async (s) => { s = s.trim(); if (!s.startsWith('RIP3D.')) throw new Error('save'); const b = Uint8Array.from(atob(s.slice(6)), (c) => c.charCodeAt(0)), o = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()); if (typeof o.cash !== 'number' || !o.w || !o.c) throw new Error('save'); return o; };
+const $ = (id) => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, OPT = 'pickle.rip3d.opt', clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = THREE.MathUtils.damp, NONE = V(0, 0, 0);
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 
 class App {
   constructor(data) {
@@ -241,8 +243,8 @@ class App {
   swap(w) { this.set('menu'); this.at0(null); this.desk.pick = null; this.hand = null; this.give(null); this.world = w; this.ui.shop = null; this.ui.cart.clear(); this.ui.qk = null; for (const [, m] of this.parcels) { this.house.unhit(m.userData.hit); m.removeFromParent(); } this.parcels.clear(); this.vanFor = null; this.house.jobs = []; const keep = w.w.furn; w.w.furn = []; this.furnish(); w.w.furn = keep; this.spineSig = ''; this.names = ''; this.stockSig = null; this.mailN = -1; for (const [id, x] of this.files) if (!x.then && !w.files.has(id) && [...w.byKey.values()].some((s) => s.id === id && (w.s.c[s.key] || w.s.open[s.key]))) w.addFile(id, x); this.preload(); this.sync(true); }
 
   // ---- saving
-  save() { if (this.wiped) return; try { localStorage.setItem(SAVE, JSON.stringify(this.home0.s)); } catch (e) { console.warn(e); } }
-  code() { return pack(JSON.stringify(this.home0.s)); } async load(x) { const s = await unpack(x); this.wiped = true; localStorage.setItem(SAVE, JSON.stringify(s)); location.reload(); } wipe() { this.wiped = true; localStorage.removeItem(SAVE); location.reload(); }
+  save() { if (this.wiped || store(JSON.stringify(this.home0.s)) || this.noRoom) return; this.noRoom = true; this.ui?.toast(this.t.spare.full, 'bad'); }
+  code() { return pack(JSON.stringify(this.home0.s)); } async load(x) { try { await swap(await unpack(x), JSON.stringify(this.home0.s)); } catch (e) { if (e.message === 'room') this.ui.toast(this.t.spare.full, 'bad'); throw e; } this.wiped = true; location.reload(); } async wipe() { await over(JSON.stringify(this.home0.s)); this.wiped = true; location.reload(); }
 
   // ---- hands on keys and mouse
   input() {
@@ -289,5 +291,6 @@ class App {
   monitor() { const w = this.world, x = this.house.screenC.getContext('2d'), way = w.w.parcels.filter((p) => p.at === 'way').length, sig = [Math.floor(w.w.min / 10), Math.round(w.s.cash), way, w.w.list.length, w.w.out.length, this.lang].join(); if (sig === this.monS) return; this.monS = sig; x.fillStyle = '#f4f0dd'; x.fillRect(0, 0, 640, 360); x.fillStyle = '#16321c'; x.fillRect(0, 0, 640, 46); x.fillStyle = '#dfe88f'; x.font = '26px Bowlby One,sans-serif'; x.textAlign = 'left'; x.fillText('PickleOS', 18, 33); x.textAlign = 'right'; x.fillText(this.ui.clock(), 622, 33); x.textAlign = 'left'; x.fillStyle = '#16321c'; x.font = '54px Bowlby One,sans-serif'; x.fillText(this.usd(w.s.cash), 34, 128); x.font = '700 27px Figtree,sans-serif'; [`${this.t.pc.way}: ${way}`, `${this.t.pc.sale}: ${w.w.list.length}`, `${f(this.t.see.out, { n: w.w.out.length })}`].forEach((s, i) => { x.fillStyle = '#fffdf2'; x.fillRect(34, 162 + i * 60, 572, 50); x.fillStyle = i === 2 && w.w.out.length ? '#c8382a' : '#16321c'; x.fillText(s, 52, 197 + i * 60); }); this.house.screenT.needsUpdate = true; }
 }
 (async () => {
-  await Promise.all([document.fonts.load('400 20px "Bowlby One"'), document.fonts.load('700 20px Figtree')]).catch(() => 0); const data = await Promise.all(['index', 'promos'].map((f) => fetch(`data/${f}.json`).then((r) => r.json()))).then(([a, b]) => join(a, b)), app = globalThis.APP = new App(data); await app.file(app.world.sets.find((s) => app.world.s.open[s.key])?.id); document.body.className = 'menu'; app.ui.menu(true); const loop = (n) => { requestAnimationFrame(loop); app.frame(n); }; requestAnimationFrame(loop); setInterval(() => { if (!app.world.s.w) return; app.net.flush(); app.ui.tick(); }, 500);
-})().catch((e) => { console.error(e); $('boot').textContent = String(e.message || e); }); void INK; void HATS; void HOUR; void POST;
+  await Promise.all([document.fonts.load('400 20px "Bowlby One"'), document.fonts.load('700 20px Figtree')]).catch(() => 0); const data = await Promise.all(['index', 'promos'].map((f) => fetch(`data/${f}.json`).then((r) => r.json()))).then(([a, b]) => join(a, b)); await start((state) => new World(data, { state })); const app = globalThis.APP = new App(data); await app.file(app.world.sets.find((s) => app.world.s.open[s.key])?.id); document.body.className = 'menu'; app.ui.menu(true); const loop = (n) => { requestAnimationFrame(loop); app.frame(n); }; requestAnimationFrame(loop); setInterval(() => { if (!app.world.s.w) return; app.net.flush(); app.ui.tick(); }, 500);
+  setInterval(() => { if (!app.wiped && app.net.role !== 'guest') copy(JSON.stringify(app.home0.s)); }, 18e5); // a spare copy every half hour, next to the one of every start
+})().catch((e) => { console.error(e); ($('boot') || $('win')).textContent = String(e.message || e); rescue(); }); void INK; void HATS; void HOUR; void POST;
