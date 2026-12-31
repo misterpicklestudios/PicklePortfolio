@@ -196,3 +196,5 @@ body.top #dot { display: none; } body.top #gl { cursor: crosshair; } body.top #s
 @media (max-height: 690px) { #big { bottom: 9px; gap: 2px; padding: 7px 22px 8px; } #big strong { font-size: 21px; } #big b { font-size: 19px; } #big > small { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { #big { animation: none; } }
 #see.dark { background: rgba(13, 28, 19, .88); padding: 9px 16px; border-radius: 11px; }
+#lost { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; background: #0d1a12; color: #fffdf2; font-size: 20px; }
+#lost p { max-width: 34em; margin: 0; }

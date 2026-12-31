@@ -5,6 +5,7 @@ import { BOT } from './bots.js';
 import { logo, title } from './pics.js';
 import Tree from './rules/tree.js';
 import { sfx } from './sound.js';
+import './lost.js';
 const NS = 'http://www.w3.org/2000/svg';
 Object.assign(UI.prototype, {
   // The logo of a set, or nothing when there is none
