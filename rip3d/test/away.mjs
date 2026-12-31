@@ -1,6 +1,6 @@
 // A set leaves the catalogue and comes back: everything you had of it is still there, wherever it was, and the game runs on without it
 import assert from 'node:assert'; import fs from 'node:fs'; import { World, join } from './load.mjs';
-const here = new URL('..', import.meta.url).pathname, read = (f) => JSON.parse(fs.readFileSync(here + f, 'utf8')), copy = (x) => JSON.parse(JSON.stringify(x));
+const here = new URL('..', import.meta.url).pathname, own = fs.existsSync(here + 'shared/data/index.json'), read = (f) => JSON.parse(fs.readFileSync(here + (own ? f : f.replace('shared/', '../site/rip/')), 'utf8')), copy = (x) => JSON.parse(JSON.stringify(x));
 const open = (state, not, saved = true) => {
   const d = join(read('shared/data/index.json'), read('promos.json')); if (not) { const i = d.sets.findIndex((s) => s.id === not); d.sets.splice(i, 1); d.products = d.products.filter((p) => p[1] !== i).map((p) => [p[0], p[1] > i ? p[1] - 1 : p[1], ...p.slice(2)]); }
   const g = new World(d, { state, saved, load: (id) => { if (!g.files.has(id)) g.addFile(id, read(`shared/data/${id}.json`)); } }); return g;

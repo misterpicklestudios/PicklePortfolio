@@ -3,7 +3,7 @@ import os,subprocess; sys_=os.path.dirname(__file__); import sys; sys.path.inser
 from play import *
 PI=3.14159
 if __name__=='__main__':
-    srv=subprocess.Popen(['npx','peerjs','--port','9555','--path','/','--host','127.0.0.1'],stdout=subprocess.DEVNULL); time.sleep(3); I='globalThis.RIP_PEER={host:"127.0.0.1",port:9555,path:"/",secure:false,config:{iceServers:[]}};'
+    srv=subprocess.Popen(['npx','peerjs','--port','9555','--path','/','--host','127.0.0.1'],stdout=subprocess.DEVNULL); time.sleep(3); I='globalThis.RIP_RELAY="";globalThis.RIP_PEER={host:"127.0.0.1",port:9555,path:"/",secure:false,config:{iceServers:[]}};'
     try:
         with sync_playwright() as pw:
             b=pw.chromium.launch(args=ARGS+['--disable-features=WebRtcHideLocalIpsWithMdns']); a=page(b,init=I+'localStorage.setItem("pickle.rip3d.opt",JSON.stringify({gfx:0,name:"Host",ink:0,hat:1,lang:"en",spend:true}));',size=(960,600)); g=page(b,init=I+'localStorage.setItem("pickle.rip3d.opt",JSON.stringify({gfx:0,name:"Guest",ink:1,hat:4,lang:"en"}));',size=(960,600))

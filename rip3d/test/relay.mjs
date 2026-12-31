@@ -1,0 +1,7 @@
+// The room of our own server, small, for the tests on this computer: node test/relay.mjs [port]. The real one is rip/server/src/room.js of the website of Rip Room
+import { createRequire } from 'node:module'; const { WebSocketServer } = createRequire(import.meta.url)('ws'), R = new Map(); const S = new WebSocketServer({ host: '127.0.0.1', port: +process.argv[2] || 9556 });
+S.on('connection', (ws, q) => {
+  const u = new URL(q.url, 'http://x').searchParams, code = u.get('code'), key = u.get('key'), r = R.get(code) || { g: new Map(), n: 0 }; R.set(code, r); const say = (w, m) => w?.readyState === 1 && w.send(m);
+  if (key) { if (r.key && r.key !== key && (r.h || r.g.size)) return ws.close(4009); r.h?.close(4010); r.h = ws; r.key = key; say(ws, '*' + [...r.g.keys()].join()); ws.on('message', (b) => { const m = String(b); if (m === '.') return say(ws, '.'); if (m[0] === '-') { r.g.get(m.slice(1))?.close(4004); return r.g.delete(m.slice(1)); } const i = m.indexOf('\n'); say(r.g.get(m.slice(0, i)), m.slice(i + 1)); }); return ws.on('close', () => { if (r.h !== ws) return; r.h = null; setTimeout(() => { if (!r.h) for (const w of r.g.values()) w.close(4004); }, 30000).unref(); }); }
+  if (!r.h) return ws.close(4004); const id = 'r' + (++r.n); r.g.set(id, ws); say(r.h, '+' + id); say(ws, '!'); ws.on('message', (b) => { const m = String(b); say(m === '.' ? ws : r.h, m === '.' ? '.' : `${id}\n${m}`); }); ws.on('close', () => r.g.delete(id) && say(r.h, '-' + id));
+}); console.log('room on', S.options.port);
