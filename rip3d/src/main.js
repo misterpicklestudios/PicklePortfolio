@@ -40,7 +40,7 @@ class App {
   make(state, saved) { return new World(this.data, { state, saved, load: (id) => { this.file(id); } }); }
   get t() { return TEXT[this.lang]; } get lang() { return 'en'; } usd(x) { return this.ui.usd(x); } titleOf(s) { return title(s); }
   // One set's cards, read when needed
-  file(id) { const w = this.world, had = this.files.get(id); if (w.files.has(id)) return Promise.resolve(); if (had && !had.then) { w.addFile(id, had); return Promise.resolve(); } if (had) return had.then(() => { if (!this.world.files.has(id)) this.world.addFile(id, this.files.get(id)); }); const p = fetch(`data/${id}.json`).then((r) => r.json()).then((x) => { this.files.set(id, x); if (!this.world.files.has(id)) this.world.addFile(id, x); }).catch((e) => { this.files.delete(id); console.warn(id, e); }); this.files.set(id, p); return p; }
+  file(id) { if (id == null) return Promise.resolve(); const w = this.world, had = this.files.get(id); if (w.files.has(id)) return Promise.resolve(); if (had && !had.then) { w.addFile(id, had); return Promise.resolve(); } if (had) return had.then(() => { if (!this.world.files.has(id)) this.world.addFile(id, this.files.get(id)); }); const p = fetch(`data/${id}.json`).then((r) => r.json()).then((x) => { this.files.set(id, x); if (!this.world.files.has(id)) this.world.addFile(id, x); }).catch((e) => { this.files.delete(id); console.warn(id, e); }); this.files.set(id, p); return p; }
   async preload() { const w = this.world, ids = new Set([...Object.keys(w.s.c), ...w.s.slabs.map((x) => x.k), ...w.w.pile.map((x) => x[0]), ...w.s.packs.map((x) => x.k), ...Object.keys(w.s.open).slice(0, 12)].map((k) => w.byKey.get(k)?.id).filter(Boolean)); for (const id of ids) await this.file(id); this.dirty = true; }
 
   // ---- the picture
