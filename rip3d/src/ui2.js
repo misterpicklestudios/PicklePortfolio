@@ -10,7 +10,7 @@ Object.assign(UI.prototype, {
   // The logo of a set, or nothing when there is none
   logo(s, cls = 'slogo') { const u = logo(s); return u ? h('img', { crossorigin: 'anonymous', src: u, alt: '', class: cls, draggable: 'false', onerror: (e) => e.currentTarget.remove() }) : ''; },
   what(key) { const p = this.w.prod.get(key); return !p ? '' : p.name.includes(p.set.name) ? p.name : `${title(p.set)}, ${p.name}`; },
-  botState(b) { const T = this.t.bot; return b.off ? T.off : b.k === 'file' && b.bag.length ? f(T.bag, { n: b.bag.length }) : b.go ? T.busy : b.k === 'file' ? T.want : T.free; },
+  botState(b) { const T = this.t.bot; return b.off ? T.off : b.go ? T.busy : T.free; },
 
   // ---- orders from shops
   ord(o, small) {
@@ -29,7 +29,7 @@ Object.assign(UI.prototype, {
   // ---- on the computer
   pBots() {
     const { w, app } = this, T = this.t.bot; if (!w.lv('botw')) return h('div', { class: 'pcb', id: 'pcb' }, h('h2', {}, T.title), h('p', {}, T.lead), h('p', { class: 'note' }, T.lock), h('div', { class: 'row' }, h('button', { onclick: () => { this.tab = 'up'; this.ub = 'bots'; this.pc(); } }, T.toUp)));
-    return h('div', { class: 'pcb', id: 'pcb' }, h('h2', {}, T.title), h('p', { class: 'note' }, w.lv('bauto') ? T.self : T.lead), h('ul', { class: 'bots' }, Object.entries(BOT).map(([k, B]) => { const b = w.bot(k), open = w.lv(B.up), can = b && (k === 'file' ? w.w.pile.length > 0 && b.bag.length < w.bbag() : w.bwork(b)); return h('li', { class: open ? '' : 'lock', style: `--c:${{ fetch: '#f0a020', file: '#7a4bc4', sale: '#e07a2f', post: '#c8382a' }[k]}` }, h('i', { class: 'face' }), h('div', {}, h('strong', {}, B.name), h('p', {}, B.does), b ? h('small', {}, `${this.botState(b)} · ${f(T.trips, { n: this.num(b.n || 0) })}`) : ''), h('div', { class: 'do' }, !open ? h('em', {}, f(this.t.pc.needs, { x: Tree.by[B.up].name[0] })) : !b ? h('button', { 'data-cost': B.cost, disabled: w.s.cash < B.cost, onclick: () => this.do('bbuy', { k }, () => sfx.up()) }, f(this.t.pc.buy, { x: this.usd(B.cost) })) : [h('button', { disabled: !can, onclick: async () => { await app.askBot(k); this.pc(); } }, k === 'file' && w.w.pile.length ? f(T.giveB, { n: Math.min(w.w.pile.length, w.bbag() - b.bag.length) }) : B.ask), h('button', { class: 'alt', onclick: () => this.do('boff', { k }) }, b.off ? T.wakeB : T.restB)])); })));
+    return h('div', { class: 'pcb', id: 'pcb' }, h('h2', {}, T.title), h('p', { class: 'note' }, w.lv('bauto') ? T.self : T.lead), h('ul', { class: 'bots' }, Object.entries(BOT).map(([k, B]) => { const b = w.bot(k), open = w.lv(B.up), can = b && w.bwork(b); return h('li', { class: open ? '' : 'lock', style: `--c:${{ fetch: '#f0a020', sale: '#e07a2f', post: '#c8382a' }[k]}` }, h('i', { class: 'face' }), h('div', {}, h('strong', {}, B.name), h('p', {}, B.does), b ? h('small', {}, `${this.botState(b)} · ${f(T.trips, { n: this.num(b.n || 0) })}`) : ''), h('div', { class: 'do' }, !open ? h('em', {}, f(this.t.pc.needs, { x: Tree.by[B.up].name[0] })) : !b ? h('button', { 'data-cost': B.cost, disabled: w.s.cash < B.cost, onclick: () => this.do('bbuy', { k }, () => sfx.up()) }, f(this.t.pc.buy, { x: this.usd(B.cost) })) : [h('button', { disabled: !can, onclick: async () => { await app.askBot(k); this.pc(); } }, B.ask), h('button', { class: 'alt', onclick: () => this.do('boff', { k }) }, b.off ? T.wakeB : T.restB)])); })));
   },
   // ---- upgrades: one tree per subject, with lines between what needs what
   pUp() {

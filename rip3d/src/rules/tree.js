@@ -15,11 +15,10 @@
     ['room', 'life', ['work'], 1, 240, 1, ['Second room', 'Tweede kamer'], ['Breaks through the wall: a whole extra room for your collection', 'Breekt de muur door: een hele extra kamer voor je verzameling']],
 
     ['botw', 'bots', ['ship'], 1, 110, 1, ['Bot workshop', ''], ['Unlocks bots: little robots that do chores when you ask. Starts with the Courier bot', '']],
-    ['bfile', 'bots', ['botw'], 1, 220, 1, ['Filing bot', ''], ['A bot that puts the cards you give it in their binders', '']],
     ['bsale', 'bots', ['botw', 'store'], 1, 380, 1, ['Sales and post bots', ''], ['One lists your doubles, the other brings what you sold to the mailbox', '']],
-    ['arip', 'bots', ['bfile'], 1, 600, 1, ['Rip bot', ''], ['A robot at its own table that rips the packs you give it', '']],
+    ['arip', 'bots', ['botw'], 1, 600, 1, ['Rip bot', ''], ['A robot at its own table that rips the packs you give it', '']],
     ['bspd', 'bots', ['botw'], 6, 90, 1.9, ['Better motors', ''], ['Bots work 20% faster', '']],
-    ['bbag', 'bots', ['bfile'], 5, 120, 2, ['Bigger backpacks', ''], ['Bots carry more: 20 more cards, and one more parcel', '']],
+    ['bbag', 'bots', ['botw'], 5, 120, 2, ['Bigger backpacks', ''], ['The Courier bot brings one more parcel per trip', '']],
     ['bauto', 'bots', ['bsale'], 1, 1200, 1, ['A mind of their own', ''], ['Bots start by themselves when there is work, you no longer have to ask', '']],
 
     ['hall', 'crew', ['room'], 1, 180, 1, ['Workroom', ''], ['A big room behind the second one, with desks for employees. Room for one to start with', '']],

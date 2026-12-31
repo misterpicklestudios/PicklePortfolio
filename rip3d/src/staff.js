@@ -18,9 +18,9 @@ export const Staff = {
     const q = this.spack(c), set = q && this.byKey.get(q.k); if (!set || !this.cards(set)) return false; const got = this.roll(set, q.h ? q.h[0] : null); if (!got) return false; if (q.h) { q.h.shift(); if (!q.h.length) delete q.h; } if (!--q.n) this.s.packs.splice(this.s.packs.indexOf(q), 1);
     const r = this.keep(set, got, q.pic, null); this.s.cash -= r.tip * (1 - this.staffPay()); const b = r.cards.reduce((a, x) => x.v > a.v ? x : a); c.b = [set.key, b.c.id + (b.r ? 'r' : ''), round(b.v)]; c.d = (c.d || 0) + 1; c.t = (c.t || 0) + 1; this.bump('staff'); if (b.v >= 8) this.say('sbest', { n: c.n, k: set.key, id: c.b[1], v: c.b[2] }); this.sxp(c); return true;
   },
-  // One chore: parcels, new cards, orders, the post, doubles. The first one there is
+  // One chore: parcels, orders, the post, doubles. The first one there is. Never the new cards: filling a binder is what you do yourself
   schore(c) {
-    const w = this.w, p = w.parcels.find((x) => x.at === 'porch' && !x.by && !x.furn); if (p) return !this.act('open', { id: p.id }, 'staff').no; if (w.pile.length) { for (const [k, id, v] of w.pile.splice(0, 5)) if (this.has(this.byKey.get(k), id)) this.into(k, id, v); else this.putIn(k, id, v); this.twins(); return true; }
+    const w = this.w, p = w.parcels.find((x) => x.at === 'porch' && !x.by && !x.furn); if (p) return !this.act('open', { id: p.id }, 'staff').no;
     for (const o of this.co.act) if (this.ohave(o) && !this.act('ohand', { oid: o.oid }).no) return true; if (w.out.length) return !this.act('ship').no; if (w.sauto !== 0 && w.list.length < 60) { const l = this.dupes(.5).slice(0, 5); if (l.length) return !!this.act('sell', { l }).n; } return false;
   },
   stick(dt) {
