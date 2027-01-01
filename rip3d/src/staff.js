@@ -23,18 +23,25 @@ export const Staff = {
     const w = this.w, p = w.parcels.find((x) => x.at === 'porch' && !x.by && !x.furn); if (p) return !this.act('open', { id: p.id }, 'staff').no;
     for (const o of this.co.act) if (this.ohave(o) && !this.act('ohand', { oid: o.oid }).no) return true; if (w.out.length) return !this.act('ship').no; if (w.sauto !== 0 && w.list.length < 60) { const l = this.dupes(.5).slice(0, 5); if (l.length) return !!this.act('sell', { l }).n; } return false;
   },
+  // The day a first payment is for: today, or tomorrow when the working day is already over
+  sfirst() { return this.day() + (this.hour() >= WORK[1] ? 1 : 0); },
+  // The rent of your store, every day at the end of the working day, also without any employees. The first day is paid when you sign
+  srent() {
+    const w = this.w, S = w.shop, day = this.day(); if (!S || this.hour() < WORK[1]) return; if (w.rday === undefined && w.sday === day) w.rday = day; /* a save from before: it was paid together with the wages */ if (w.rday === day) return; w.rday = day; if (S.pd >= day) return;
+    const x = this.rent(); this.say(this.pay(x) ? 'rent' : 'rowe', { x });
+  },
   stick(dt) {
-    const w = this.w; if (!this.lv('hall')) return; const day = this.day(), h = this.hour(); if (w.cvd !== day && h >= 8) { w.cvd = day; w.cv = Array.from({ length: 3 }, () => this.sface()); if (this.smax() > w.staff.length) this.say('cv'); }
-    if (w.sday !== day && h >= WORK[1]) { w.sday = day; let sum = 0; for (const c of [...w.staff]) { if (c.job === 'off') { c.d = 0; continue; } if (this.pay(c.pay)) { sum += c.pay; c.owe = 0; } else if (++c.owe >= 2) { w.staff.splice(w.staff.indexOf(c), 1); this.say('squit', { n: c.n }); } else this.say('sowe', { n: c.n, x: c.pay }); c.y = c.d || 0; c.d = 0; } if (w.shop && this.pay(this.rent())) sum += this.rent(); if (sum) this.say('spaid', { x: round(sum) }); }
+    this.srent(); const w = this.w; if (!this.lv('hall')) return; const day = this.day(), h = this.hour(); if (w.cvd !== day && h >= 8) { w.cvd = day; w.cv = Array.from({ length: 3 }, () => this.sface()); if (this.smax() > w.staff.length) this.say('cv'); }
+    if (w.sday !== day && h >= WORK[1]) { w.sday = day; let sum = 0; for (const c of [...w.staff]) { if (c.job === 'off') { c.d = 0; continue; } if (c.pd >= day) { c.y = c.d || 0; c.d = 0; continue; } /* paid when you hired them */ if (this.pay(c.pay)) { sum += c.pay; c.owe = 0; } else if (++c.owe >= 2) { w.staff.splice(w.staff.indexOf(c), 1); this.say('squit', { n: c.n }); } else this.say('sowe', { n: c.n, x: c.pay }); c.y = c.d || 0; c.d = 0; } if (sum) this.say('spaid', { x: round(sum) }); }
     if (!this.sopen()) { for (const c of w.staff) c.a = 0; return; }
     for (const c of w.staff) { if (c.job === 'rip') { if (!this.spack(c)) { c.a = 0; continue; } c.a = (c.a || 0) + dt; const s = this.sspeed(c); let n = 0; while (c.a >= s && n++ < 40) { c.a -= s; if (!this.srip(c)) { c.a = 0; break; } } } if (c.job === 'desk') { c.a = (c.a || 0) + dt; const s = 5 * .92 ** (c.sp - 1); let n = 0; while (c.a >= s && n++ < 60) { c.a -= s; if (!this.schore(c)) { c.a = 0; break; } c.d = (c.d || 0) + 1; if (c.d % 12 === 0) this.sxp(c); } } }
   },
 };
 const who = (g, id) => g.w.staff.find((c) => c.id === id);
 export const SACT = {
-  hire({ id }) { const w = this.w, i = w.cv.findIndex((c) => c.id === id); if (i < 0) return { no: 'gone' }; if (w.staff.length >= this.smax()) return { no: 'full' }; if (!this.pay(w.cv[i].pay)) return { no: 'cash' }; const [c] = w.cv.splice(i, 1); w.staff.push({ ...c, job: 'rip', k: '', l: 1, xp: 0, a: 0, d: 0, t: 0, owe: 0 }); this.bump('hire'); return { n: c.n }; },
+  hire({ id }) { const w = this.w, i = w.cv.findIndex((c) => c.id === id); if (i < 0) return { no: 'gone' }; if (w.staff.length >= this.smax()) return { no: 'full' }; if (!this.pay(w.cv[i].pay)) return { no: 'cash' }; const [c] = w.cv.splice(i, 1); w.staff.push({ ...c, job: 'rip', k: '', l: 1, xp: 0, a: 0, d: 0, t: 0, owe: 0, pd: this.sfirst() }); this.bump('hire'); return { n: c.n }; },
   fire({ id }) { const c = who(this, id); if (!c) return { no: 'gone' }; this.w.staff.splice(this.w.staff.indexOf(c), 1); return { n: c.n }; },
-  job({ id, job, k }) { const c = who(this, id); if (!c) return { no: 'gone' }; if (job !== undefined) { if (!JOBS.includes(job)) return { no: 'none' }; c.job = job; c.a = 0; } if (k !== undefined) { if (k !== '' && !this.byKey.has(k)) return { no: 'none' }; c.k = k; } return {}; },
+  job({ id, job, k }) { const c = who(this, id); if (!c) return { no: 'gone' }; if (job !== undefined && !JOBS.includes(job) || k !== undefined && k !== '' && !this.byKey.has(k)) return { no: 'none' }; if (job !== undefined) { c.job = job; c.a = 0; } if (k !== undefined) c.k = k; return {}; },
   raise({ id }) { const c = who(this, id); if (!c || c.sp + c.ey >= 10) return { no: 'none' }; const x = this.train(c); if (!this.pay(x)) return { no: 'cash' }; if (c.sp <= c.ey) c.sp++; else c.ey++; c.pay = round(c.pay + 1.5); return {}; },
   skeep({ n }) { n = Math.floor(+n); if (!(n >= 0 && n <= 9999)) return { no: 'none' }; this.w.skeep = n; return {}; },
   sauto({ on }) { this.w.sauto = on ? 1 : 0; return {}; },

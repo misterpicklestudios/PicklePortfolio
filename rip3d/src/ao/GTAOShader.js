@@ -309,6 +309,7 @@ const GTAOBlendShader = {
 
 	uniforms: {
 		tDiffuse: { value: null },
+		tScene: { value: null },
 		intensity: { value: 1.0 }
 	},
 
@@ -323,11 +324,13 @@ const GTAOBlendShader = {
 	fragmentShader: /* glsl */`
 		uniform float intensity;
 		uniform sampler2D tDiffuse;
+		uniform sampler2D tScene;
 		varying vec2 vUv;
 
 		void main() {
 			vec4 texel = texture2D( tDiffuse, vUv );
-			gl_FragColor = vec4(mix(vec3(1.), texel.rgb, intensity), texel.a);
+			// Rip Room: the picture times the shade in one go. It was a copy first, and the shade blended over it after that
+			gl_FragColor = texture2D( tScene, vUv ) * vec4(mix(vec3(1.), texel.rgb, intensity), texel.a);
 		}`
 
 };

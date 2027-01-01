@@ -1,11 +1,16 @@
 // Visitors, dealers and customers: pickles like you, but each one is a single drawing, so a whole hall full of them costs little
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { pickle } from './avatar.js';
-const G = new Map(), C = new THREE.Color(); let M = null, S = null, SG = null;
+import { pickle, INK } from './avatar.js';
+const G = new Map(), H = new Map(), C = new THREE.Color(); let M = null, S = null, SG = null;
+// A pickle is made of about fifty pieces. They are put together once for each kind of hat; another colour only paints the scarf, the shoes and the hat of that one again
 function geo(ink, hat) {
-  const k = ink % 8 + '-' + hat % 6; if (G.has(k)) return G.get(k); const p = pickle(ink, hat, ' '), l = []; p.updateMatrixWorld(true); p.traverse((o) => {
-    if (o.isSprite) { o.material.map.dispose(); o.material.dispose(); } if (!o.isMesh) return; const g = o.geometry.clone().applyMatrix4(o.matrixWorld), n = g.attributes.position.count, c = new Float32Array(n * 3); C.copy(o.material.color); for (let i = 0; i < n; i++) C.toArray(c, i * 3); for (const a of Object.keys(g.attributes)) if (a !== 'position' && a !== 'normal') g.deleteAttribute(a); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); l.push(g); }); const g = mergeGeometries(l); for (const x of l) x.dispose(); G.set(k, g); return g;
+  ink %= 8; hat %= 6; const k = ink + '-' + hat; if (G.has(k)) return G.get(k); let e = H.get(hat); if (!e) H.set(hat, e = whole(ink, hat)); if (e.ink === ink) { G.set(k, e.g); return e.g; }
+  const g = new THREE.BufferGeometry(), c = e.g.attributes.color.array.slice(); C.set(INK[ink]); for (const [a, b] of e.dyed) for (let i = a; i < b; i++) C.toArray(c, i * 3); g.setIndex(e.g.index); g.setAttribute('position', e.g.attributes.position); g.setAttribute('normal', e.g.attributes.normal); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.boundingSphere = e.g.boundingSphere; G.set(k, g); return g;
+}
+function whole(ink, hat) {
+  const p = pickle(ink, hat, ' '), l = [], dyed = []; let at = 0; p.updateMatrixWorld(true); p.traverse((o) => {
+    if (o.isSprite) { o.material.map.dispose(); o.material.dispose(); } if (!o.isMesh) return; const g = o.geometry.clone().applyMatrix4(o.matrixWorld), n = g.attributes.position.count, c = new Float32Array(n * 3); C.copy(o.material.color); for (let i = 0; i < n; i++) C.toArray(c, i * 3); for (const a of Object.keys(g.attributes)) if (a !== 'position' && a !== 'normal') g.deleteAttribute(a); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); if (!o.material.userData.keep) dyed.push([at, at + n]); at += n; l.push(g); }); const g = mergeGeometries(l); for (const x of l) x.dispose(); g.computeBoundingSphere(); return { g, ink, dyed };
 }
 export function folk(ink, hat) {
   M ||= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5 }); if (!S) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 4, 32, 32, 31); q.addColorStop(0, 'rgba(0,0,0,.5)'); q.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); S = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }); SG = new THREE.PlaneGeometry(.75, .75); SG.rotateX(-Math.PI / 2); }

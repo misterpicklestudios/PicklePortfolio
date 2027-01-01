@@ -32,6 +32,16 @@ export const Market = {
   mquota() { return 36 + 18 * this.lv('quota') + (this.lv('case') ? 180 : 0); },
   mroom() { return Math.max(0, this.mquota() - this.w.mk.q); },
   mfit(p, n) { const x = this.packsIn(p), m = this.mroom(); return this.w.mk.q || x <= m ? Math.min(n, Math.floor(m / x)) : Math.min(n, 1); },
+  // The most you can still put with what is in the basket (l): stock, your share, the delivery and your money
+  mmax(p, l = [], cash = this.s.cash) {
+    const have = l.find((x) => x[0] === p.key)?.[1] || 0, x = this.packsIn(p), at = l.reduce((a, [k, n]) => a + n * this.packsIn(this.prod.get(k)), 0), free = this.mroom() - at, one = !this.w.mk.q && !at && x > free ? 1 : Math.max(0, Math.floor(free / x));
+    return Math.max(0, Math.min(this.mleft(p) - have, one, Math.floor((cash + 1e-6) / this.price(p))));
+  },
+  // Everything sealed you can get today: first this set, then the cheapest per pack. One order holds 40 different things
+  mall(set, cash) {
+    const l = [], c = (p) => this.price(p) / Math.max(1, this.packsIn(p)); let sum = 0, packs = 0; const all = [...this.prod.values()].filter((p) => this.open(p) && this.mleft(p) > 0), left = all.length; all.sort((a, b) => (b.set === set) - (a.set === set) || c(a) - c(b));
+    for (const p of all) { if (l.length >= 40 || packs >= this.mroom()) break; const n = this.mmax(p, l, cash - sum); if (n > 0) { l.push([p.key, n]); sum += n * this.price(p); packs += n * this.packsIn(p); } } return { l, sum: round(sum), packs, left };
+  },
   mcards() { return 12 + 6 * this.lv('sdeal'); },
   mtook(p, n) { const k = this.w.mk, x = this.packsIn(p) * n; k.b[p.key] = (k.b[p.key] || 0) + n; k.q += x; k.p[p.set.key] = Math.min(.4, (k.p[p.set.key] || 0) + x * .003); },
   // ---- drops: something special, for a few hours, and other people want it too
@@ -48,7 +58,7 @@ export const Market = {
     if (!k.dr && this.day() >= 2 && m >= k.nx) { k.dr = this.dropNew(); if (k.dr) this.say('drop', { key: k.dr.key, t: k.dr.a }); else k.nx = m + 300; }
   },
   // The shopping list: bought by itself every morning, as far as stock and money go
-  mbuy() { const k = this.w.mk; if (!k.ln.length || !this.lv('order')) return; const items = []; let cash = this.s.cash - 20; for (const [key, n0] of k.ln) { const p = this.prod.get(key); if (!p || !this.open(p)) continue; const n = Math.min(n0, this.mleft(p), Math.floor(cash / this.price(p))); if (n > 0) { items.push([key, n]); cash -= n * this.price(p); } } if (!items.length) return; const r = this.act('order', { items }, 'list'); if (!r.no) this.say('listed', { x: r.sum, n: items.reduce((a, x) => a + x[1], 0) }); },
+  mbuy() { const k = this.w.mk; if (!k.ln.length || !this.lv('order')) return; const items = []; let cash = this.s.cash - 20; for (const [key, n0] of k.ln) { const p = this.prod.get(key); if (!p || !this.open(p)) continue; const n = Math.min(n0, this.mleft(p), Math.floor(cash / this.price(p))); if (n > 0) { items.push([key, n]); cash -= n * this.price(p); } } if (!items.length) return; const r = this.act('order', { items }, 'list'); if (!r.no) this.say('listed', { x: r.sum, n: this.w.parcels.at(-1).items.reduce((a, x) => a + x[1], 0) }); },
 };
 export const MACT = {
   drop({ n = 1 }) { const d = this.w.mk.dr, p = d && this.prod.get(d.key); if (!p || !this.dropLive()) return { no: 'late' }; n = Math.floor(Math.min(Math.max(1, +n || 1), this.dropLeft(), this.dropMax() - d.got)); if (n < 1) return { no: 'limit' }; if (!this.pay(round(n * d.p))) return { no: 'cash' }; d.got += n; this.s.st.spent = round(this.s.st.spent + n * d.p); this.bump('drop'); const q = this.parcel({ items: [[p.key, n]], big: 1 }, 150 * .8 ** this.lv('ship')); return { n, x: round(n * d.p), t: q.t }; },

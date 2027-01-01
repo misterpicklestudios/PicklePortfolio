@@ -92,6 +92,7 @@
     // Take one product apart: gives what came out
     unpack(key) {
       const p = this.prod.get(key); if (!p || !this.s.stock[key]) return null; if (!--this.s.stock[key]) delete this.s.stock[key];
+      if (p.inner && this.prod.get(p.inner)?.kind === 'pack') { this.addPacks(p.set, p.n, null, this.prod.get(p.inner).id); return { p, inner: this.prod.get(p.inner), n: p.n }; }
       if (p.inner) { this.s.stock[p.inner] = (this.s.stock[p.inner] || 0) + p.n; return { p, inner: this.prod.get(p.inner), n: p.n }; }
       const hits = p.set.lang !== 'en' && !p.set.tiers && p.kind === 'box' ? this.fillBox(p.set, p.n) : null; const slv = p.kind === 'etb' ? 65 : 0; this.s.slv = (this.s.slv || 0) + slv; this.addPacks(p.set, p.n, hits, p.kind === 'pack' ? p.id : 0); return { p, n: p.n, slv };
     }

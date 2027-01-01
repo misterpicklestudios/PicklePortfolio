@@ -44,7 +44,7 @@ export const Orders = {
   ohave(o) { let n = 0; for (const [, , m] of this.ofrom(o)) n += m; return n; },
   ofrom(o) {
     const out = [], left = new Map(o.l.map((l) => [l, l.n - l.g])), d = o.l.some((l) => l.k !== 'p') ? this.dupes(0).reverse() : []; for (const l of o.l) if (l.k === 'p') { const m = Math.min(this.packN(l.s), left.get(l)); if (m) out.push([l, { p: l.s }, m]); }
-    for (const x of d) { let n = x.n; for (const l of o.l) { if (!n || l.k === 'p' || !left.get(l)) continue; const st = this.best(x.k, x.id); if (!this.ofits(l, { k: x.k }, x.id, x.v, st)) continue; const m = Math.min(n, left.get(l)); left.set(l, left.get(l) - m); n -= m; out.push([l, x, m]); } } return out;
+    for (const x of d) { let n = x.n; for (const l of o.l) { if (!n || l.k === 'p' || !left.get(l)) continue; const st = this.best(x.k, x.id); if (!this.ofits(l, { k: x.k }, x.id, x.v, st)) continue; const e = this.s.c[x.k][x.id], m = Math.min(n, left.get(l), l.k === 'z' ? e[1] + e[2] - (x.n - n) : n); /* the best copies go first */ if (m < 1) continue; left.set(l, left.get(l) - m); n -= m; out.push([l, x, m]); } } return out;
   },
 };
 export const OACT = {

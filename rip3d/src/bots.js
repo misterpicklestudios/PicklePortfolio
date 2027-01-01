@@ -19,7 +19,7 @@ export const Bots = {
   },
 };
 export const BACT = {
-  bbuy({ k }) { const B = Object.hasOwn(BOT, k) && BOT[k]; if (!B || !this.lv(B.up) || this.bot(k)) return { no: 'none' }; if (!this.pay(B.cost)) return { no: 'cash' }; this.w.bots.push({ k, p: 0, go: 0, n: 0 }); this.bump('bbuy'); return {}; },
+  bbuy({ k }) { const B = typeof k === 'string' && Object.hasOwn(BOT, k) && BOT[k]; if (!B || !this.lv(B.up) || this.bot(k)) return { no: 'none' }; if (!this.pay(B.cost)) return { no: 'cash' }; this.w.bots.push({ k, p: 0, go: 0, n: 0 }); this.bump('bbuy'); return {}; },
   bask({ k }) { const b = this.bot(k); if (!b) return { no: 'gone' }; b.off = 0; if (!this.bwork(b)) return { no: 'none' }; b.ask = 1; b.wait = 9; return {}; },
   boff({ k }) { const b = this.bot(k); if (!b) return { no: 'gone' }; b.off = b.off ? 0 : 1; return { off: b.off }; },
 };

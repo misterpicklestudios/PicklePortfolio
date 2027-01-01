@@ -1,0 +1,13 @@
+// Closed products nobody sees any more are thrown away, and come back when somebody wants them again
+import assert from 'node:assert';
+export default async ({ world, scene, fg, draw, run, test, THREE, B, X }) => {
+  const l = [...world.prod.values()].filter((p) => ['box', 'etb', 'tin', 'blister'].includes(p.kind)).slice(0, 45); assert(l.length > 40); const pic = () => 'https://x/1000x1000/a.png', get = async (p, many) => { let b = null; const w = B.sealed(p, pic, null).then((x) => { b = x; }); await run(w); const g = many ? X.pile(p.key, b, many) : b.g; return g; };
+  const look = (g) => { const o = []; g.updateMatrixWorld(true); g.traverse((m) => { if (m.isMesh && m.visible) o.push([m.geometry.attributes.position.count, [].concat(m.material).map((x) => (x.map?.image?.width || 0) + 'x' + (x.map?.image?.height || 0) + x.type + x.opacity).join()].join()); }); return o.sort().join('|'); };
+  const count = () => { let live = 0; for (const e of B.built.values()) if (e.b) live++; return live; }; const roots = [scene, fg]; X.letGo(roots, 0, 0); draw(); const start = B.built.size;
+  const stays = await get(l[0], 3), hand = await get(l[1]), away = new THREE.Group(); scene.add(stays); away.visible = false; away.add(await get(l[2], 1)); scene.add(away); fg.add(hand); draw(); const how = new Map(); let thrown = 0; stays.traverse((o) => { if (o.isMesh) o.geometry.addEventListener('dispose', () => thrown++); }); hand.traverse((o) => { if (o.isMesh) o.geometry.addEventListener('dispose', () => thrown++); });
+  for (const p of l.slice(3)) { const g = await get(p, 2); how.set(p.key, look(g)); scene.add(g); draw(); g.removeFromParent(); X.letGo(roots, 5, 0); assert(count() <= start + 3 + 6, 'products stay behind: ' + count()); }
+  assert.equal(thrown, 0, 'something in sight was thrown away'); for (const p of l.slice(0, 3)) assert(B.built.has(p.key)); X.letGo(roots, 5, 1e9); assert(count() >= 5); assert.equal(X.letGo(roots, 5, 1e9), 0, 'what was just there may still be on its way');
+  // comes back just as it was
+  const back = l[4]; assert(!B.built.has(back.key)); const g = await get(back, 2); assert.equal(look(g), how.get(back.key)); scene.add(g); draw(); X.letGo(roots, 0, 0); assert(B.built.has(back.key)); g.removeFromParent(); assert.equal(X.letGo(roots, 0, 0) >= 1, true); assert(!B.built.has(back.key) && B.built.has(l[0].key)); for (const o of [stays, hand, away]) o.removeFromParent(); X.letGo(roots, 0, 0); assert.equal(B.built.size, 0);
+  await test('closed products: ten others', 10, async (i) => { const g = await get(l[i], 2); scene.add(g); draw(); g.removeFromParent(); X.letGo(roots, 0, 0); }, { shapes: 0, pictures: 0 });
+};

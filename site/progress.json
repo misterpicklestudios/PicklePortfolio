@@ -1,33 +1,28 @@
 {
  "now": {
   "on": "rip",
-  "en": "Rip Room 3D: card shows, employees, a market and your own store",
-  "nl": "Rip Room 3D: kaartenbeurzen, personeel, een markt en je eigen winkel",
-  "updated": "2026-12-31T03:05:00+01:00",
+  "en": "Rip Room 3D: smoother, with Auto graphics",
+  "nl": "Rip Room 3D: vlotter, met automatische graphics",
+  "updated": "2027-01-01T01:51:02+01:00",
   "steps": [
    {
-    "en": "Employees instead of the factory",
-    "nl": "Personeel in plaats van de fabriek",
+    "en": "Less drawing and shorter stops",
+    "nl": "Minder tekenwerk en kortere haperingen",
     "done": true
    },
    {
-    "en": "A market with limited stock, moving prices and drops",
-    "nl": "Een markt met beperkte voorraad, bewegende prijzen en drops",
+    "en": "Auto graphics",
+    "nl": "Automatische graphics",
     "done": true
    },
    {
-    "en": "Card shows with deals, haggling and your own stand",
-    "nl": "Kaartenbeurzen met koopjes, afdingen en je eigen tafel",
+    "en": "Friends walk in without a hiccup",
+    "nl": "Vrienden komen binnen zonder hapering",
     "done": true
    },
    {
-    "en": "Your own store in town",
-    "nl": "Je eigen winkel in de stad",
-    "done": true
-   },
-   {
-    "en": "Old saves get up to $25,000 back for their factory",
-    "nl": "Oude saves krijgen tot 25.000 dollar voor hun fabriek terug",
+    "en": "The graphics card no longer fills up",
+    "nl": "De grafische kaart loopt niet meer vol",
     "done": true
    }
   ]

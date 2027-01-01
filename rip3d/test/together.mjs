@@ -1,0 +1,13 @@
+// Friends in one room, without a line between them: chairs, the night and parcels
+import assert from 'node:assert'; import { make } from './load.mjs';
+// The chair you sit on while your room is still opening stays yours, and is free once you get up. The same after a visit
+{ const w = make(null, Math.random); w.act('sit', { id: '' }, 'me'); w.rename('me', 'host'); assert.equal(w.act('sit', { id: '' }, 'p1').no, 'seat'); w.act('sit', {}, 'host'); assert(!w.act('sit', { id: '' }, 'p1').no, 'the chair is free again'); w.rest(); assert(!w.act('sit', { id: '' }, 'p2').no, 'and after a visit'); }
+// You lie in bed and the friend who was awake goes home: the night goes by. Not while somebody is still awake
+{ const w = make(null, Math.random); w.w.min = 21 * 60; w.players = 2; assert.equal(w.act('bed', { on: 1 }, 'host').wait, 1); w.tick(1); assert.equal(w.day(), 1); w.act('left', {}, 'p1'); w.players = 1; w.tick(1); assert.equal(w.day(), 2); assert(w.hour() >= 8 && w.hour() < 9); assert.equal(w.beds.size, 0); assert.equal(w.events.filter((e) => e.e === 'morning').length, 1); }
+// On a slow line somebody can pick up a second parcel before the first is in their hands: the first goes back to the door
+{ const w = make(null, Math.random); for (const id of ['a', 'b']) w.w.parcels.push({ id, at: 'porch', n: 0, furn: 'plant', big: 2 }); w.act('grab', { id: 'a' }, 'p1'); w.act('grab', { id: 'b' }, 'p1'); assert.deepEqual(w.w.parcels.map((x) => x.at), ['porch', 'hand']); w.act('grab', { id: 'a' }, 'p2'); assert.deepEqual(w.w.parcels.map((x) => x.by), ['p2', 'p1']); }
+// A place that is no place: the parcel stays in your hands
+{ const w = make(null, Math.random), warn = console.warn; console.warn = () => 0; w.w.parcels.push({ id: 'a', at: 'porch', n: 0, furn: 'plant', big: 2 }); w.act('grab', { id: 'a' }, 'p1'); const was = JSON.stringify(w.w.parcels); for (const z of [undefined, NaN, 'x', {}]) for (const a of [{ x: z, z: 1 }, { x: 1, z }]) assert(w.act('put', { id: 'a', ...a }, 'p1').no); assert.equal(JSON.stringify(w.w.parcels), was); console.warn = warn; assert(!w.act('put', { id: 'a', x: 1, z: 1 }, 'p1').no); assert.equal(w.w.parcels[0].at, 'room'); }
+// The same for the counter of your store: open your room while you stand there, walk away, and nobody serves the customers any more
+{ const w = make(null, Math.random); w.s.up.shopf = 1; w.s.cash = 1000; assert(!w.act('lease').no); w.act('man', { at: 'shop' }, 'me'); w.rename('me', 'host'); assert(w.manned('shop')); w.act('man', {}, 'host'); assert(!w.manned('shop')); w.act('man', { at: 'shop' }, 'host'); w.rest(); assert(!w.manned('shop')); }
+console.log('together ok');

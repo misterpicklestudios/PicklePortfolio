@@ -18,6 +18,8 @@ else app.whenReady().then(() => {
   // The page itself stopped: open it again, with the save of at most ten seconds ago. Three times in five minutes, then it stays closed
   const died = []; w.webContents.on('render-process-gone', (e, d) => { note(`page ${d.reason} ${d.exitCode}`); if (d.reason === 'clean-exit' || w.isDestroyed()) return; const now = Date.now(); while (died.length && now - died[0] > 3e5) died.shift(); if (died.push(now) <= 3) setTimeout(() => !w.isDestroyed() && w.webContents.reload(), 500); else app.quit(); });
   app.on('child-process-gone', (e, d) => { if (d.reason !== 'clean-exit') note(`${d.type} ${d.reason} ${d.exitCode}`); }); w.on('unresponsive', () => note('no answer')); ipcMain.on('trouble', (e, x) => mine(e) && note(String(x).slice(0, 300)));
+  // Is there anything to see of the window? Asked again at everything that may change it. A window behind another one still counts as seen
+  let seen = true; for (const e of ['minimize', 'hide', 'restore', 'show', 'maximize', 'unmaximize', 'focus', 'resize']) w.on(e, () => { const x = w.isVisible() && !w.isMinimized(); if (x !== seen) w.webContents.send('seen', seen = x); });
   w.webContents.on('before-input-event', (e, k) => { if (k.type === 'keyDown' && (k.key === 'F11' || (k.key === 'Enter' && k.alt))) { full(); e.preventDefault(); } });
   w.webContents.setWindowOpenHandler(({ url }) => { if (url.startsWith('https://')) shell.openExternal(url); return { action: 'deny' }; }); w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('riproom://game/')) e.preventDefault(); });
   // New versions: looks when the game starts and every half hour, downloads in the background, and installs when you say so or when you quit

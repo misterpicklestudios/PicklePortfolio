@@ -6,6 +6,8 @@ def check(p,A,until,shot):
     def again(): p.reload(); p.wait_for_function('globalThis.APP&&document.querySelector("#play")',timeout=90000)
     def hurt(x): p.evaluate("x=>{APP.wiped=true;localStorage.setItem('pickle.rip3d',x)}",x); again()
     p.errs.clear(); p.evaluate("()=>{const w=APP.home0;w.s.cash=777;w.s.st.packs=9;w.w.n.order=1;APP.save()}"); again(); assert A(p,KEYS%'copy')>=1; assert not p.locator('#saved').count()
+    # the quick save of every ten seconds writes the same as the whole one, also after a binder changed, and closing the game always makes the whole text
+    same="localStorage.getItem('pickle.rip3d')===JSON.stringify(APP.home0.s)"; assert p.evaluate("()=>{const w=APP.world,s=w.sets.find(s=>w.s.open[s.key]);APP.save(true);w.addPacks(s,3);for(let i=0;i<3;i++)w.act('rip',{k:s.key});for(const x of [...w.w.pile])w.act('file',{k:x[0],id:x[1]});APP.save(true);const a="+same+";w.s.st.packs=9;w.s.packs=[];w.s.cash=777;w.s.c[s.key]={1:[1,0,0,1]};APP.save(true);const b="+same+";w.s.c[s.key][1][0]=5;dispatchEvent(new Event('pagehide'));const c="+same+";delete w.s.c[s.key];w.w.pile=[];w.w.twin=[];APP.save();return [a,b,c,!!APP.light.off]}")==[True]*4
     # damaged: the copy opens, one sentence says so, and the game saves again
     hurt('{"cash":7'); assert int(A(p,'w.s.cash'))==777; assert 'damaged' in p.inner_text('#saved'); shot(p,'s1-damaged'); p.evaluate('APP.save()'); assert A(p,"JSON.parse(localStorage.getItem('pickle.rip3d')).st.packs")==9; assert A(p,KEYS%'bad')==1
     # a wrong save text changes nothing

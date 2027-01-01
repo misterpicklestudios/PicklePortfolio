@@ -1,7 +1,6 @@
 import {
 	AddEquation,
 	Color,
-	CustomBlending,
 	DataTexture,
 	DepthTexture,
 	DepthStencilFormat,
@@ -209,13 +208,7 @@ class GTAOPass extends Pass {
 			transparent: true,
 			depthTest: false,
 			depthWrite: false,
-			blending: CustomBlending,
-			blendSrc: DstColorFactor,
-			blendDst: ZeroFactor,
-			blendEquation: AddEquation,
-			blendSrcAlpha: DstAlphaFactor,
-			blendDstAlpha: ZeroFactor,
-			blendEquationAlpha: AddEquation
+			blending: NoBlending
 		} );
 
 		this._fsQuad = new FullScreenQuad( null );
@@ -502,7 +495,11 @@ class GTAOPass extends Pass {
 		if ( this._renderGBuffer ) {
 
 			this._overrideVisibility();
+			// Rip Room: this picture uses no shadows, and the one before it has just drawn them. Without this, every shadow map is drawn twice per frame
+			const shadows = renderer.shadowMap.autoUpdate;
+			renderer.shadowMap.autoUpdate = false;
 			this._renderOverride( renderer, this.normalMaterial, this.normalRenderTarget, 0x7777ff, 1.0 );
+			renderer.shadowMap.autoUpdate = shadows;
 			this._restoreVisibility();
 
 		}
@@ -570,10 +567,7 @@ class GTAOPass extends Pass {
 
 			case GTAOPass.OUTPUT.Default:
 
-				this.copyMaterial.uniforms.tDiffuse.value = readBuffer.texture;
-				this.copyMaterial.blending = NoBlending;
-				this._renderPass( renderer, this.copyMaterial, this.renderToScreen ? null : writeBuffer );
-
+				this.blendMaterial.uniforms.tScene.value = readBuffer.texture;
 				this.blendMaterial.uniforms.intensity.value = this.blendIntensity;
 				this.blendMaterial.uniforms.tDiffuse.value = this.pdRenderTarget.texture;
 				this._renderPass( renderer, this.blendMaterial, this.renderToScreen ? null : writeBuffer );
