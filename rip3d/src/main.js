@@ -7,8 +7,8 @@ import { GTAOPass } from './ao/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { World, FURN, HOUR, join, onlyClock } from './world.js';
 import { House, WALLS, spineAt, DESK, PCD, RACK, BED, POST, parcelMesh, envelopes, furniture, box, mat } from './house.js';
-import { makeBench, setBench, cardMesh, slabMesh, sealed, release, shine } from './bench.js';
-import { pile, letGo } from './boxes.js';
+import { makeBench, setBench, photosAgain, cardMesh, slabMesh, sealed, release, shine } from './bench.js';
+import { pile, letGo, boxPhotos, boxesAgain } from './boxes.js'; import * as calm from './calm.js';
 import { mapOf } from './shade.js';
 import { alike } from './alike.js';
 import { learn, cardPic, cardPic2, boxPic, packPic, foil, hue, title, logo } from './pics.js';
@@ -51,7 +51,7 @@ const noBacks = (g) => g.traverse((o) => { if (o.userData.front) o.children[1].v
 class App {
   constructor(data) {
     this.data = data; this.version = globalThis.RIP_VERSION || 'dev'; this.opt = { gfx: 2, vol: .8, amb: .6, mouse: 1, fov: 72, spend: true, name: '', ink: 4, hat: 0, ...read(OPT) }; this.look = this.opt; this.update = { state: '' }; this.wasd = 'W A S D'; this.wait = new Map(); this.mode = 'menu'; this.keys = new Set(); this.tw = new Set(); this.files = new Map(); this.hand = null; this.yaw = -2.5; this.pitch = -.05; this.pos = V(1.4, 0, 2.2); this.vel = V(0, 0, 0); this.others = new Map();
-    this.world = this.home0 = this.make(read(SAVE), true); this.world.crowd(1); this.seat = null; this.zip = 0; learn(this.world, data); this.ui = new UI(this); this.net = new Net(this); this.f = f; this.gl(); this.bench = makeBench(innerWidth / innerHeight); setBench(this.bench); this.house = new House(this.scene); this.desk = new Desk(this); this.binder = new Binder(this); this.dynamic(); this.office = new Office(this); this.places = new Places(this); this.robots = new Robots(this); this.input(); this.useOpt(true); this.preload(); this.sync(true); this.preview();
+    this.world = this.home0 = this.make(read(SAVE), true); this.world.crowd(1); this.seat = null; this.zip = 0; learn(this.world, data); this.ui = new UI(this); this.net = new Net(this); this.f = f; this.gl(); this.bench = makeBench(innerWidth / innerHeight); setBench(this.bench); calm.back.f = () => this.netBack(); addEventListener('online', () => calm.free()); this.house = new House(this.scene); this.desk = new Desk(this); this.binder = new Binder(this); this.dynamic(); this.office = new Office(this); this.places = new Places(this); this.robots = new Robots(this); this.input(); this.useOpt(true); this.preload(); this.sync(true); this.preview();
     this.radio = new Radio(this);
   }
   get moment() { return this.bigM ||= new Moment(this); }
@@ -97,7 +97,14 @@ class App {
     if (names !== this.names) { this.names = names; this.labels?.geometry.dispose(); this.labels?.removeFromParent(); const pos = [], uv = [], nor = [], ix = []; sets.forEach((s, i) => { const [x, y, z] = at(i), aw = this.isAway(s.key) || !this.backs.ready.has(s.key) ? 0 : 1, a = .0275 * aw, b = .1365 * aw, zz = z + .1155, [u0, v0, u1, v1] = this.backs.uv(s.key), k = i * 4; pos.push(x - a, y - b, zz, x + a, y - b, zz, x + a, y + b, zz, x - a, y + b, zz); uv.push(u0, v0, u1, v0, u1, v1, u0, v1); for (let q = 0; q < 4; q++) nor.push(0, 0, 1); ix.push(k, k + 1, k + 2, k, k + 2, k + 3); }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(ix); this.labels = new THREE.Mesh(g, this.backs.m); this.labels.receiveShadow = true; this.labels.onBeforeRender = () => { this.backs.seen = true; }; this.house.g.add(this.labels); }
   }
   // Logos come in one by one; the spines are painted again when a few are there
-  loadLogo(s) { const u = logo(s), o = { im: null }; this.logos.set(s.key, o); if (!u) return; const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => { if (!i.width || i.width < 8) return; o.im = i; clearTimeout(this.lgT); this.lgT = setTimeout(() => { this.spineSig = ''; this.dirty = true; }, 500); }; i.src = u; }
+  loadLogo(s) { const u = logo(s), o = { im: null, u }; this.logos.set(s.key, o); return !u || calm.held(u) ? Promise.resolve(false) : calm.load(u, false, true).then((i) => { if (i.width >= 8) { o.im = i; clearTimeout(this.lgT); this.lgT = setTimeout(() => { this.spineSig = ''; this.dirty = true; }, 500); } return true; }, () => false); }
+  // What is in the room without its photo asks again: cards, logos on the binders, and then the rack. When it may, and a few at a time: see calm.js
+  async netBack() {
+    if (this.asking) { this.askMore = true; return; } this.asking = true; try {
+      const l = [...boxPhotos(this.bench), ...photosAgain()]; for (const [k, o] of this.logos) if (!o.im && o.u && !calm.held(o.u)) l.push(() => this.loadLogo(this.world.byKey.get(k))); if (l.length && !await calm.few(l)) return;
+      const keys = boxesAgain(); if (!keys.size) return; for (const o of this.furn.values()) o.items.forEach((g, i) => { if (g?.children.some((c) => keys.has(c.userData.prod))) o.sig[i] = ''; }); this.places.again(keys); this.stockSig = null; this.dirty = true;
+    } finally { this.asking = false; if (this.askMore) { this.askMore = false; this.netBack(); } }
+  }
   // Off the shelf: in your hands, open in front of you, or on a stand
   isAway(k) { return this.outKey === k || this.world.w.furn.some((f) => f.s?.some((x) => x?.t === 'book' && x.k === k)); }
   // The binder slides out of its row, or back in
@@ -151,7 +158,7 @@ class App {
   // The host has a binder open and a friend does something with that set: the pages follow, as they do for the friend
   friendDid(d, p) { const k = this.mode === 'binder' && this.binder.set?.key; if (k && d && (d['c.' + k] || p?.k === k)) this.changed(d); }
   // Behind the counter or a stand somebody sells what is yours, so that is spending too. Walking away from it is always fine
-  mayGuest(a, p) { return this.opt.spend || a === 'enter' && !!this.world.w.sh?.paid /* the ticket is for the whole room: nothing more to pay */ || !(a === 'man' && p?.at) && !['answer', 'order', 'furn', 'up', 'sell', 'unlist', 'bulk', 'single', 'grade', 'place', 'store', 'paint', 'deal', 'oget', 'oskip', 'odrop', 'ohand', 'hire', 'fire', 'job', 'raise', 'skeep', 'sauto', 'drop', 'list', 'enter', 'dbuy', 'stand', 'lease', 'goods', 'goback', 'stset', 'shmove', 'shbring', 'shset', 'shfill', 'shclear', 'arrange', 'shkeep', 'shprice', 'shorder', 'bbuy'].includes(a); }
+  mayGuest(a, p) { return this.opt.spend || a === 'enter' && !!this.world.w.sh?.paid /* the ticket is for the whole room: nothing more to pay */ || !(a === 'man' && p?.at) && !['answer', 'order', 'furn', 'up', 'sell', 'unlist', 'bulk', 'single', 'grade', 'place', 'store', 'paint', 'deal', 'oget', 'oskip', 'odrop', 'ohand', 'hire', 'fire', 'job', 'raise', 'sbud', 'sauto', 'drop', 'list', 'enter', 'dbuy', 'stand', 'lease', 'goods', 'goback', 'stset', 'shmove', 'shbring', 'shset', 'shfill', 'shclear', 'arrange', 'shkeep', 'shprice', 'shorder', 'bbuy'].includes(a); }
   // Not under a button somebody is pressing: then that click would be lost
   again() { clearTimeout(this.rt); this.rt = setTimeout(() => this.ui.fresh(() => !document.activeElement?.matches('#win input,#win select') && this.ui.redraw?.()), 150); }
   changed(d) { if (d && onlyClock(d)) return; this.dirty = true; if (d && (d.s || Object.keys(d).some((k) => k.startsWith('c.') || k === 'w.pile')) && this.mode === 'binder') clearTimeout(this.bt), this.bt = setTimeout(() => this.binder.refresh(), 250); if (this.mode === 'desk' && !$('win').hidden || (this.mode === 'pc' && d) || (this.mode === 'net' && !d)) this.again(); if (!d && !$('win').hidden && $('win').classList.contains('net')) this.ui.fresh(() => $('win').classList.contains('net') && !$('win').hidden && this.ui.net(), 'net'); }

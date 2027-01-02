@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         assert p.evaluate("([k])=>APP.ui.cart.get(k)||0",most)<=most[1]
     p.evaluate("APP.walk()")
     # the workroom
-    p.evaluate("APP.world.w.min=1440+9.2*60"); until(p,"a.office.crew.size>=3",60000); p.wait_for_timeout(500 if 'short' in sys.argv else 9000); stand(p,-13.4,-1,PI/2,-.12); shot(p,'t5-workroom',2500); stand(p,-20.5,-1.4,.5,-.25); shot(p,'t6-desks',1500); until(p,f'w.left()<{n}',120000)
+    p.evaluate("APP.world.w.min=1440+9.2*60"); until(p,"a.office.crew.size>=3",60000); p.wait_for_timeout(500 if 'short' in sys.argv else 9000); stand(p,-13.4,-1,PI/2,-.12); shot(p,'t5-workroom',2500); stand(p,-20.5,-1.4,.5,-.25); shot(p,'t6-desks',1500); until(p,'w.w.staff.some(c=>c.t>0)',120000); assert A(p,'w.left()')==n,'your own pile stays yours'
     p.evaluate("APP.pos.set(-18.9,0,-3);APP.yaw=0;APP.pitch=-.3"); until(p,"a.now?.h",20000); p.evaluate("APP.use('e')"); p.wait_for_selector('#win.crewp'); shot(p,'t7-crew-in-place',1200); p.evaluate("APP.walk()")
     # to the show
     stand(p,3.6,6.6,-.55+PI,-.02); shot(p,'t8-sign',1500); p.evaluate("APP.world.w.min=1440+10.1*60"); until(p,'w.showOn()'); p.keyboard.press('m'); p.wait_for_selector('#go-show:not(:disabled)'); assert p.evaluate("()=>{const u=APP.ui,b=document.querySelector('#go-show'),x=b.textContent;APP.world.w.min+=7;u.redraw();return b.isConnected&&b.textContent!==x}"),'another minute: other words on the same button'; shot(p,'t9-where',800); p.click('#go-show'); until(p,"a.places.at==='show'&&a.mode==='walk'"); assert A(p,'w.w.sh.paid')==1

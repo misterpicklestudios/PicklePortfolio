@@ -43,7 +43,7 @@ export class Places {
   async bit(work, all) { let t = performance.now(); for (;;) { const r = work.next(); if (r.done) return r.value; if (!all && performance.now() - t > 6) { await breath(); t = performance.now(); } } }
   // The people and the things for sale, before you see them
   *fill(to) { if (to === 'show') yield* this.people(); do { this.goods(); yield; } while (this.more && this.at === to); }
-  leave() { const Z = this.zones[this.at]; if (Z) Z.g.visible = false; if (this.off) for (const c of this.off) c.visible = true; this.off = null; if (this.mine) { this.mine = this.barred = false; this.app.act('man', {}); } for (const g of this.folk) g.removeFromParent(); this.folk = []; for (const o of this.cust.values()) this.drop(o); this.cust.clear(); for (const g of this.crew.values()) this.bye(g); this.crew.clear(); for (const o of this.items.values()) this.clear(o); this.items.clear(); if (Z) this.together(Z); this.at = ''; }
+  leave() { const Z = this.zones[this.at]; if (Z) Z.g.visible = false; if (this.off) for (const c of this.off) c.visible = true; this.off = null; if (this.mine) { this.mine = this.barred = false; this.app.act('man', {}); } for (const g of this.folk) g.removeFromParent(); this.folk = []; for (const o of this.cust.values()) this.drop(o); this.cust.clear(); for (const g of this.crew.values()) this.bye(g); this.crew.clear(); for (const o of this.items.values()) this.clear(o); this.items.clear(); this.noPrices(); if (Z) this.together(Z); this.at = ''; }
   // Another room: nothing of the old one may stay
   reset() { this.rooms++; this.leave(); for (const Z of Object.values(this.zones)) this.wipe(Z); this.zones = {}; }
   // A hall or store that does not come back: off the graphics card too. What the house uses as well (keep) stays
@@ -89,7 +89,7 @@ export class Places {
   }
   // The same price is painted once. A price card that is taken away is kept for the next visit, up to KEEP of them
   tag(o, price, x) {
-    this.untag(o); const s = typeof price === 'string' ? price : this.app.usd(price).replace(/\.00$/, ''), hot = x.fl, k = (hot ? '!' : '') + s, T = this.tags; let e = T.get(k); if (!e) { const m = text(160, 72, (c) => { c.fillStyle = hot ? '#ffd34a' : '#fffdf2'; c.beginPath(); c.roundRect(2, 2, 156, 68, 12); c.fill(); c.fillStyle = hot ? '#a81f12' : '#16321c'; c.textAlign = 'center'; fit(c, s, 146, 50, '800 #px Figtree,sans-serif'); c.fillText(s, 80, 54); }, 2); m.userData.keep = true; e = { m, n: 0 }; } T.delete(k); T.set(k, e); e.n++;
+    this.untag(o); const s = typeof price === 'string' ? price : this.app.usd(price).replace(/\.00$/, ''), hot = x.fl, k = (hot ? '!' : '') + s, T = this.tags; if (o.Z && o.Z === this.zones.shop) { o.txt = s; this.tagD = true; return; } /* in the store they are one drawing, see prices() */ let e = T.get(k); if (!e) { const m = text(160, 72, (c) => { c.fillStyle = hot ? '#ffd34a' : '#fffdf2'; c.beginPath(); c.roundRect(2, 2, 156, 68, 12); c.fill(); c.fillStyle = hot ? '#a81f12' : '#16321c'; c.textAlign = 'center'; fit(c, s, 146, 50, '800 #px Figtree,sans-serif'); c.fillText(s, 80, 54); }, 2); m.userData.keep = true; e = { m, n: 0 }; } T.delete(k); T.set(k, e); e.n++;
     for (const [q, y] of T) { if (T.size <= KEEP) break; if (y.n < 1) { y.m.map.dispose(); y.m.dispose(); T.delete(q); } } const p = o.p = new THREE.Mesh(TAG, e.m); p.userData.keep = true; o.e = e; p.position.set(0, .05, .13); p.rotation.x = -.35; o.g.add(p);
   }
   untag(o) { if (!o.p) return; o.e.n--; o.p.removeFromParent(); o.p = o.e = null; }
@@ -97,14 +97,16 @@ export class Places {
     const { app, w } = this, ok = () => this.items.get(o.key) === o || !o.dead; if (x.ty === 's') { const p = w.prod.get(x.key); if (p) return sealed(p, boxPic, app.data.faces[p.id]).then((b) => { if (!ok()) return; const z = o.Z === this.zones.shop ? Math.max(1, Math.min(1.35, k)) * 1.25 : 1, s = Math.min(.0135 * z, .27 * k / b.W, .3 * Math.min(1.3, z) / b.H, .2 / b.D); const q = pile(x.key, b, many, .4); q.scale.setScalar(s); q.position.z = many > 1 ? .012 : -.03; o.g.add(q); o.m = q; }).catch(() => 0); return; }
     const q = x.ty === 'g' && x.x ? x.x : x, s = w.byKey.get(q.k); if (!s) return; return app.file(s.id).then(() => { if (!ok()) return; const c = w.card(q.k, q.id); if (!c) return; const fo = foil(c.c.k, c.r, Core.RARE), m = x.ty === 'g' ? slabMesh(cardPic(s, c.c), cardPic2(s, c.c), c.c.n, q.g, fo) : cardMesh(cardPic(s, c.c), cardPic2(s, c.c), c.c.n, fo, !fo), hh = x.ty === 'g' ? 13.4 : 8.8, sc = (x.ty === 'g' ? .0195 : .0245) * (o.Z === this.zones.shop ? 1.2 : Math.min(1, k + .1)); m.scale.setScalar(sc); m.position.set(0, hh * sc / 2 + .015, -.01); m.rotation.x = -.2; if (o.flat) m.traverse((q) => { if (q.userData.front) q.children[1].visible = false; }); o.g.add(m); o.m = m; this.mix = true; });
   }
-  clear(o) { o.dead = 1; if (o.hit) this.unhit(o.Z, o.hit); this.untag(o); release(o.g); o.g.removeFromParent(); }
+  // These products have their photo now: made again
+  again(keys) { for (const [k, o] of this.items) if (o.g.children.some((c) => keys.has(c.userData.prod))) { this.clear(o); this.items.delete(k); this.mix = true; } }
+  clear(o) { o.dead = 1; if (o.txt) this.tagD = true; if (o.hit) this.unhit(o.Z, o.hit); this.untag(o); release(o.g); o.g.removeFromParent(); }
   // What lies on a table, only when you are close enough to see it
   goods() {
     const { app, w } = this, Z = this.zones[this.at], P = app.pos; this.run = (this.run || 0) + 1; this.until = performance.now() + 5; this.made = this.more = false; if (!Z) return; if (this.at === 'show') {
       const S = w.w.sh; if (!S || S.over) return; Z.tables.forEach((o, t) => { const T = S.tables[t]; if (!T) return; const d = Math.hypot(o.g.position.x - P.x, o.g.position.z - P.z), hot = T.it.find((x) => x.fl); this.sign(o, DEALERS[T.n], this.ad(T, t, hot), hot); o.hot = !!hot; if (d > 11) return; T.it.forEach((x) => { const n = this.place1(o, x, T.it); this.show1('t' + t + x.i, x, [o.g.position.x + (n % 4 - 1.5) * .52, n > 3 ? .88 : .77, o.g.position.z + (n > 3 ? -.2 : .2), 0], x.p, Z, { kind: 'deal', t, i: x.i }, 1.4); }); });
       const st = S.st, T = app.t.sh; this.sign(Z.stand, st ? 'MISTER PICKLE' : T.free, st ? [T.signs[0], T.signs[1], T.signs[2]][st.pr] : w.lv('stand') ? f(T.rentS, { x: app.usd(SHOWS[S.tier].stand) }) : T.rentU, 0); if (st) st.it.slice(0, 16).forEach((x) => { const n = this.place1(Z.stand, x, st.it, 16); this.show1('m' + x.i, x, [Z.stand.x + (n % 8 - 3.5) * .39, n > 7 ? .88 : .77, Z.stand.z + (n > 7 ? -.2 : .2), 0], w.stval(x) * FAIR[st.pr], Z, null, 1); });
     } else this.storeGoods(Z);
-    for (const [k, o] of this.items) { o.key = k; if (o.seen !== this.run) { this.clear(o); this.items.delete(k); this.mix = true; } } if (this.mix) this.together(Z);
+    for (const [k, o] of this.items) { o.key = k; if (o.seen !== this.run) { this.clear(o); this.items.delete(k); this.mix = true; } } if (this.mix) this.together(Z); if (this.tagD && !this.more) this.prices(Z);
   }
   // The edges and backs of all cards for sale are one drawing, made again when something came or went
   together(Z) { this.mix = false; const o = Z.for ||= { g: Z.g }; o.items = [...this.items.values()].map((x) => x.g); alike(o); }

@@ -1,7 +1,7 @@
 // Everything that is made of cardboard, foil and paper. Packs and boxes come from Rip Room's own stage; measures here are centimetres
 import * as THREE from 'three';
 import { Stage } from './stage.js';
-import { slowly } from './cut.js';
+import { slowly } from './cut.js'; import { held } from './calm.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI; export const CW = 6.3, CH = 8.8;
 export function makeBench(aspect = 1.78) {
   const b = Object.create(Stage.prototype); Object.assign(b, { still: false, arts: new Map(), images: new Map(), tw: new Set(), tick: [], hot: [], ptr: { x: 0, y: 0, sx: 0, sy: 0 }, boost: 1, ahead: 0, speed: 1, t: 0, narrow: false, cam: { aspect }, q: 0, dirty: 0 });
@@ -16,9 +16,11 @@ export function makeBench(aspect = 1.78) {
 const T = new Map(), MOST = 120; /* so many cards that nobody shows any more stay, the last ones seen: 1 to 4 MB each, and as much again in the memory of the computer */ let bench = null; export const setBench = (b) => { bench = b; };
 const grey = (() => { const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.fillStyle = '#d9d6cb'; g.fillRect(0, 0, 4, 4); return c; });
 export function useTex(url, alt, text) {
-  let e = T.get(url || 'x' + text); if (!e) { const t = new THREE.CanvasTexture(url ? grey() : named(text)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; e = { t, n: 0 }; T.set(url || 'x' + text, e); t.userData.keep = true; if (url) e.ready = bench.image(url, alt || undefined).catch(() => named(text)).then((i) => (i.decode ? i.decode().then(() => i, () => i) : i)).then((i) => { t.dispose(); t.image = i.naturalWidth || i.width ? toCanvas(i) : named(text); t.needsUpdate = true; }); }
+  let e = T.get(url || 'x' + text); if (!e) { const t = new THREE.CanvasTexture(url ? grey() : named(text)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; e = { t, n: 0 }; T.set(url || 'x' + text, e); t.userData.keep = true; if (url) { e.url = url; e.load = () => { e.bad = false; return e.ready = bench.image(url, alt || undefined).catch(() => { e.bad = true; return named(text); }).then((i) => (i.decode ? i.decode().then(() => i, () => i) : i)).then((i) => { t.dispose(); t.image = i.naturalWidth || i.width ? toCanvas(i) : named(text); t.needsUpdate = true; return !e.bad; }); }; e.load(); } } else if (e.bad && !held(url)) e.load();
   e.n++; e.at = performance.now(); return e.t;
 }
+// What had to do without its photo and may ask for it again: see calm.js. Cards that nobody shows do not ask
+export const photosAgain = () => [...T.values()].filter((e) => e.bad && e.n > 0 && !held(e.url)).map((e) => e.load);
 export const texReady = (url) => T.get(url)?.ready || Promise.resolve();
 export function freeTex(t) { for (const [k, e] of T) if (e.t === t) { e.n--; e.at = performance.now(); const l = [...T].filter(([, x]) => x.n <= 0); if (l.length > MOST) for (const [q, x] of l.sort((a, b) => a[1].at - b[1].at).slice(0, l.length - MOST + 30)) if (e.at - x.at > 4000) { x.t.dispose(); T.delete(q); } return void k; } }
 const toCanvas = (i) => { const w = i.naturalWidth || i.width, h = i.naturalHeight || i.height, k = Math.min(1, 733 / w), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c; };
@@ -44,4 +46,4 @@ export function slabMesh(url, alt, name, grade, foil) {
 }
 export const release = (o) => { o.traverse((x) => { if (x.userData.free) { x.userData.free(); x.userData.free = null; } }); o.removeFromParent(); };
 // Sealed products as solid things, made once per product and kept while somebody can see them: letGo() in boxes.js throws away the rest
-export const built = new Map(); export async function sealed(p, pic, face) { let e = built.get(p.key); if (!e) built.set(p.key, e = { b: null, wait: null }); e.at = performance.now(); e.wait ||= (async () => { const im = await bench.image(pic(p, 'in_1000x1000'), pic(p)).catch(() => null), b = await bench.slow(() => bench.build({ kind: p.kind, name: p.name, n: p.n, set: p.set.name, pic: pic(p, '400w'), face }, im)); if (b.wrap) { const sk = bench.skin(b); Object.assign(sk.m, { opacity: .035, envMapIntensity: .9, clearcoat: .5, side: THREE.FrontSide }); b.g.add(sk.o); } b.g.userData = {}; /* a copy would write its flap out as text, pictures and all */ e.b = b; e.at = performance.now(); return b; })(); const b = await e.wait, g = b.g.clone(); g.userData.prod = p.key; return { g, W: b.W, H: b.H, D: b.D }; }
+export const built = new Map(); export async function sealed(p, pic, face) { let e = built.get(p.key); if (!e) built.set(p.key, e = { b: null, wait: null }); e.at = performance.now(); e.wait ||= (async () => { const im = await bench.image(pic(p, 'in_1000x1000'), pic(p)).catch(() => null), b = await bench.slow(() => bench.build({ kind: p.kind, name: p.name, n: p.n, set: p.set.name, pic: pic(p, '400w'), face }, im)); if (b.wrap) { const sk = bench.skin(b); Object.assign(sk.m, { opacity: .035, envMapIntensity: .9, clearcoat: .5, side: THREE.FrontSide }); b.g.add(sk.o); } b.g.userData = {}; /* a copy would write its flap out as text, pictures and all */ e.b = b; e.plain = !im && pic(p, 'in_1000x1000'); /* without its photo: see boxesAgain() */ e.at = performance.now(); return b; })().catch((x) => { built.delete(p.key); throw x; }); const b = await e.wait, g = b.g.clone(); g.userData.prod = p.key; return { g, W: b.W, H: b.H, D: b.D }; }

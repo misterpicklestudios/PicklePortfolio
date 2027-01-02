@@ -78,7 +78,7 @@ export class Net {
 // And what the other way round undoes may be done again after it
 // What costs money: whoever heard that there was no answer yet, hears it when it went through after all, or did not. Doing it again just then is 'done': they know it already
 const TELL = new Set('order furn up drop grade hire raise bbuy enter stand lease dbuy answer'.split(' '));
-const SETS = new Set('aim list radio page paint job skeep sauto stset shset shkeep shprice shorder sit man bed enter'.split(' ')), UNDO = { show: ['unshow'], unshow: ['show', 'fill'], fill: ['unshow'], store: ['place'], goods: ['goback'], goback: ['goods'], unlist: ['sell'], grab: ['put'], boff: ['bask'] };
+const SETS = new Set('aim list radio page paint job sbud sauto stset shset shkeep shprice shorder sit man bed enter'.split(' ')), UNDO = { show: ['unshow'], unshow: ['show', 'fill'], fill: ['unshow'], store: ['place'], goods: ['goback'], goback: ['goods'], unlist: ['sell'], grab: ['put'], boff: ['bask'] };
 // Somebody whose computer or wifi just stops never says goodbye. PeerJS may then hear no more than "disconnected"; that the line really failed is told here, after some twenty seconds. A line through our own server has none of this, and says it by closing
 const fell = (c, f) => { const l = c.peerConnection; l?.addEventListener('connectionstatechange', () => l.connectionState === 'failed' && f()); };
 // The code in what somebody typed or pasted: also "code: abc 234"

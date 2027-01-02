@@ -6,7 +6,7 @@ import { WALLS } from './house.js';
 import { INK, HATS } from './avatar.js';
 import Tree from './rules/tree.js';
 import Core from './rules/core.js';
-import { sfx } from './sound.js';
+import { sfx } from './sound.js'; import { held, failed, came } from './calm.js';
 const { RARE, COND } = Core, $ = (id) => document.getElementById(id), NUM = {}, PRESS = ':is(#win, #bookbar, #booktop) :active';
 // The line is slow or gone: then it is not that it did not work
 const line = (t, r) => ['slow', 'net'].includes(r.no) && t.net.err[r.no];
@@ -17,7 +17,7 @@ export class UI {
   constructor(app) { this.app = app; this.cart = new Map(); this.cartC = new Map(); this.view = 'prod'; this.csort = 'new'; this.cq = ''; this.tab = 'shop'; this.q = ''; this.lng = ''; this.fast = false; this.shop = null; this.far = new Set(); this.rq = new Map(); this.rest = new Set(); for (const x of ['scroll', 'toggle']) $('win').addEventListener(x, () => this.near(), true); addEventListener('resize', () => this.near()); }
   get t() { return TEXT[this.app.lang]; } get li() { return 0; } get w() { return this.app.world; }
   num(x, d = 0) { return (NUM[this.li + '.' + d] ||= new Intl.NumberFormat(this.li ? 'nl-BE' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d })).format(x); } usd(x) { return '$' + (x >= 1e4 ? this.num(Math.floor(x)) : this.num(x, x >= 1000 && x === Math.round(x) ? 0 : 2)); } pct(x) { return this.num(x * 100, x < .01 ? 2 : x < .1 ? 1 : 0) + '%'; }
-  img(src, alt, cls, second) { return !src ? h('span', { class: 'nopic ' + (cls || '') }, alt) : src.startsWith('plain:') ? h('span', { class: 'nopic ' + (cls || '') }, JSON.parse(src.slice(6)).own || JSON.parse(src.slice(6)).name) : h('img', { crossorigin: 'anonymous', src, alt, class: cls, loading: 'lazy', draggable: 'false', onerror: (e) => { const i = e.currentTarget; if (second && i.src !== second) i.src = second; else i.replaceWith(h('span', { class: 'nopic ' + (cls || '') }, alt)); } }); }
+  img(src, alt, cls, second) { if (src && held(src)) { src = second && !held(second) ? second : ''; second = null; } return !src ? h('span', { class: 'nopic ' + (cls || '') }, alt) : src.startsWith('plain:') ? h('span', { class: 'nopic ' + (cls || '') }, JSON.parse(src.slice(6)).own || JSON.parse(src.slice(6)).name) : h('img', { crossorigin: 'anonymous', src, alt, class: cls, loading: 'lazy', draggable: 'false', onload: (e) => came(e.currentTarget.src), onerror: (e) => { const i = e.currentTarget; failed(i.src); if (second && i.src !== second && !held(second)) i.src = second; else i.replaceWith(h('span', { class: 'nopic ' + (cls || '') }, alt)); } }); }
   cardImg(k, id, size = '200w', cls = 'ci') { const x = this.w.card(k, id); if (!x) { const s = this.w.byKey.get(k); if (s) this.app.file(s.id).then(() => this.w.files.has(s.id) && this.later()); /* its name comes then */ const n = parseInt(id, 10); return this.img(n < 9e6 ? shot(n, size) : '', '', cls); } return this.img(cardPic(x.set, x.c, size), x.c.n, cls, cardPic2(x.set, x.c, size)); }
   name(k, id) { const x = this.w.card(k, id); return x ? x.c.n + (x.r ? ` (${this.t.reverse})` : x.c.mark ? ` (${x.c.mark})` : '') : '…'; }
   // The three levels of a set as short text, and as three small bars

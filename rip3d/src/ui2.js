@@ -4,12 +4,12 @@ import { TITLES, WHO, titleAt, nextTitle } from './orders.js';
 import { BOT } from './bots.js';
 import { logo, title } from './pics.js';
 import Tree from './rules/tree.js';
-import { sfx } from './sound.js';
+import { sfx } from './sound.js'; import { held, failed } from './calm.js';
 import './lost.js';
 const NS = 'http://www.w3.org/2000/svg';
 Object.assign(UI.prototype, {
   // The logo of a set, or nothing when there is none
-  logo(s, cls = 'slogo') { const u = logo(s); return u ? h('img', { crossorigin: 'anonymous', src: u, alt: '', class: cls, draggable: 'false', onerror: (e) => e.currentTarget.remove() }) : ''; },
+  logo(s, cls = 'slogo') { const u = logo(s); return u && !held(u) ? h('img', { crossorigin: 'anonymous', src: u, alt: '', class: cls, draggable: 'false', onerror: (e) => { failed(u); e.currentTarget.remove(); } }) : ''; },
   what(key) { const p = this.w.prod.get(key); return !p ? '' : p.name.includes(p.set.name) ? p.name : `${title(p.set)}, ${p.name}`; },
   botState(b) { const T = this.t.bot; return b.off ? T.off : b.go ? T.busy : T.free; },
 

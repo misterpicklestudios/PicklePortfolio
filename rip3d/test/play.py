@@ -78,7 +78,8 @@ if __name__=='__main__':
         for _ in range(20):
             if A(p,'a.binder.spread')>=1: break
             p.keyboard.press('ArrowRight'); p.wait_for_timeout(2500)
-        p.wait_for_timeout(1500); p.keyboard.press('Escape'); until(p,"a.mode==='walk'&&w.w.furn.at(-1).s[0].p===1"); assert A(p,'a.isAway(w.w.furn.at(-1).s[0].k)'); assert not p.errs,p.errs
+        # on a slow computer the page turns after we looked, and a second press turned one more: what counts is that the stand shows the page where we stopped
+        p.wait_for_timeout(1500); until(p,'!a.binder.busy'); n=A(p,'a.binder.spread'); assert n>=1,n; p.keyboard.press('Escape'); until(p,f"a.mode==='walk'&&w.w.furn.at(-1).s[0].p==={n}"); assert A(p,'a.isAway(w.w.furn.at(-1).s[0].k)'); assert not p.errs,p.errs
         # a big collection: the list fills in by itself, and the game goes on
         p.evaluate("(()=>{const w=APP.world;for(const s of w.sets.slice(0,150))w.s.open[s.key]=1;w.dirty=true;APP.ui.tab='coll';APP.ui.csort='near';APP.pc()})()"); until(p,"document.querySelectorAll('.cset').length>=150&&!a.ui.rn&&!a.ui.rest.size&&w.sets.every(s=>!w.s.open[s.key]||w.counts(s))&&document.querySelectorAll('.cset .bar').length>=30",90000); shot(p,'32-big',1500); p.evaluate("APP.ui.csort='new';APP.walk()"); until(p,"a.mode==='walk'")
         print('fps', p.evaluate('new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t>3000?r((n/3).toFixed(1)):requestAnimationFrame(f)};f()})')); q=A(p,'[Object.keys(w.w.qd).length,w.s.cash,w.quest().id]'); print(q); assert q[0]>=6; b.close(); print('played')

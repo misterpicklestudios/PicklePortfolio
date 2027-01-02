@@ -1,28 +1,28 @@
 {
  "now": {
   "on": "rip",
-  "en": "Rip Room 3D: nothing lost, and many repairs",
-  "nl": "Rip Room 3D: niets kwijt, en veel herstellingen",
-  "updated": "2027-01-02T02:17:23+01:00",
+  "en": "Rip Room 3D: employees buy their own packs",
+  "nl": "Rip Room 3D: personeel koopt zelf pakjes",
+  "updated": "2027-01-02T04:02:21+01:00",
   "steps": [
    {
-    "en": "Saved when you close",
-    "nl": "Bewaard als je sluit",
+    "en": "Employees buy what they open",
+    "nl": "Personeel koopt wat het opent",
     "done": true
    },
    {
-    "en": "A bad line never pays twice",
-    "nl": "Een slechte verbinding betaalt nooit dubbel",
+    "en": "Sales figures for your store",
+    "nl": "Verkoopcijfers voor je winkel",
     "done": true
    },
    {
-    "en": "Less memory of the graphics card",
-    "nl": "Minder geheugen van de grafische kaart",
+    "en": "A lighter store",
+    "nl": "Een lichtere winkel",
     "done": true
    },
    {
-    "en": "Goals that lead on, and many repairs",
-    "nl": "Doelen die doorlopen, en veel herstellingen",
+    "en": "Photos on a bad line",
+    "nl": "Foto's op een slechte verbinding",
     "done": true
    }
   ]

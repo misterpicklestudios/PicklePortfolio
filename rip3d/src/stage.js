@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { sfx } from './sound.js';
-import { all, cut, flat } from './cut.js';
+import { all, cut, flat } from './cut.js'; import { held, load, hurry } from './calm.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a);
 const ease = (t) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, out = (t) => 1 - (1 - t) ** 3, back = (t) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
 const CW = 6.3, CH = 8.8, GLOW = ['#ffffff', '#ffffff', '#cfe9ff', '#7fc4ff', '#b48cff', '#ff8ad0', '#ffc24a', '#ff9a3c', '#fff0a0'];
@@ -61,8 +61,9 @@ export class Stage {
     if (!box) { g.fillStyle = 'rgba(255,255,255,.4)'; for (const y of [0, H - 58]) for (let x = 0; x < W; x += 9) g.fillRect(x, y, 4, 58); } g.fillStyle = 'rgba(8,16,10,.72)'; g.fillRect(0, H * .735, W, H * .15); const logo = d.logo ? await this.image(d.logo).catch(() => null) : null, ok = logo && `${logo.naturalWidth}x${logo.naturalHeight}` !== '273x140' && logo.naturalWidth / logo.naturalHeight > 1; if (ok) { const k = Math.min(W * .86 / logo.naturalWidth, H * .34 / logo.naturalHeight); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 24; g.drawImage(logo, W / 2 - logo.naturalWidth * k / 2, H * .42 - logo.naturalHeight * k / 2, logo.naturalWidth * k, logo.naturalHeight * k); g.shadowBlur = 0; }
     g.textAlign = 'center'; g.fillStyle = '#fff'; const fit = (t, y, size, w = W * .9) => { let z = size; do g.font = `800 ${z}px Figtree,"Hiragino Sans","Noto Sans CJK SC","Noto Sans KR",sans-serif`; while (g.measureText(t).width > w && (z -= 2) > 14); g.fillText(t, W / 2, y); }; if (!ok) fit(d.own || d.name, H * .44, box ? 92 : 78); fit(d.name, H * .8, 46); fit(d.sub, H * .85, 30); return c;
   }
-  image(url, alt) {
-    if (url.startsWith('plain:')) { if (!this.images.has(url)) this.images.set(url, this.plain(JSON.parse(url.slice(6)))); return this.images.get(url); } if (!this.images.has(url)) { const p = new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => { (i.decode?.() || Promise.resolve()).catch(() => {}).then(() => ok(i)); }; i.onerror = () => no(new Error('image ' + url)); i.src = url; }); p.catch(() => this.images.delete(url)); this.images.set(url, p); if (this.images.size > 260) this.images.delete(this.images.keys().next().value); } const p = this.images.get(url); return alt ? p.catch(() => this.image(alt)) : p; }
+  // first: see load() in calm.js
+  image(url, alt, first) {
+    if (url.startsWith('plain:')) { if (!this.images.has(url)) this.images.set(url, this.plain(JSON.parse(url.slice(6)))); return this.images.get(url); } if (!this.images.has(url)) { const p = held(url) ? Promise.reject(new Error('image ' + url)) : load(url, first).then((i) => (i.decode?.() || Promise.resolve()).then(() => i, () => i)); p.catch(() => this.images.delete(url)); this.images.set(url, p); if (this.images.size > 260) this.images.delete(this.images.keys().next().value); } const q = this.images.get(url), p = first ? hurry(url, q) : q; return alt ? p.catch(() => this.image(alt, null, first)) : p; }
   fit(i, w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(i, 0, 0, w, h); return c; }
 
   // ---- photos into faces
@@ -102,7 +103,7 @@ export class Stage {
   paper(c, o = {}) { return new THREE.MeshPhysicalMaterial({ map: c ? this.tex(c) : null, roughness: .38, clearcoat: .35, clearcoatRoughness: .3, envMapIntensity: .6, ...o }); }
   // Gives { g, size, open(): what the lid does, wrap: is there shrink wrap }
   build(d, img) {
-    if (d.kind === 'case' || d.kind === 'display') return this.carton(d); const g = new THREE.Group(), px = img && this.pixels(img), f = d.face || (d.pic?.startsWith('plain:') && d.kind === 'box' ? ['f', img.width / img.height, 0, .5, 1, 0, 1, 0, 0, 0, 1, 1, 1] : null); let W, H, D, open = async () => {}, spout = 0, shell = null;
+    if (d.kind === 'case' || d.kind === 'display') return this.carton(d); img ||= this.blank('#3f7a20'); /* no photo: a plain green box, that opens like any other */ const g = new THREE.Group(), px = this.pixels(img), f = d.face || (d.pic?.startsWith('plain:') && d.kind === 'box' ? ['f', img.width / img.height, 0, .5, 1, 0, 1, 0, 0, 0, 1, 1, 1] : null); let W, H, D, open = async () => {}, spout = 0, shell = null;
     if (f && (f[0] === 't' || f[0] === 'a')) {
       // A Japanese box: a low tray with the packs in it and a header that folds up. Seen from the front ("t") or from the corner ("a")
       let lip, tray, head, side, HH; D = 12.8; const HWk = 1; if (f[0] === 't') { const [, asp, hl, hr, y0, hd, pl, pr, pk, bl, br, y1] = f; W = asp < .55 ? 7.6 : 14.4; H = Math.max(3.4, (y1 - pk) * W / ((pr - pl) * asp) * 1.12); HH = (hd - y0) * W / ((hr - hl) * asp); lip = this.flat(px, [pl, pk, pr, pk, br, y1, bl, y1], 640, Math.round(640 * H / W)); tray = this.flat(px, [hl, hd, hr, hd, pr, pk, pl, pk], 512, Math.round(512 * D / W)); head = this.cut(px, [hl - .004, y0, hr + .004, hd]); side = this.shade(lip, [0, 0, .12, 1], .9); }
