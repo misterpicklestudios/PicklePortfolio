@@ -10,7 +10,7 @@ class Line {
   close() { this.end?.(); this.shut(); } shut(code) { if (this.gone) return; this.gone = true; this.open = false; this.emit('close', code); }
 }
 // Both sides ask now and then whether the line is alive: a dead one does not always say so
-const beat = (ws, dead) => { let last = Date.now(); const t = setInterval(() => { if (Date.now() - last > 30000) { clearInterval(t); dead(); return; } if (ws.readyState === 1) ws.send('.'); }, 8000); ws.addEventListener('message', () => { last = Date.now(); }); ws.addEventListener('close', () => clearInterval(t)); return () => clearInterval(t); };
+const beat = (ws, dead) => { let last = performance.now(); const t = setInterval(() => { if (performance.now() - last > 30000) { clearInterval(t); dead(); return; } if (ws.readyState === 1) ws.send('.'); }, 8000); ws.addEventListener('message', () => { last = performance.now(); }); ws.addEventListener('close', () => clearInterval(t)); return () => clearInterval(t); };
 // A friend walks to the room. Closes with 4004 when nobody has that room open
 export function knock(code) {
   let ws; const l = new Line((s) => ws.readyState === 1 && ws.send(s), () => ws.close()); try { ws = new WebSocket(at(code)); } catch { setTimeout(() => l.shut(0)); return l; } beat(ws, () => { ws.close(); l.shut(0); });

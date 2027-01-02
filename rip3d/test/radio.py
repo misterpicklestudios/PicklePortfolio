@@ -6,7 +6,7 @@ PI=3.14159; SET="localStorage.getItem('pickle.rip3d.opt')||localStorage.setItem(
 EAR="""async()=>{const R=APP.radio;if(!R.g)return 0;const a=R.g.context.createAnalyser();a.fftSize=8192;R.pan.connect(a);let m=0;const d=new Float32Array(8192);for(let i=0;i<14;i++){await new Promise(r=>setTimeout(r,120));a.getFloatTimeDomainData(d);for(const x of d)m=Math.max(m,Math.abs(x))}R.pan.disconnect(a);return m}"""
 def look(p,x=-1,z=-1.9): stand(p,x,z,0,-.42); until(p,"a.now?.radio")
 if __name__=='__main__':
-    srv=subprocess.Popen(['npx','peerjs','--port','9555','--path','/','--host','127.0.0.1'],stdout=subprocess.DEVNULL); I='globalThis.RIP_PEER={host:"127.0.0.1",port:9555,path:"/",secure:false,config:{iceServers:[]}};'
+    srv,I=meet()
     try:
         with sync_playwright() as pw:
             b=pw.chromium.launch(args=ARGS+['--disable-features=WebRtcHideLocalIpsWithMdns','--autoplay-policy=no-user-gesture-required']); p=page(b,init=I+SET%('Host',0),size=(960,600)); assert A(p,"!w.w.radio&&!a.radio.tape"),'a save without a radio is quiet'
@@ -29,4 +29,4 @@ if __name__=='__main__':
             until(g,"a.radio.tape?.on&&a.radio.tape.ch===3"); look(g); g.keyboard.press('f'); until(p,"w.w.radio.ch===0&&a.radio.tape?.on&&a.radio.tape.ch===0"); until(g,"a.now?.h==='Radio: Slow Rips'&&a.radio.tape?.on&&a.radio.tape.ch===0"); stand(p,.6,-2.2,.9,-.2); shot(g,'r5-guest'); shot(p,'r6-host',500)
             far=[max(abs(x-y) for x,y in [(p.evaluate('[APP.radio.tape.now(),performance.timeOrigin+performance.now()]'),g.evaluate('[APP.radio.tape.now(),performance.timeOrigin+performance.now()]'))] for x,y in [(x[0]-x[1]/1000,y[0]-y[1]/1000)]) for _ in range(3)]; print('apart, in seconds:',far); assert min(far)<1.5; assert g.evaluate('APP.opt.radio')==.5
             look(p); p.keyboard.press('e'); until(g,"w.w.radio.on===0&&!a.radio.tape&&!a.radio.g"); until(p,'!a.radio.tape&&!a.radio.g'); assert not p.errs and not g.errs,(p.errs,g.errs); print('radio ok'); b.close()
-    finally: srv.terminate(); subprocess.run(['pkill','-f','peerjs'])
+    finally: leave(srv)

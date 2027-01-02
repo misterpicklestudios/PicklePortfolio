@@ -24,6 +24,23 @@ def notes(p):
         p.evaluate("()=>{for(const n of [2,1])APP.event({e:'bot',b:'fetch',n})}"); l=p.evaluate("[...document.querySelectorAll('.toast')].map(x=>x.textContent)")
         if len(l)!=1 or '3' not in l[0]: bad.append('the courier bot: '+str(l))
     p.evaluate('()=>{delete APP.world.tick;APP.walk()}'); p.set_viewport_size(was); return bad
+def pages(p):
+    'Every page of the computer can be reached in every window, also when you are rich and everywhere something waits for you'
+    bad=[]; was=p.viewport_size; p.evaluate("()=>{const w=APP.world;w.tick=()=>0;window.WAS=w.s.cash;w.s.cash=12345678;APP.walk();APP.ui.tab='shop';APP.set('pc');APP.ui.pc()}")
+    for w in (1000,1180,1181,1280,1350,1351,1440,1600,1700,1701,1920,2560):
+        p.set_viewport_size(dict(width=w,height=800)); p.evaluate("()=>{APP.ui.pc();const P=APP.t.pc;document.querySelectorAll('.pc nav button').forEach(b=>{const n=b.firstChild.textContent,t={[P.market]:'!',[P.shows]:'!',[P.sell]:'188',[P.trade]:'3',[P.up]:'12'}[n];b.querySelector('i')?.remove();if(t){const i=document.createElement('i');i.textContent=t;b.append(i)}})}"); p.wait_for_timeout(150); over=p.evaluate("(()=>{const n=document.querySelector('.pc > header > nav'),b=[...n.querySelectorAll('button')].at(-1).getBoundingClientRect(),m=document.querySelector('.pc .money').getBoundingClientRect();return [n.scrollWidth-n.clientWidth,Math.round(b.right-m.left)]})()")
+        if over[0]>1 or over[1]>0: bad.append(f'computer at {w}: the last page is out of sight {over}')
+    p.evaluate("()=>{delete APP.world.tick;APP.world.s.cash=WAS;APP.walk()}"); p.set_viewport_size(was); return bad
+def room(p):
+    'The note of the courier, and hanging something up next to a thing that only a newer version knows'
+    bad=[]; van="()=>{const w=APP.world;w.tick=()=>0;APP.vanFor=null;APP.house.jobs=[];document.querySelector('#toasts').replaceChildren();globalThis.BOX=APP.house.courier;APP.house.courier=f=>{globalThis.DROP=f};w.w.parcels.push({id:'v9',at:'porch',n:w.porch(),furn:'lamp',big:2});APP.event({e:'van',id:'v9'})}"; note="[...document.querySelectorAll('.toast')].map(x=>x.textContent).filter(x=>/courier/.test(x)).length"
+    for gone in (0,1):
+        p.evaluate(van); p.evaluate("(g)=>{const w=APP.world;if(g)w.w.parcels=w.w.parcels.filter(x=>x.id!=='v9');DROP();w.w.parcels=w.w.parcels.filter(x=>x.id!=='v9');APP.house.courier=BOX;APP.dirty=true}",gone); n=p.evaluate(note)
+        if n!=1-gone: bad.append(f'the note of the courier came {n} times, parcel gone: {gone}')
+    n=len(p.errs); p.evaluate("()=>{const w=APP.world;w.w.furn.push({id:'zz',t:'rocket',x:-1.2,y:1.6,z:3.9,r:Math.PI,s:[]});w.w.loose.frame=1;APP.walk();APP.pos.set(-1.2,0,2.2);APP.yaw=Math.PI;APP.pitch=0;APP.placing('frame')}"); p.wait_for_timeout(900)
+    if len(p.errs)>n: bad.append('placing next to a strange thing: '+p.errs.pop())
+    if not A(p,"!!a.ghost?.g.visible"): bad.append('nothing to hang up')
+    p.evaluate("()=>{const w=APP.world;APP.walk();w.w.furn=w.w.furn.filter(f=>f.id!=='zz');delete w.w.loose.frame;delete w.tick;document.querySelector('#toasts').replaceChildren()}"); return bad
 def run(p):
     p.evaluate("()=>{APP.act('up',{id:'x'});Object.assign(APP.world.s.up,{hall:1,trade:1,botw:1})}"); bad=[]; pc=lambda t:"()=>{APP.walk();APP.ui.tab='%s';APP.set('pc');APP.ui.pc()}"%t
     for t in ['shop','market','coll','sell','trade','shows','crew','bots','grade','up','home']:
@@ -34,7 +51,7 @@ def run(p):
     bad+=held(p,'friends',"()=>{APP.set('net');APP.ui.net()}",'.net .x',WHY['a friend at the door'],"a.mode==='walk'")
     # a new hit in the pull book, one that has only just been drawn
     bad+=held(p,'pull book',"()=>{const w=APP.world;w.w.pb.w=[[0,'x',1,5]];w.w.pb.l=[[0,'x','1',5,1,'One','rr']];w.w.pb.n=1;APP.set('pick');APP.ui.pullbook(null)}",'.pullb header .x',"w.w.pb.n++;w.w.pb.l.push([0,'x','2',6,1,'Two','rr'])","a.mode==='walk'")
-    p.evaluate('APP.walk()'); return bad+notes(p)
+    p.evaluate('APP.walk()'); return bad+notes(p)+pages(p)+room(p)
 if __name__=='__main__':
     with sync_playwright() as pw:
         b=pw.chromium.launch(args=ARGS); p=page(b,init='globalThis.RIP_RELAY="";'); p.click('#play'); until(p,"a.mode==='walk'"); bad=run(p); print('\n'.join(bad) or 'press ok'); assert not bad and not p.errs,p.errs

@@ -1,4 +1,5 @@
 // The shadows of the sun and of the desk lamp are only drawn again when something that throws one has moved. Everything else about them stays the same
+import { DepthFormat, DepthTexture, LessEqualCompare, LinearFilter, NearestFilter, RedFormat, UnsignedIntType, WebGLRenderTarget } from 'three';
 const SUN = .03, REST = 60, TOWN = 60; // the sun: metres on its path 20 m away, less than one dot of its shadow picture at the highest level. Every 60 pictures anyway, for what we cannot see changing. Places further than TOWN from the house are out of reach of its sun
 const STEP = .006, FINE = .0005, REACH = 3.2; // what moves: 6 mm for the sun, about one dot of its picture at the highest level. For the desk lamp half a mm, but only in its reach
 // How far a corner of o can be from where it was when the shadow was drawn. r: the size of its shape
@@ -14,8 +15,13 @@ export const sunlit = (H, e, g) => {
   const s = H.sun.position, t = H.sun.target.position, d = [s.x - t.x, s.y - t.y, s.z - t.z], L = Math.hypot(...d);
   return HOLES.some(([a, wall, b, b0, b1, c, c0, c1]) => { if (d[a] < .01 * L) return false; const f = (wall - at[a]) / d[a], m = r * L / d[a] + .05, u = at[b] + f * d[b], v = at[c] + f * d[c]; return u > b0 - m && u < b1 + m && v > c0 - m && v < c1 + m; });
 };
+// The shadow map of a lamp, as three.js makes it, but with one byte for the colours nobody looks at instead of four. on: does this lamp throw a shadow at this level? Otherwise nothing of it stays
+export function mapOf(L, on = true, most = 4096) {
+  const s = L.shadow, w = Math.min(s.mapSize.x, most); s.map?.dispose(); s.map = null; if (!on) return; s.mapSize.setScalar(w);
+  const m = s.map = new WebGLRenderTarget(w, w, { format: RedFormat, minFilter: NearestFilter, magFilter: NearestFilter }), d = m.depthTexture = new DepthTexture(w, w, UnsignedIntType); d.format = DepthFormat; d.compareFunction = LessEqualCompare; d.minFilter = d.magFilter = LinearFilter; s.camera.updateProjectionMatrix();
+}
 export function shadows(H) {
-  const c = H.s, l = []; let at = 0, sun = false, lamp = false, sun0 = null, view = 0, n = 0; // l: everything that throws a shadow, with where it was in the last picture for the sun (a) and for the lamp (b)
+  const c = H.s, l = []; let mapS = null, mapP = null, at = 0, sun = false, lamp = false, sun0 = null, view = 0, n = 0; // l: everything that throws a shadow, with where it was in the last picture for the sun (a) and for the lamp (b)
   const falls = (e, g) => Math.abs(e[12]) < TOWN && sunlit(H, e, g);
   const look = (o, L) => {
     if (!o.visible) return; if (o.isMesh && o.castShadow) {
@@ -31,7 +37,7 @@ export function shadows(H) {
   c.onBeforeRender = (d) => {
     if (c.overrideMaterial || d && !d.shadowMap.enabled) return; const S = H.sun, P = H.spot, s = S.shadow, p = P.shadow, k = s.camera, rest = ++n % REST === 0; s.autoUpdate = p.autoUpdate = false; at = 0; look(c, P.position);
     for (const q of l.splice(at)) { if (falls(q.a, q.g)) sun = true; if (reach(q.b, P.position, size(q.g))) lamp = true; } const w = k.left * 31 + k.right * 7 + k.top * 5 + k.bottom * 3 + k.far; if (w !== view) { view = w; sun = true; }
-    if (!s.map || S.intensity > 0 && (rest || sun || !sun0 || sun0.distanceTo(S.position) > SUN)) { sun = false; (sun0 ||= S.position.clone()).copy(S.position); keep('a'); s.needsUpdate = true; }
-    if (P.castShadow && (!p.map || rest || lamp)) { lamp = false; keep('b'); p.needsUpdate = true; }
+    if (!s.map || s.map !== mapS || S.intensity > 0 && (rest || sun || !sun0 || sun0.distanceTo(S.position) > SUN)) { sun = false; mapS = s.map; (sun0 ||= S.position.clone()).copy(S.position); keep('a'); s.needsUpdate = true; }
+    if (P.castShadow && (!p.map || p.map !== mapP || rest || lamp)) { lamp = false; mapP = p.map; keep('b'); p.needsUpdate = true; }
   };
 }

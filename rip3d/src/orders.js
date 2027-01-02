@@ -41,9 +41,10 @@ export const Orders = {
     const c = this.co, now = this.w.min; if (!this.lv('trade')) return; if (c.off.length < 3 && now >= c.t) { const o = this.onew(); if (o) c.off.push(o); c.t = now + (c.off.length < 3 ? 25 : 60); }
   },
   // What lies in your room for an order: doubles and packs
-  ohave(o) { let n = 0; for (const [, , m] of this.ofrom(o)) n += m; return n; },
-  ofrom(o) {
-    const out = [], left = new Map(o.l.map((l) => [l, l.n - l.g])), d = o.l.some((l) => l.k !== 'p') ? this.dupes(0).reverse() : []; for (const l of o.l) if (l.k === 'p') { const m = Math.min(this.packN(l.s), left.get(l)); if (m) out.push([l, { p: l.s }, m]); }
+  // d: your doubles, the cheapest first, when you ask it for more than one order
+  ohave(o, d) { let n = 0; for (const [, , m] of this.ofrom(o, d)) n += m; return n; },
+  ofrom(o, all) {
+    const out = [], left = new Map(o.l.map((l) => [l, l.n - l.g])), d = o.l.some((l) => l.k !== 'p') ? all || this.dupes(0).reverse() : []; for (const l of o.l) if (l.k === 'p') { const m = Math.min(this.packN(l.s), left.get(l)); if (m) out.push([l, { p: l.s }, m]); }
     for (const x of d) { let n = x.n; for (const l of o.l) { if (!n || l.k === 'p' || !left.get(l)) continue; const st = this.best(x.k, x.id); if (!this.ofits(l, { k: x.k }, x.id, x.v, st)) continue; const e = this.s.c[x.k][x.id], m = Math.min(n, left.get(l), l.k === 'z' ? e[1] + e[2] - (x.n - n) : n); /* the best copies go first */ if (m < 1) continue; left.set(l, left.get(l) - m); n -= m; out.push([l, x, m]); } } return out;
   },
 };

@@ -27,5 +27,9 @@ with sync_playwright() as pw:
     p.evaluate("(async()=>{const s=APP.binder.set;APP.binder.file();await new Promise(r=>setTimeout(r,60));APP.walk();await APP.openBinder(s)})()"); until(p,"a.binder.set&&a.binder.top()"); p.wait_for_timeout(3000); quiet(p); until(p,"a.binder.g.visible&&Math.abs(a.binder.g.position.y-1)<.1"); assert not A(p,SAME); assert A(p,"a.binder.g.visible&&Math.abs(a.binder.g.position.y-1)<.1"); p.evaluate('LOG.length=0')
     # a friend files a card while yours is on its way
     left=A(p,'w.w.pile.length'); p.evaluate("(()=>{const B=APP.binder,l=B.waiting();B.file();setTimeout(()=>{APP.world.act('file',{k:B.set.key,id:l.at(-1)},'x');APP.changed({'w.pile':1})},80)})()"); p.wait_for_timeout(1500); quiet(p); p.wait_for_timeout(600); assert A(p,'w.w.pile.length')==left-2; check(p,1)
+    # a friend files a card, or one is sold, while a page is in the air: the page that lands has to be right too
+    for what in ('friend','sold'):
+        for ms in (0,120,240):
+            p.evaluate("([what,ms])=>{const a=APP,w=a.world,B=a.binder,k=B.set.key,id=what==='friend'?B.waiting().at(-1):B.list.find(i=>w.has(B.set,i)),n=Math.floor(B.at.get(id)/18);B.spread===n&&(B.spread=n?n-1:n+1,B.refresh());B.go(n).then(()=>B.draw());setTimeout(()=>{if(what==='friend'){w.act('file',{k,id},'x');a.changed({'w.pile':1})}else{delete w.s.c[k][id];a.changed({['c.'+k]:1})}},ms)}",[what,ms]); p.wait_for_timeout(700); quiet(p); x=A(p,SAME); assert not x,('a page that turned',what,ms,x)
     # the whole pile
     left=A(p,'w.w.pile.length'); p.keyboard.down('Space'); p.wait_for_timeout(1500); shot(p,'b3-run',0); until(p,'w.w.pile.length===0',480000); p.keyboard.up('Space'); quiet(p); p.wait_for_timeout(700); check(p,left); assert A(p,'a.binder.tray.children.length')==0; assert not p.errs,p.errs; shot(p,'b4-done',500); b.close(); print('binder ok')

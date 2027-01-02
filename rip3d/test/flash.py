@@ -11,6 +11,7 @@ with sync_playwright() as pw:
             until(p,'a.bench.pull',90000); p.keyboard.press('Space'); until(p,'a.desk.stack',90000); p.wait_for_timeout(800)
             for _ in range(40):
                 if A(p,'!!a.holdF'): break
-                p.keyboard.press('Space'); p.wait_for_timeout(400)
+                if A(p,'a.bench.glow.intensity<=0'): p.keyboard.press('Space') # on a slow computer the light would be gone before four pictures were drawn with it
+                p.wait_for_timeout(400)
             assert A(p,'!!a.holdF'); hq(p,f'flash-{when}-{k}',300); im=Image.open(f'{out}/flash-{when}-{k}.jpg').convert('L'); n=im.size[0]*im.size[1]; white=sum(im.histogram()[250:])/n; print(when,got,'white',round(white,3)); white>.12 and bad.append((when,k,white)); assert not p.errs,p.errs; p.close()
     assert not bad,bad; print('flash ok')

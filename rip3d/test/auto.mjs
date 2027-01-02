@@ -29,7 +29,7 @@ r = play({ gfx: 2 }, { gpu: RTX }, 1800, () => 1 / 50); show('50 Hz screen', r);
 r = play({ gfx: 2 }, { gpu: RTX }, 3600, () => 1 / 30); show('30 pictures a second screen', r); few(r, 2); assert(r.p.o.gfx === 2 && r.r === 1.5);
 r = play({ gfx: 2 }, { gpu: RTX }, 3600, () => .03, () => .026); show('only the processor is slow', r); few(r, 2); assert(r.p.o.gfx === 2 && r.r === 1.5);
 r = play({ gfx: 2 }, { gpu: RTX }, 600, ({ T }) => T % 7 < .02 ? .7 : 1 / 60); show('a hitch every 7 seconds', r); assert.deepEqual(r.log, []);
-r = play({ gfx: 2 }, { gpu: RTX }, 300, () => .1, () => .01, (T) => T < 100 ? '' : 'walk', (T) => T < 200); show('slow while hidden, then loading', r); assert(r.log[0][0] >= 200);
+r = play({ gfx: 2 }, { gpu: RTX }, 300, () => .1, () => .01, (T) => T < 100 ? '' : 'walk', (T) => T < 200); show('slow while hidden, then loading', r); assert(r.log[0][0] >= 108 && r.log[0][0] < 125, 'a while after it became visible, not only when everything has loaded');
 r = play({ gfx: 2 }, { gpu: RTX }, 900, ({ T, l, mp }) => gpu(T % 40 < 20 ? .003 : .0062)({ l, mp })); show('fast and slow in turn', r); few(r, 10);
 // ---- a friend walks in after a minute, and everything takes far longer: a few seconds (three pictures, when one takes two seconds), and it stays down
 for (const k of [.02, .05, .3]) { r = play({ gfx: 2 }, { gpu: RTX }, 400, ({ T, l, mp }) => gpu(T < 60 ? .002 : k)({ l, mp })); show('friend joins at 60 s, ' + k, r); few(r, 6); assert(r.log[0][0] > 60 && r.log[0][0] < (k > .1 ? 70 : 64), 'too late: ' + r.log[0]); assert(r.p.o.gfx < 2); }
@@ -39,6 +39,8 @@ r = play({ gfx: 2 }, { gpu: RTX }, 400, ({ T, l }) => T < 60 ? .01 : l === 2 ? .
 // ---- from one evening to the next
 { const o = { gfx: 2 }; play(o, { gpu: UHD }, 100, () => .06); assert(o.auto.low && o.gfx === 1, 'Low only at the next start'); const s = save(o); new Pace(s, { gpu: UHD, screen: () => HD15 }); assert.equal(s.gfx, 0); }
 { let s = { gfx: 2 }; r = play(s, { gpu: RTX }, 900, ({ T, l, mp }) => T < 60 ? .06 : gpu(.001)({ l, mp })); show('one bad minute', r); assert.equal(s.gfx, 1); s = save(s); play(s, { gpu: RTX }, 900, gpu(.001)); assert.equal(s.gfx, 2, 'one bad minute is not for ever'); s = save(s); play(s, { gpu: RTX }, 900, () => .06); s = save(s); for (let i = 0; i < 4; i++) { play(s, { gpu: RTX }, 900, gpu(.001)); s = save(s); } assert.equal(s.gfx, 1, 'it went wrong twice: no more tries'); }
+// A big save that goes on loading for minutes, because the computer is slow: Auto does not wait for the end of it. A short or mild hitch while loading still says nothing
+{ const a = { had: true, gpu: RTX }, on = () => true; let o = { gfx: 2 }, r = play(o, a, 30, ({ l }) => l > 1 ? .2 : .03, undefined, undefined, on); assert(r.log.length && r.log[0][0] < 20 && o.gfx < 2, 'stays at five pictures a second: ' + JSON.stringify(r.log)); o = { gfx: 2 }; r = play(o, a, 60, () => .04, undefined, undefined, on); assert.deepEqual(r.log, [], 'mild and loading'); o = { gfx: 2 }; r = play(o, a, 40, ({ T }) => T > 10 && T < 16 ? .2 : .016, undefined, undefined, (T) => T > 10 && T < 16); assert.deepEqual(r.log, [], 'loading for six seconds'); }
 console.log('auto ok');
 // the graphics card stops at the very least: nothing goes up again, and it says that there is no step left
 { const o = { gfx: 0 }, p = new Pace(o, { gpu: 'Intel(R) UHD Graphics 620', screen: () => ({ w: 1920, h: 1080, dpr: 1.5 }) }); p.level(0, .55); const px = o.auto.px; for (let i = 0; i < 3; i++) p.lost(); assert(o.auto.px <= px); assert.equal(p.lost(), false); }

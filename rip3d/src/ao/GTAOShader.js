@@ -330,7 +330,7 @@ const GTAOBlendShader = {
 		void main() {
 			vec4 texel = texture2D( tDiffuse, vUv );
 			// Rip Room: the picture times the shade in one go. It was a copy first, and the shade blended over it after that
-			gl_FragColor = texture2D( tScene, vUv ) * vec4(mix(vec3(1.), texel.rgb, intensity), texel.a);
+			gl_FragColor = texture2D( tScene, vUv ) * vec4(mix(vec3(1.), texel.rrr, intensity), texel.a);
 		}`
 
 };

@@ -3,7 +3,7 @@ import os,subprocess,sys; sys.path.insert(0,os.path.dirname(__file__))
 from play import *
 LIGHT="()=>{const c=document.createElement('canvas');c.width=64;c.height=36;const x=c.getContext('2d',{willReadFrequently:true});APP.frame(performance.now());x.drawImage(document.getElementById('gl'),0,0,64,36);const d=x.getImageData(0,0,64,36).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];return s/(64*36*3)}"
 if __name__=='__main__':
-    srv=subprocess.Popen(['npx','peerjs','--port','9556','--path','/','--host','127.0.0.1'],stdout=subprocess.DEVNULL,start_new_session=True); time.sleep(3); I='globalThis.RIP_RELAY="";globalThis.RIP_PEER={host:"127.0.0.1",port:9556,path:"/",secure:false,config:{iceServers:[]}};'
+    srv,I=meet(); I='globalThis.RIP_RELAY="";'+I
     opt=lambda n,g:I+'localStorage.getItem("pickle.rip3d.opt")||localStorage.setItem("pickle.rip3d.opt",JSON.stringify({gfx:%d,name:"%s"}));'%(g,n)
     try:
         with sync_playwright() as pw:
@@ -19,4 +19,4 @@ if __name__=='__main__':
             c=page(b,init='globalThis.RIP_PACE=1;globalThis.RIP_RELAY="";',size=(960,600)); c.evaluate("()=>{const P=APP.pace;P.gpu='GeForce RTX';P.choose('a');APP.useOpt();APP.walk()}"); assert A(c,'[a.gfx,a.opt.gfx,a.pace.on]')==[2,2,True]
             c.evaluate("()=>{globalThis.X=APP.r.getContext().getExtension('WEBGL_lose_context');X.loseContext()}"); c.wait_for_selector('#lost',timeout=20000); c.evaluate('X.restoreContext()'); until(c,"!document.querySelector('#lost')&&a.gfx===1"); o=c.evaluate("JSON.parse(localStorage.getItem('pickle.rip3d.opt'))"); print('Auto after a stop',o['gfx'],o['auto']); assert o['gfx']==1 and o['auto']['on'] and o['auto']['cap']==1 and not A(c,'a.less'); assert not c.errs,c.errs
             assert not a.errs and not g.errs,(a.errs,g.errs); print('lost ok'); b.close()
-    finally: os.killpg(srv.pid,15)
+    finally: leave(srv)

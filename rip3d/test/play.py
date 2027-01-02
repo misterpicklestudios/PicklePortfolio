@@ -1,11 +1,25 @@
 """Plays Rip Room 3D from the first order to the binder, in a headless browser. Usage: python3 test/play.py [folder for screenshots] [real: use the real photos]"""
-import http.server,threading,functools,os,sys,time,json
+import http.server,threading,functools,os,sys,time,json,socket,subprocess
 from playwright.sync_api import sync_playwright
 out=sys.argv[1] if len(sys.argv)>1 else '/tmp'; real='real' in sys.argv; SLOW=bool(os.environ.get('RIP_SLOW')) # a computer with little power: light graphics, more time
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='dist'));threading.Thread(target=s.serve_forever,daemon=True).start()
 URL=f'http://127.0.0.1:{s.server_port}/'
+def listen(cmd):
+    'Starts a small server on a port that nobody uses, and waits until it answers: two tests can run next to each other. cmd(port) is how to start it. Gives the program and the port'
+    x=socket.socket(); x.bind(('127.0.0.1',0)); q=x.getsockname()[1]; x.close(); v=subprocess.Popen(cmd(str(q)),stdout=subprocess.DEVNULL,start_new_session=True)
+    for _ in range(1200):
+        assert v.poll() is None,'the server for playing together stopped'
+        try: socket.create_connection(('127.0.0.1',q),1).close(); return v,q
+        except OSError: time.sleep(.05)
+    raise Exception('the server for playing together does not answer')
+def meet():
+    'A meeting place of our own for playing together: the program (stop it with leave), and what the game has to know about it'
+    v,q=listen(lambda q:['npx','peerjs','--port',q,'--path','/','--host','127.0.0.1']); return v,'globalThis.RIP_PEER={host:"127.0.0.1",port:%d,path:"/",secure:false,config:{iceServers:[]}};'%q
+def leave(v):
+    try: os.killpg(v.pid,15)
+    except ProcessLookupError: pass
 def fake(p):
     'Plain stand-ins for the photos, so the test needs no internet'
     def go(r):

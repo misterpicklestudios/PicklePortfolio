@@ -35,7 +35,9 @@ export class Pace {
     if (this.fresh) { this.fresh = false; return 3; } if (!this.on || this.still) return 0; const s = this.screen(), k = [s.w, s.h, s.dpr].join(); if (!mode || dt > 5 || dt <= 0) { this.rest(3); return 0; } if (k !== this.key) { this.key = k; this.rest(2); return 0; } if (mode !== this.mode) { this.mode = mode; this.clear(); this.hold = Math.max(this.hold, 1); }
     if (this.hold > 0) { this.hold -= dt; return 0; } this.n.push(dt); this.sum += dt; this.js += js || 0; const N = this.n.length; if (this.sum < 1 || (N < 8 && (N < 3 || this.sum < 2))) return 0;
     // One or two long pictures are a hitch, not a slow computer: the longest tenth does not count
-    const cpu = this.js / this.sum, l = this.n.sort((a, b) => a - b).slice(0, Math.max(1, N - 1 - Math.floor(N / 10))), t = l.reduce((a, b) => a + b, 0) / l.length, T = this.sum; this.clear(); if (busy?.()) return 0;
+    const cpu = this.js / this.sum, l = this.n.sort((a, b) => a - b).slice(0, Math.max(1, N - 1 - Math.floor(N / 10))), t = l.reduce((a, b) => a + b, 0) / l.length, T = this.sum; this.clear();
+    // Something is loading: that makes pictures late by itself, so it says little. But on a slow computer a big save goes on loading for minutes, and then it is exactly the pictures that are in the way
+    this.load = busy?.() ? (this.load || 0) + T : 0; if (this.load && (t <= HEAVY || this.load < 8)) return 0;
     return this.think(t, cpu, T, s);
   }
   think(t, cpu, T, s) {

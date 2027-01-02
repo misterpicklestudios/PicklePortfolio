@@ -19,6 +19,11 @@ def long(p):
     # buy from a set far down: the list stays where it is
     p.evaluate("()=>{APP.world.s.cash=5000;APP.ui.shop=null;APP.ui.tab='shop';APP.ui.pc()}"); S='.slist button.srow'; n=p.locator(S).count(); assert n>150 and p.locator(S+':not(.far)').count()<80; k=p.evaluate("()=>{const w=APP.world,l=[...document.querySelectorAll('.slist button.srow')],T=w.sets.filter(s=>w.s.open[s.key]&&!s.promo&&w.shelf[s.i].some(x=>w.open(x)&&w.mleft(x))).map(s=>s.name);return l.findLastIndex(e=>T.includes(e.querySelector('strong').textContent))}"); assert k>100; p.locator(S).nth(k).click(); assert p.locator(S).nth(k).get_attribute('aria-current')=='true' and p.locator(S).nth(k).locator('.bar').count()==1; y=p.locator('#pcl').evaluate(TOP)[0]; assert y>1000
     P=A(p,'w.w.parcels.length'); p.locator('.prods .ad:enabled').first.click(); assert p.locator('#pcl').evaluate(TOP)[0]==y; p.locator('#order').click(); until(p,f'w.w.parcels.length==={P+1}'); assert p.locator('#pcl').evaluate(TOP)[0]==y and not p.evaluate(bad); shot(p,'w5-shop-far',300); p.locator('#pcl input').click(); p.keyboard.type('jungle'); assert p.locator(S).count()>=1 and not p.evaluate(bad) and p.evaluate("document.activeElement.value")=='jungle'; assert not p.errs,p.errs
+# What is left of the smallest window (1000 x 640) inside its edge; the binder with the longest name of a set: everything fits
+def small(p):
+    p.set_viewport_size(dict(width=984,height=601)); p.evaluate("()=>{const w=APP.world;globalThis.LONG=w.sets.filter(s=>!s.promo).sort((a,b)=>b.name.length-a.name.length)[0];w.s.open[LONG.key]=1;}")
+    p.evaluate("()=>{APP.walk();APP.set('pick');APP.ui.arcade()}"); shot(p,'w7-small-arcade',300); assert p.evaluate("()=>{const w=document.querySelector('#win'),b=w.getBoundingClientRect().bottom;return w.scrollHeight<=w.clientHeight+1&&document.querySelector('.arcw canvas').getBoundingClientRect().bottom<b}"),'the basket is in sight'
+    p.evaluate("async()=>{APP.walk();await APP.file(LONG.id);const o=APP.world.s.c[LONG.key]||={};for(const c of APP.world.files.get(LONG.id).cards)o[c.id]=[1,0,0,c.p];APP.world.mark(LONG);APP.openBinder(LONG)}"); until(p,"a.mode==='binder'&&!!document.querySelector('#booktop .lvl')"); shot(p,'w8-small-binder',300); assert p.evaluate("()=>{const r=document.querySelector('#booktop').getBoundingClientRect().right;return [...document.querySelectorAll('#booktop *')].every(e=>e.getBoundingClientRect().right<=r)}"),'the bars are in the bar'; p.evaluate('APP.walk()'); assert not p.errs,p.errs
 if __name__=='__main__':
     with sync_playwright() as pw:
         b=pw.chromium.launch(args=ARGS); p=page(b); p.click('#play'); until(p,"a.mode==='walk'")
@@ -42,4 +47,5 @@ if __name__=='__main__':
                 p.set_viewport_size(dict(width=wd,height=720)); p.evaluate("c=>{APP.world.s.cash=c;APP.ui.pc()}",cash); assert p.evaluate("(()=>{const w=document.getElementById('win').getBoundingClientRect().right+1;return ['.pc header .x','.money','.cart','.shop'].every(q=>document.querySelector(q).getBoundingClientRect().right<=w)})()"),('everything stays on the screen',cash,wd)
         p.set_viewport_size(dict(width=1280,height=720)); p.locator('.pc nav button').last.click(); shot(p,'w7-rich'); assert not p.errs,p.errs
         long(p)
+        small(p)
         print('screens ok'); b.close()

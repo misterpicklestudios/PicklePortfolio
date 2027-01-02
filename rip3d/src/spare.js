@@ -14,17 +14,19 @@ const opens = (t) => { try { return make(JSON.parse(t)).s; } catch { return null
 let list = null; const keys = (p) => { const l = []; for (let i = 0; i < LS().length; i++) { const k = LS().key(i); if (k.startsWith(p)) l.push(k); } return l.sort((a, b) => b.slice(p.length) - a.slice(p.length)); };
 export const copies = () => list ||= keys(COPY).flatMap((key) => { const v = LS().getItem(key), o = json(v); return obj(o) && typeof o.x === 'string' && Number.isFinite(o.at) ? [{ key, at: o.at, day: o.day, cash: o.cash, packs: o.packs, hand: o.hand, size: v.length }] : []; });
 const textOf = async (c) => unpack(json(LS().getItem(c.key)).x), drop = (key) => { LS().removeItem(key); list = null; }, dayOf = (at) => new Date(at).toDateString();
-// Which ones stay: the two newest, the last one from before you loaded another save yourself, and the last one of each day before that
-export const keepers = (l) => { const out = [], days = new Set(); let size = 0, hand = false; for (const [i, c] of l.entries()) { const d = dayOf(c.at), own = c.hand && !hand; hand ||= !!c.hand; if (i > 1 && days.has(d) && !own || out.length >= MOST || out.length && size + c.size > ROOM) continue; days.add(d); size += c.size; out.push(c); } return out; };
+// Always, and what matters most first: the newest, the last one from before you loaded another save yourself, the one with the most packs ripped (who starts over twice on a day still has the long game), and the second newest
+const always = (l) => new Set([l[0], l.find((c) => c.hand), l.reduce((a, c) => ((c.packs || 0) > (a?.packs || 0) ? c : a), null), l[1]].filter(Boolean)), worth = (l) => [...new Set([...always(l), ...l])];
+// Which ones stay: those, and the last one of each day before that
+export const keepers = (l) => { const out = new Set(), must = always(l); let size = 0; for (const c of worth(l)) { if (!must.has(c) && l.find((x) => dayOf(x.at) === dayOf(c.at)) !== c || out.size >= MOST || out.size && size + c.size > ROOM) continue; size += c.size; out.add(c); } return l.filter((c) => out.has(c)); };
 // Gives true when there is a copy of this game, false when there is no room for one. A game that was never played needs none
 export async function copy(text, hand) {
   const s = json(text); if (!like(s)) return false; if (s.st?.packs === 0 && obj(s.w.n) && !s.w.n.order) return true; const x = await pack(text), last = copies()[0]; if (last && json(LS().getItem(last.key))?.x === x && (last.hand || !hand)) return true;
   const at = Math.max(Date.now(), (last?.at || 0) + 1), v = JSON.stringify({ at, day: Math.floor((s.w.min || 0) / 1440) + 1, cash: s.cash, packs: s.st?.packs || 0, hand: hand ? 1 : undefined, x });
-  for (;;) try { LS().setItem(COPY + at, v); break; } catch (e) { const l = copies(); if (!full(e) || l.length < 2) { console.warn(e); return false; } drop(l.at(-1).key); }
+  for (;;) try { LS().setItem(COPY + at, v); break; } catch (e) { const l = copies(); if (!full(e) || l.length < 2) { console.warn(e); return false; } drop(worth(l).at(-1).key); }
   list = null; const stay = new Set(keepers(copies())); for (const c of copies()) if (!stay.has(c)) LS().removeItem(c.key); list = null; return true;
 }
-// Writes the save. The game of now goes first: without room for it, the oldest copies make way
-export function store(text) { if (locked) return true; for (;;) try { LS().setItem(SAVE, text); return true; } catch (e) { const k = full(e) && (copies().at(-1)?.key || keys(BAD).at(-1)); if (!k) { console.warn(e); return false; } drop(k); } }
+// Writes the save. The game of now goes first: without room for it, the copies that matter least make way
+export function store(text) { if (locked) return true; for (;;) try { LS().setItem(SAVE, text); return true; } catch (e) { const k = full(e) && (worth(copies()).at(-1)?.key || keys(BAD).at(-1)); if (!k) { console.warn(e); return false; } drop(k); } }
 
 // ---- a damaged save, as it was found
 async function aside(text) { const l = keys(BAD), v = JSON.stringify({ x: await pack(text) }); if (l.some((k) => LS().getItem(k) === v)) return; const k = BAD + Math.max(Date.now(), ...l.map((q) => +q.slice(BAD.length) + 1)); try { LS().setItem(k, v); } catch { LS().removeItem(SAVE); try { LS().setItem(k, v); } catch (e) { LS().setItem(SAVE, text); throw e; } } for (const q of l.slice(1)) LS().removeItem(q); }
@@ -39,8 +41,13 @@ export async function start(mk) {
   if (obj(json(raw)) && opens(raw)) return; // something is odd, but the game can go on with it, as it always did
   await aside(raw); LS().removeItem(SAVE); now.how = 'none';
 }
-// Another save instead of this one: is it good, then the game of now becomes a copy, and only then it changes. After this nothing is written until the game starts again
-export async function swap(text, mine) { if (!good(text)) throw new Error('save'); if (mine != null) { if (like(json(mine))) { if (!await copy(mine, true)) throw new Error('room'); } else await aside(mine); } if (!store(text)) throw new Error('room'); locked = true; }
+// Another save instead of this one: is it good, then the game of now becomes a copy, and only then it changes. After this nothing is written until the game starts again.
+// Making room for it throws older copies away: when it does not fit after all, everything is put back as it was
+const all = () => [SAVE, ...keys(COPY), ...keys(BAD)].map((k) => [k, LS().getItem(k)]).filter((x) => x[1] != null);
+export async function swap(text, mine) {
+  if (!good(text)) throw new Error('save'); const was = all();
+  try { if (mine != null) { if (like(json(mine))) { if (!await copy(mine, true)) throw new Error('room'); } else await aside(mine); } if (!store(text)) throw new Error('room'); locked = true; } catch (e) { for (const [k] of all()) LS().removeItem(k); for (const [k, v] of was) LS().setItem(k, v); list = null; throw e; }
+}
 export async function back(c, mine) { return swap(await textOf(c).catch(() => ''), mine); }
 // Starting over: you asked for it twice, so it also goes on when there is no room for a copy
 export async function over(mine) { try { if (like(json(mine))) await copy(mine, true); else await aside(mine); } catch (e) { console.warn(e); } LS().removeItem(SAVE); locked = true; }

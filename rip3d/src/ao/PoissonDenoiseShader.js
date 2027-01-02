@@ -146,7 +146,7 @@ const PoissonDenoiseShader = {
 			vec4 sampleTexel = textureLod(tDiffuse, sampleUv, 0.0);
 			float sampleDepth = getDepth(sampleUv);
 			vec3 sampleNormal = getViewNormal(sampleUv);
-			vec3 neighborColor = sampleTexel.rgb;
+			vec3 neighborColor = sampleTexel.rrr;
 			vec3 viewPosSample = getViewPosition(sampleUv, sampleDepth);
 
 			float normalDiff = dot(viewNormal, sampleNormal);
@@ -169,7 +169,7 @@ const PoissonDenoiseShader = {
 				return;
 			}
 			vec4 texel = textureLod(tDiffuse, vUv, 0.0);
-			vec3 center = texel.rgb;
+			vec3 center = texel.rrr;
 			vec3 viewPos = getViewPosition(vUv, depth);
 
 			vec2 noiseResolution = vec2(textureSize(tNoise, 0));
@@ -179,7 +179,7 @@ const PoissonDenoiseShader = {
     		mat2 rotationMatrix = mat2(noiseVec.x, -noiseVec.y, noiseVec.x, noiseVec.y);
 
 			float totalWeight = 1.0;
-			vec3 denoised = texel.rgb;
+			vec3 denoised = texel.rrr;
 			for (int i = 0; i < SAMPLES; i++) {
 				vec3 sampleDir = poissonDisk[i];
 				vec2 offset = rotationMatrix * (sampleDir.xy * (1. + sampleDir.z * (radius - 1.)) / resolution);

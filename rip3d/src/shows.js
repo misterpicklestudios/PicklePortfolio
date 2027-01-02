@@ -5,11 +5,13 @@ import { space, liking } from './stock.js';
 const { COND } = Core, round = (x) => Math.round(x * 100) / 100, DAY = 1440, H = 60;
 export const SHOWS = [{ name: 'Town hall show', tables: 8, fee: 4, stand: 8, cap: 60, each: 6, gap: 7 }, { name: 'Regional expo', tables: 14, fee: 15, stand: 40, cap: 260, each: 6, gap: 5.5 }, { name: 'Grand convention', tables: 20, fee: 40, stand: 120, cap: 2500, each: 7, gap: 4.5 }];
 export const DEALERS = ['Binder Bob', 'Aunt Foil', 'The Slab Lab', 'Dusty Attic', 'Two Dads Cards', 'Penny Sleeves', 'Mint Condition', 'Grandpa’s Garage', 'Holo Hanna', 'Bulk Barn', 'Rare Candy Stand', 'Corner Pocket', 'The Vault', 'Shiny Sunday', 'Card Uncle', 'Pack Rats', 'Lucky Topper', 'First Print Fred', 'Sealed Steve', 'The Brine Booth', 'Glitter Gulch', 'Trainer Tina'];
+export const GOOD = .72; // below this part of its worth it is a very good deal: for the hint, the gold note and the goal
 export const FAIR = [.85, .97, 1.12], WAIT = 45, HOURS = { show: [10, 18], shop: [9, 19] }; // how you price your own things; how many minutes a customer waits
 export const Shows = {
   // ---- when and where
   isShow(d) { return d >= 2 && d % 2 === 0; },
-  nextShow() { let d = this.day(); if (!this.isShow(d) || this.hour() >= HOURS.show[1]) d += this.isShow(d) ? 2 : 1; return d; },
+  // Where none was set up an hour before the end, none comes that day
+  nextShow() { let d = this.day(); if (!this.isShow(d) || this.hour() >= HOURS.show[1] - (this.w.sh?.d === d ? 0 : 1)) d += this.isShow(d) ? 2 : 1; return d; },
   tier() { return Math.min(2, this.lv('circuit')); },
   showOn() { const s = this.w.sh; return !!s && !s.over && this.w.min >= s.a && this.w.min < s.z; },
   shopOn() { const h = this.hour(); return !!this.w.shop && h >= HOURS.shop[0] && h < HOURS.shop[1]; },
@@ -82,7 +84,7 @@ export const HACT = {
   // Through the door: one ticket for everybody of your room
   enter() { const S = this.w.sh; if (!this.showOn()) return { no: 'shut' }; if (!S.paid) { if (!this.pay(SHOWS[S.tier].fee)) return { no: 'cash' }; S.paid = 1; this.bump('show1'); } return {}; },
   man({ at }, by) { if (where(at) && this.stof(at)) this.man.set(by, at); else this.man.delete(by); return {}; },
-  dbuy({ t, i }) { const S = this.w.sh, T = this.showOn() && S.paid && Number.isInteger(t) && S.tables[t], j = T ? T.it.findIndex((x) => x.i === i) : -1; if (j < 0) return { no: 'gone' }; const x = T.it[j]; if (!this.stok(x.ty === 'g' ? { ty: 'g', x } : x)) return { no: 'gone' }; if (!this.pay(x.p)) return { no: 'cash' }; T.it.splice(j, 1); this.s.st.spent = round(this.s.st.spent + x.p); this.shhome(x); this.bump('deal1'); if (x.p < x.v * .7) this.bump('steal'); return { x }; },
+  dbuy({ t, i }) { const S = this.w.sh, T = this.showOn() && S.paid && Number.isInteger(t) && S.tables[t], j = T ? T.it.findIndex((x) => x.i === i) : -1; if (j < 0) return { no: 'gone' }; const x = T.it[j]; if (!this.stok(x.ty === 'g' ? { ty: 'g', x } : x)) return { no: 'gone' }; if (!this.pay(x.p)) return { no: 'cash' }; T.it.splice(j, 1); this.s.st.spent = round(this.s.st.spent + x.p); this.shhome(x); this.bump('deal1'); if (x.p < x.v * GOOD) this.bump('steal'); return { x }; },
   // Once for every thing: it gets cheaper, or the dealer is a little offended
   haggle({ t, i }) { const S = this.w.sh, T = this.showOn() && S.paid && Number.isInteger(t) && S.tables[t], x = T && T.it.find((q) => q.i === i); if (!x) return { no: 'gone' }; if (x.h) return { no: 'did' }; if (this.rnd() < .42 + .08 * this.lv('hag')) { x.p = Math.min(x.p, this.shtag(x.p * (.78 + .12 * this.rnd()))); x.h = 1; return { ok: 1, p: x.p }; } x.h = 2; if (this.rnd() < .25) x.p = this.shtag(x.p * 1.08); return { ok: 0, p: x.p }; },
   stand() { const S = this.w.sh; if (!this.lv('stand')) return { no: 'none' }; if (!S || S.over || this.w.min >= S.z || S.st) return { no: 'gone' }; if (!this.pay(SHOWS[S.tier].stand)) return { no: 'cash' }; S.st = this.stnew(); this.bump('stand'); return {}; },

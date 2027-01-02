@@ -24,7 +24,7 @@ export const Staff = {
   // One chore: parcels, orders, the post, doubles. The first one there is. Never the new cards: filling a binder is what you do yourself
   schore(c) {
     const w = this.w, p = w.parcels.find((x) => x.at === 'porch' && !x.by && !x.furn); if (p) return !this.act('open', { id: p.id }, 'staff').no;
-    for (const o of this.co.act) if (this.ohave(o) && !this.act('ohand', { oid: o.oid }).no) return true; if (w.out.length) return !this.act('ship').no; if (w.sauto !== 0 && w.list.length < 60) { const l = this.dupes(.5).slice(0, 5); if (l.length) return !!this.act('sell', { l }).n; } return false;
+    const d = this.co.act.length ? this.dupes(0).reverse() : null; for (const o of this.co.act) if (this.ohave(o, d) && !this.act('ohand', { oid: o.oid }).no) return true; if (w.out.length) return !this.act('ship').no; if (w.sauto !== 0 && w.list.length < 60) { const l = this.dupes(.5).slice(0, 5); if (l.length) return !!this.act('sell', { l }).n; } return false;
   },
   // Seconds for one chore
   schs(c) { return 3 * .904 ** (c.sp - 1); },

@@ -7,7 +7,7 @@ export const BOT = {
 export const Bots = {
   bot(k) { return this.w.bots.find((b) => b.k === k); },
   // Is there something for it to do, by itself or because you asked?
-  bwork(b) { const w = this.w; return b.k === 'fetch' ? w.parcels.some((p) => p.at === 'porch' && !p.by) : b.k === 'post' ? w.out.length > 0 : b.k === 'sale' && this.dupes(.5).length > 0; },
+  bwork(b) { const w = this.w; return b.k === 'fetch' ? w.parcels.some((p) => p.at === 'porch' && !p.by) : b.k === 'post' ? w.out.length > 0 : b.k === 'sale' && this.bulkTop() >= .5 /* asked for every frame: first the quick way */ && this.dupes(.5).length > 0; },
   btick(dt) {
     for (const b of this.w.bots) {
       if (b.off) { b.go = 0; b.p = 0; continue; } const B = BOT[b.k]; if (!b.go) { b.wait = (b.wait || 0) + dt; if ((b.ask || this.lv('bauto')) && b.wait > .8 && this.bwork(b)) { b.go = 1; b.p = 0; b.wait = 0; b.ask = 0; } else { if (b.ask) b.ask = 0; continue; } }

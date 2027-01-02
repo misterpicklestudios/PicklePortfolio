@@ -1,28 +1,28 @@
 {
  "now": {
   "on": "rip",
-  "en": "Rip Room 3D: a real store with a backroom",
-  "nl": "Rip Room 3D: een echte winkel met een magazijn",
-  "updated": "2027-01-02T01:07:43+01:00",
+  "en": "Rip Room 3D: nothing lost, and many repairs",
+  "nl": "Rip Room 3D: niets kwijt, en veel herstellingen",
+  "updated": "2027-01-02T02:17:23+01:00",
   "steps": [
    {
-    "en": "Shelves, a backroom and an inventory",
-    "nl": "Rekken, een magazijn en een inventaris",
+    "en": "Saved when you close",
+    "nl": "Bewaard als je sluit",
     "done": true
    },
    {
-    "en": "Employees always there, and faster",
-    "nl": "Personeel altijd aanwezig, en sneller",
+    "en": "A bad line never pays twice",
+    "nl": "Een slechte verbinding betaalt nooit dubbel",
     "done": true
    },
    {
-    "en": "Fuller days, and sleep at any hour",
-    "nl": "Vollere dagen, en slapen op elk uur",
+    "en": "Less memory of the graphics card",
+    "nl": "Minder geheugen van de grafische kaart",
     "done": true
    },
    {
-    "en": "Break open many sealed products at once",
-    "nl": "Veel gesloten producten tegelijk openen",
+    "en": "Goals that lead on, and many repairs",
+    "nl": "Doelen die doorlopen, en veel herstellingen",
     "done": true
    }
   ]
