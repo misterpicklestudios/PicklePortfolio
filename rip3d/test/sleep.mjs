@@ -1,0 +1,8 @@
+// The bed works at any hour, the day is not skipped for the crew and the wages, and lying in bed all day is no job
+import assert from 'node:assert'; import { make } from './load.mjs';
+const at = (h, d = 3) => { const g = make(null, Math.random); g.tick(0, d * 1440 + h * 60 - g.w.min); g.events.splice(0); return g; }, bed = (g) => g.act('bed', { on: 1 }, 'host');
+for (const h of [0, 3, 8.5, 9.9, 10, 13, 16.9, 17.1, 19.9, 20, 23.5]) { const g = at(h), d = Math.floor((g.w.min - 480) / 1440), c = g.s.cash; assert(bed(g).slept); assert(g.hour() >= 8 && g.hour() < 8.1, `${h}: ${g.hour()}`); assert.equal(Math.floor((g.w.min - 480) / 1440), d + 1, `one new day from ${h}`); const lazy = h >= 8 && h < 10; assert.equal(g.s.cash - c, lazy ? 0 : g.wage(), `money from ${h}`); assert.equal(g.events.some((e) => e.e === 'lazy'), lazy); assert(!g.lazy && !g.beds.size); }
+{ const g = at(9); g.s.cash = 0; assert(g.poor()); bed(g); assert.equal(g.s.cash, g.wage(), 'who has nothing left at all gets the pay'); }
+{ const g = at(11), s = g.sets.find((x) => g.setOpen(x)); g.load(s.id); Object.assign(g.s.up, { hall: 1, desks: 1 }); g.s.cash = 500; g.addPacks(s, 50); g.w.cv = [g.sface()]; assert(!g.act('hire', { id: g.w.cv[0].id }, 'host').no); g.w.staff[0].pd = -1; const p = g.s.st.packs, pay = g.w.staff[0].pay; g.events.splice(0); bed(g); assert(g.s.st.packs > p, 'the crew went on'); const e = g.events.filter((x) => x.e === 'spaid'); assert.equal(e.length, 1, 'payday once'); assert.equal(e[0].x, pay); }
+{ const g = at(12); g.players = 2; assert.equal(bed(g).wait, 1); g.tick(1); assert(g.hour() < 13, 'everybody has to lie down'); assert(g.act('bed', { on: 1 }, 'p1').slept); }
+console.log('sleep ok');

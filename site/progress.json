@@ -1,28 +1,28 @@
 {
  "now": {
   "on": "rip",
-  "en": "Rip Room 3D: smoother, with Auto graphics",
-  "nl": "Rip Room 3D: vlotter, met automatische graphics",
-  "updated": "2027-01-01T01:51:02+01:00",
+  "en": "Rip Room 3D: a real store with a backroom",
+  "nl": "Rip Room 3D: een echte winkel met een magazijn",
+  "updated": "2027-01-02T01:07:43+01:00",
   "steps": [
    {
-    "en": "Less drawing and shorter stops",
-    "nl": "Minder tekenwerk en kortere haperingen",
+    "en": "Shelves, a backroom and an inventory",
+    "nl": "Rekken, een magazijn en een inventaris",
     "done": true
    },
    {
-    "en": "Auto graphics",
-    "nl": "Automatische graphics",
+    "en": "Employees always there, and faster",
+    "nl": "Personeel altijd aanwezig, en sneller",
     "done": true
    },
    {
-    "en": "Friends walk in without a hiccup",
-    "nl": "Vrienden komen binnen zonder hapering",
+    "en": "Fuller days, and sleep at any hour",
+    "nl": "Vollere dagen, en slapen op elk uur",
     "done": true
    },
    {
-    "en": "The graphics card no longer fills up",
-    "nl": "De grafische kaart loopt niet meer vol",
+    "en": "Break open many sealed products at once",
+    "nl": "Veel gesloten producten tegelijk openen",
     "done": true
    }
   ]

@@ -4,8 +4,9 @@ import { RACT } from './music.js';
 import Core from './rules/core.js';
 import Tree from './rules/tree.js';
 import { Market, MACT, mk0 } from './market.js';
-import { Staff, SACT } from './staff.js';
+import { Staff, SACT, WORK } from './staff.js';
 import { Shows, HACT } from './shows.js';
+import { Stock, KACT } from './stock.js';
 import { factoryBack } from './old.js';
 import { Bots, BACT } from './bots.js';
 import { Orders, OACT, co0 } from './orders.js';
@@ -13,7 +14,7 @@ import { Pulls, book0, tidyBook } from './pulls.js';
 import { bigHits } from './bighit.js';
 const { Game, RARE, COND } = Core, round = (x) => Math.round(x * 100) / 100, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const HOUR = 60, DAY = 1440, PACE = 1.5; // minutes in the game per second
-export const PAYS = { hand: 1, mach: .5, staff: .6 }; // how much of the fans' money a pack brings in, by who rips it
+export const PAYS = { hand: 1, mach: .5, staff: .15 }; // how much of the fans' money a pack brings in, by who rips it
 // Things for the room: price, what it stands on, size (w, h, d) in metres, places to show something
 export const FURN = {
   shelf: { cost: 22, on: 'wall', size: [1, .3, .22], slots: 4, name: ['Wall shelf', 'Wandplank'] },
@@ -70,7 +71,7 @@ export class World extends Game {
     if (ser) for (const c of extra) { set.push(String(c.id)); master.push(String(c.id)); } else for (const c of f.cards) { const key = c.num + '|' + c.n.replace(/ [([].*$/, ''), plain = !['ball', 'master', 'mir'].includes(c.k) && !seen.has(key); if (plain) { seen.add(key); set.push(String(c.id)); } master.push(String(c.id)); if (c.rev) master.push(c.id + 'r'); }
     f.lists = { set, master, grand: ser ? master : [...master, ...extra.map((c) => String(c.id))] }; f.isSet = new Set(set); f.master = master.length; this.lc = {}; this.bulkC = {}; /* prices may have changed */ this.done = {}; if (extra.length) this.reprice(id); }
   // Graded cards on show, in your store and on your stand follow the price of today too
-  reprice(id) { super.reprice(id); const w = this.w || {}, l = (w.furn || []).flatMap((f) => (f.s || []).filter((x) => x?.t === 'slab')); for (const S of [w.shop, w.sh?.st]) for (const x of S?.it || []) if (x.ty === 'g') l.push(x.x); for (const x of l) if (this.byKey.get(x.k)?.id === id) { const c = this.card(x.k, x.id); if (!c) continue; x.raw = round(this.worth(c.set, c.c, c.r)); x.v = this.slab(c.set, x.raw, x.g, x.id); } }
+  reprice(id) { super.reprice(id); const w = this.w || {}, l = (w.furn || []).flatMap((f) => (f.s || []).filter((x) => x?.t === 'slab')); for (const S of [w.shop, w.sh?.st]) for (const x of S?.it || []) if (x.ty === 'g') l.push(x.x); l.push(...(w.back?.g || [])); for (const x of l) if (this.byKey.get(x.k)?.id === id) { const c = this.card(x.k, x.id); if (!c) continue; x.raw = round(this.worth(c.set, c.c, c.r)); x.v = this.slab(c.set, x.raw, x.g, x.id); } }
   mine(set) { const o = new Set(Object.keys(this.s.c[set.key] || {})); for (const x of this.s.slabs) if (x.k === set.key) o.add(x.id); for (const x of this.s.at) if (x.k === set.key) o.add(x.id); for (const f of this.w?.furn || []) for (const x of f.s || []) if (x?.t === 'slab' && x.k === set.key) o.add(x.id); return o; }
   // How far: { set: [have, of], master: ..., grand: ... }; null while the cards are not read yet
   counts(set) { const f = this.files.get(set.id); if (!f?.lists) return null; this.lc ||= {}; return this.lc[set.key] ||= (() => { const o = this.mine(set), r = {}; for (const l of LEVELS) { let n = 0; for (const id of f.lists[l]) if (o.has(id)) n++; r[l] = [n, f.lists[l].length]; } return r; })(); }
@@ -94,7 +95,7 @@ export class World extends Game {
 
   // ---- the clock
   day() { return Math.floor(this.w.min / DAY) + 1; } hour() { return this.w.min % DAY / HOUR; }
-  wage() { return 22 + 8 * this.lv('work'); }
+  wage() { return 40 + 12 * this.lv('work'); }
   // ---- what viewers pay: a share of the pack, never more than its price at first
   appeal() { let a = 0; for (const f of this.w.furn) { a += f.t === 'rug' || f.t === 'strip' ? .15 : .3; for (const x of f.s || []) if (x) a += Math.min(3, .35 * Math.log2(1 + this.valueOf1(x))); } return Math.min(.5, a * .01); }
   tip(set) { const p = set.pack <= 10 ? set.pack : 10 * (set.pack / 10) ** .85, share = .9 + .04 * (this.lv('light') + this.lv('mic')); return p * share * (1 + .14 * Math.log10(1 + this.s.fans / 40)) * (1 + this.bonus()) * (1 + this.appeal()) + .15; }
@@ -159,8 +160,9 @@ export class World extends Game {
     // Everybody who is still here lies in bed, because the one who was awake went home
     if (!skip && this.beds.size && this.beds.size >= this.players && this.canSleep()) return this.sleep();
     const w = this.w, before = w.min; w.min += dt * PACE + skip; const now = w.min; this.s.hype = 0; if (this.s.run && (this.s.runT -= dt) <= 0) this.s.run = 0;
-    for (let d = Math.floor((before - 8 * HOUR) / DAY) + 1; d <= Math.floor((now - 8 * HOUR) / DAY); d++) { const x = this.wage(); this.s.cash += x; this.say('wage', { x }); this.ask1(); for (const k in this.s.c) if (this.byKey.has(k)) this.levels(this.byKey.get(k)); }
-    for (const p of w.parcels) if (p.at === 'way' && p.t <= now) { p.at = 'porch'; delete p.t; p.n = this.porch(); this.say('van', { id: p.id }); }
+    for (let d = Math.floor((before - 8 * HOUR) / DAY) + 1; d <= Math.floor((now - 8 * HOUR) / DAY); d++) { const x = this.wage(); if (this.lazy) this.say('lazy'); else { this.s.cash += x; this.say('wage', { x }); } this.ask1(); for (const k in this.s.c) if (this.byKey.has(k)) this.levels(this.byKey.get(k)); }
+    for (const p of w.parcels) if (p.at === 'way' && p.t <= now && !p.shop) { p.at = 'porch'; delete p.t; p.n = this.porch(); this.say('van', { id: p.id }); }
+    for (const p of w.parcels.filter((x) => x.shop && x.at === 'way' && x.t <= now)) { w.parcels.splice(w.parcels.indexOf(p), 1); this.arrive(p); }
     for (let i = w.list.length - 1; i >= 0; i--) if (w.list[i].t <= now) { const [x] = w.list.splice(i, 1); w.out.push({ ...x, t: undefined }); this.say('sold', { k: x.k, id: x.id, g: x.g, v: x.v }); }
     const back = this.s.at.filter((x) => x.t <= now && !x.way); if (back.length) { for (const x of back) x.way = 1; this.parcel({ grade: back.map((x) => x.gid) }, 1); }
     for (const f of w.furn) if (f.t === 'mach' && f.q > 0) { f.a = (f.a || 0) + dt + skip / PACE * .25; let n = 0; while (f.a >= 30 && f.q > 0 && n++ < 40) { f.a -= 30; const set = this.byKey.get(f.k); if (!set || !this.cards(set)) { f.a = 0; break; } const got = this.roll(set, null); if (!got) break; f.q--; const r = this.keep(set, got, 0, null); this.s.cash -= r.tip * (1 - PAYS.mach); const b = r.cards.reduce((a, x) => x.v > a.v ? x : a); if (b.v >= 5) this.say('mach', { k: set.key, id: b.c.id + (b.r ? 'r' : ''), v: b.v }); } if (f.a > 30) f.a = 30; }
@@ -172,10 +174,14 @@ export class World extends Game {
   rest() { this.seat.clear(); this.man.clear(); for (const p of this.w.parcels) if (p.at === 'hand') { delete p.by; p.at = 'porch'; p.n = this.porch(); } }
   // Opening your room gives you another name in it: what you carry, the chair you sit on and the counter you stand behind stay yours
   rename(was, now) { for (const p of this.w.parcels) if (p.by === was) p.by = now; if (was !== now) for (const m of [this.seat, this.man]) if (m.has(was)) { m.set(now, m.get(was)); m.delete(was); } }
-  // The night goes by in one go
-  sleep() { const h = this.hour(), left = ((32 - h) % 24 || 24) * HOUR + 1; this.tick(0, left); this.beds.clear(); this.say('morning'); }
+  // The bed, at any hour: first the rest of the working day goes by in steps of half an hour, so your crew, the store and payday go on as always, and then the night in one go.
+  // Back to bed within two hours after eight: a new day, but no money for it. Otherwise lying down again and again would be the best job there is
+  sleep() {
+    const h0 = this.hour(); this.lazy = h0 >= 8 && h0 < 10 && !this.poor(); this.beds.clear(); while (this.hour() >= 8 && this.hour() < Math.max(20, WORK[1])) this.tick(HOUR / 2 / PACE);
+    const left = ((32 - this.hour()) % 24 || 24) * HOUR + 1; this.tick(0, left); this.lazy = false; this.say('morning');
+  }
   poor() { const s = this.s, w = this.w; return !s.packs.length && !Object.keys(s.stock).length && !w.parcels.length && !w.list.length && !w.out.length && this.broke(); }
-  canSleep() { const h = this.hour(); return h >= 20 || h < 6 || this.poor(); }
+  canSleep() { return true; }
 
   // ---- aims, one after the other
   quest() { const x = QUESTS.find((q) => !this.w.qd[q[0]]); return x ? { id: x[0], pay: x[1] } : null; }
@@ -225,15 +231,15 @@ export const shipping = (g, fast) => fast ? 4.99 : 0;
 // Where the furniture of the house itself stands, with room to walk: x0, x1, z0, z1
 const rect = (x, z, r, w, d) => { const q = Math.abs(Math.sin(r)) > .7, a = (q ? d : w) / 2, c = (q ? w : d) / 2; return [x - a, x + a, z - c, z + c]; }, DESK0 = { x: 4.55, z: -1.55, r: -Math.PI / 2 };
 const FIXED = [[-5, .75, -4, -2.75], [2, 4.7, -4, -2.9], [3.3, 5, -2.7, -.4], [3.3, 5, .2, 2.1], [-5, -2.7, 1, 2.8], [1.7, 3.7, 2.2, 4], [-5, -4, -2.4, -.8], [3.9, 5, 2.1, 4], [4.3, 5, -.6, .3]];
-Object.assign(World.prototype, Pulls, Market, Staff, Shows, Bots); Object.defineProperties(World.prototype, Object.getOwnPropertyDescriptors(Orders));
+Object.assign(World.prototype, Pulls, Market, Staff, Shows, Stock, Bots); Object.defineProperties(World.prototype, Object.getOwnPropertyDescriptors(Orders));
 const ACTS = {
-  ...MACT, ...SACT, ...HACT, ...BACT, ...OACT,
+  ...MACT, ...SACT, ...HACT, ...KACT, ...BACT, ...OACT,
   // Who sits where: two people cannot share a chair
   sit({ id }, by) { if (id == null) { this.seat.delete(by); return {}; } for (const [who, d] of this.seat) if (d === id && who !== by) return { no: 'seat' }; if (!this.desks().some((d) => d.id === id) && id !== 'pc') return { no: 'gone' }; this.seat.set(by, id); return {}; },
   // items: [[product key, how many]], fast: today, for a price
-  order({ items, cards, fast }) {
+  order({ items, cards, fast, to }) {
     const l = [], w = this.w, cs = []; let sum = 0, big = 0; let few = 0; for (const [k, id] of (cards || []).slice(0, 200)) { if (w.mk.c + cs.length >= this.mcards()) { few = 1; break; } const c = this.card(k, String(id)); if (!c || !this.setOpen(c.set) || (!c.c.promo && !this.lv('single'))) continue; sum += this.cardPrice(c); cs.push([k, c.id, round(this.worth(c.set, c.c, c.r))]); } for (const [k, n0] of (items || []).slice(0, 400)) { const p = this.prod.get(k), n1 = Math.floor(num(n0, 0, 200)); if (!p || !n1 || !this.open(p) || l.some((x) => x[0] === k)) continue; const at = l.reduce((a, [q, m]) => a + m * this.packsIn(this.prod.get(q)), 0), x = this.packsIn(p), free = this.mroom() - at, one = !w.mk.q && !at && x > free ? 1 : Math.max(0, Math.floor(free / x)), n = Math.min(n1, this.mleft(p), one); if (n < n1) few = 1; if (!n) continue; l.push([k, n]); sum += n * this.price(p); big = Math.max(big, p.kind === 'case' || p.kind === 'display' ? 3 : p.kind === 'box' ? 2 : 1); } if (!l.length && !cs.length) return { no: few ? 'sold' : 'none' }; const ship = shipping(this, fast); sum = round(sum + ship); if (!this.pay(sum)) return { no: 'cash' };
-    for (const [k, n] of l) this.mtook(this.prod.get(k), n); w.mk.c += cs.length; this.s.st.spent = round(this.s.st.spent + sum); this.bump('order'); const base = [150, 150, 270, 600][big] * (.85 + this.rnd() * .3) * .8 ** this.lv('ship'), first = w.n.order === 1; const p = this.parcel({ ...(l.length && { items: l }), ...(cs.length && { cards: cs }), big }, first ? 35 : fast ? base * .3 : base); return { sum, t: p.t, few };
+    for (const [k, n] of l) this.mtook(this.prod.get(k), n); w.mk.c += cs.length; this.s.st.spent = round(this.s.st.spent + sum); this.bump('order'); const base = [150, 150, 270, 600][big] * (.85 + this.rnd() * .3) * .8 ** this.lv('ship'), first = w.n.order === 1; const p = this.parcel({ ...(l.length && { items: l }), ...(cs.length && { cards: cs }), ...(to === 'shop' && w.shop && { shop: 1 }), big }, first ? 35 : fast ? base * .3 : base); return { sum, t: p.t, few };
   },
   furn({ t }) { const f = typeof t === 'string' && Object.hasOwn(FURN, t) && FURN[t]; if (!f || (f.up && !this.lv(f.up))) return { no: 'none' }; if (!this.pay(f.cost)) return { no: 'cash' }; const p = this.parcel({ furn: t, big: f.size[1] > .9 || f.size[0] > 1.2 ? 3 : 2 }, 180 * .8 ** this.lv('ship')); return { t: p.t }; },
   // ---- parcels
@@ -250,6 +256,11 @@ const ACTS = {
   },
   // ---- the desk
   unpack({ key }) { const p = this.prod.get(key), r = p && this.unpack(key); if (!r) return { no: 'gone' }; if (!p.inner) this.front(p.set.key); const e = this.promosIn(p), got = !e ? [] : e.any ? [e.ids[Math.floor(this.rnd() * e.ids.length)]] : e.ids; this.cards(p.set); for (const id of got) { const c = (this.promo.sets[p.set.id] || []).find((x) => String(x[0]) === id); if (c) this.gain(p.set.key, id, c[4]); } return { inner: r.inner?.key || '', n: r.n, promos: got }; },
+  // Many sealed products at once, all the way down to loose packs: a case gives boxes, and those are opened too. l: [[product, how many], ...]
+  crack({ l }, by) {
+    let n = 0, packs = 0, ops = 0, more = false; const promos = [], one = (key) => { const p = this.prod.get(key), r = this.act('unpack', { key }, by); ops++; if (r.no) return false; for (const id of r.promos) promos.push([p.set.key, String(id)]); if (r.hit) this.act('bighit', {}, by); const q = r.inner && this.prod.get(r.inner); if (q && q.kind !== 'pack') for (let i = 0; i < r.n; i++) one(r.inner); else packs += r.n; return true; };
+    for (const e of (Array.isArray(l) ? l : []).slice(0, 400)) { const key = e?.[0], p = typeof key === 'string' && this.prod.get(key); if (!p || !Object.hasOwn(this.s.stock, key)) continue; for (let i = Math.floor(num(e[1], 0, 999)); i > 0; i--) { if (ops >= 1500) { more = true; break; } if (!one(key)) break; n++; } } return n ? { n, packs, promos, more } : { no: 'gone' };
+  },
   rip({ k }, by) {
     const set = this.byKey.get(k); if (!set || !this.s.packs.some((q) => q.k === k)) return { no: 'gone' }; if (!this.cards(set)) return { no: 'wait' }; this.front(k); const r = this.rip(); if (!r) return { no: 'wait' };
     this.bookIn(by, set, r.cards);

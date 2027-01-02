@@ -32,6 +32,7 @@
     const theirs = (x) => (x.ty === 's' ? prod(x.key) : set(x.k)); for (const S of [w.shop, w.sh && w.sh.st]) if (S && S.it) {
       S.it = S.it.filter((x) => { if (x.ty === 's') return prod(x.key) || box(x.key, 1); if (x.ty === 'g') return set(x.x.k) || !a.slabs.push(x.x); if (set(x.k)) return true; const e = [0, 0, 0, x.v]; e[x.st || 0] = 1; book(a.c, x.k, x.id, e); return false; });
       if (S.cu) S.cu = S.cu.filter((c) => (!c.it || theirs(c.it)) && (!c.i || S.it.some((x) => x.i === c.i))); }
+    const B = w.back; if (B) { for (const k of Object.keys(B.s)) if (!prod(k)) { box(k, B.s[k]); delete B.s[k]; } B.g = B.g.filter((x) => set(x.k) || !a.slabs.push(x)); B.c = B.c.filter((x) => { if (set(x.k)) return true; const e = [0, 0, 0, x.v]; e[x.st || 0] = x.n; book(a.c, x.k, x.id, e); return false; }); }
     for (const t of (w.sh && w.sh.tables) || []) t.it = t.it.filter(theirs);
     if (Object.values(a).some((x) => Object.keys(x).length)) s.away = a; else delete s.away;
   }

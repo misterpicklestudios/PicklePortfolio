@@ -1,13 +1,18 @@
 // The workroom behind the second room: a desk for every employee, and a board that says how the day goes. The rules are in staff.js
 import * as THREE from 'three';
 import { box, mat, metres, cv, melt, furniture } from './house.js';
-import { pickle, moveP, hold } from './avatar.js';
+import { pickle, moveP, hold, says, gone } from './avatar.js';
 import { NAMES, SPOTS } from './staff.js';
 import { f } from './ui.js';
 export const HALL = { x: -26.3, z: -7, w: 14, d: 12, h: 4.2 };
 const PI = Math.PI, rnd = (a, b) => a + Math.random() * (b - a), DOOR = [-12.8, -1];
 // Where the desks stand, and who sits at them looks into the room
 export const SEATS = Array.from({ length: SPOTS }, (_, i) => { const back = i < 3; return { x: -23 + (i % 3) * 4.1, z: back ? -4.7 : 2.7, r: back ? PI : 0 }; }), seatAt = (s) => [s.x + Math.sin(s.r) * .75, s.z + Math.cos(s.r) * .75];
+// Where they take a break: the sofa, the fridge, the coffee table, and a walk through the hall. [x, z, which way they look, 1: sits, what they hold]
+export const BREAK = [[-25.5, -1.45, PI / 2, 1, 'mug'], [-25.05, 1.2, -PI / 2, 0, ''], [-20.3, -.55, PI / 2, 0, 'mug'], [-19.2, -.55, -PI / 2, 0, ''], [-20.6, -2.7, PI, 0, ''], [-25.5, -.5, PI / 2, 1, ''], [-23.35, -1.1, -PI / 2, 0, 'mug'], [-16.9, -.3, PI, 0, '']], REST = 40, SOFA = -25.3;
+// Round the desks and the coffee table, never through them
+const rowOf = (z) => z < -3.6 ? -2.2 : z > 1.9 ? .5 : null, laneOf = (x) => SEATS.reduce((a, s) => Math.abs(s.x + .5 - x) < Math.abs(a - .75 - x) ? s.x + 1.25 : a, 99), corner = (x, z) => x < SOFA ? [[-24.85, z], [-24.85, -2.25], [-23.3, -2.3]] : x < -24.7 ? [[-23.4, .5]] : [];
+export const way = (x, z, X, Z) => { const out = rowOf(z), into = rowOf(Z); return [...out !== null ? [[laneOf(x), z], [laneOf(x), out]] : corner(x, z), ...into !== null ? [[laneOf(X), into], [laneOf(X), Z]] : corner(X, Z).reverse(), [X, Z]]; };
 export class Office {
   constructor(app) { this.app = app; this.H = app.house; this.g = new THREE.Group(); this.g.visible = false; this.H.g.add(this.g); this.crew = new Map(); this.desks = []; this.hall(); }
   get w() { return this.app.world; } get open() { return !!this.w.lv('hall'); }
@@ -36,13 +41,26 @@ export class Office {
     while (this.desks.length > n) { const d = this.desks.pop(); H.unhit(d.hit); H.solid.splice(H.solid.indexOf(d.solid), 1); d.g.removeFromParent(); }
   }
   update(dt, hour) {
-    if (!this.open) return; const { app, w } = this, l = w.w.staff, here = w.sopen(); const day = Math.min(1, Math.max(0, (hour - 5.5) / 2.5)) * Math.min(1, Math.max(0, (21 - hour) / 2.5)); this.pane.color.set('#141a30').lerp((this.col ||= new THREE.Color()).set('#cfe4f2'), day);
-    for (const [id, g] of this.crew) if (!here || !l.some((c) => c.id === id && (c.job === 'rip' || c.job === 'desk'))) { g.removeFromParent(); this.crew.delete(id); }
-    l.forEach((c, i) => { if (!here || i >= SPOTS || c.job !== 'rip' && c.job !== 'desk') return; let g = this.crew.get(c.id); const s = SEATS[i], [x, z] = seatAt(s); if (!g) { g = pickle(c.ink, c.hat, NAMES[c.n]); g.position.set(DOOR[0], 0, DOOR[1]); app.scene.add(g); this.crew.set(c.id, g); } const u = g.userData; u.to.set(x, 0, z); const far = Math.hypot(g.position.x - x, g.position.z - z) > .5; u.yaw = far ? Math.atan2(x - g.position.x, z - g.position.z) : s.r + PI; u.sit = !far; hold(g, !far && c.job === 'rip' && w.spack(c) ? 'rip' : !far && c.job === 'desk' ? 'mail' : ''); if (far) { const d = u.to.clone().sub(g.position).setY(0), k = Math.min(1, 1.3 * dt / d.length()); u.to.copy(g.position).addScaledVector(d, Math.min(1, k * 8)); } moveP(g, dt); });
-    if ((this.bt = (this.bt || 0) + dt) > .7) { this.bt = 0; this.board(); }
+    if (!this.open) return; const { app, w } = this, l = w.w.staff, day = Math.min(1, Math.max(0, (hour - 5.5) / 2.5)) * Math.min(1, Math.max(0, (21 - hour) / 2.5)); this.pane.color.set('#141a30').lerp((this.col ||= new THREE.Color()).set('#cfe4f2'), day);
+    if (app.places?.at) { this.was = 0; return; } const now = performance.now(), first = this.of !== w || now - (this.was || 0) > 1500; this.of = w; this.was = now;
+    for (const [id, g] of this.crew) if (!l.some((c) => c.id === id && w.sat(c) === 'room')) { gone(g); this.crew.delete(id); }
+    l.forEach((c, i) => { if (i < SPOTS && w.sat(c) === 'room') this.person(c, i, dt, first); });
+    if ((this.bt = (this.bt || 0) + dt) > 1.5) { this.bt = 0; this.board(); }
+  }
+  // Somebody who works here. They are always there: at their desk, or on a break. Who was here already stands there at once; who comes back or is new walks in
+  person(c, i, dt, first) {
+    const { app, w } = this, { do: d } = w.snow(c), now = performance.now(), busy = d === 'rip' || d === 'cho'; let g = this.crew.get(c.id), put = first; if (!g) { g = pickle(c.ink, c.hat, NAMES[c.n]); g.position.set(DOOR[0], 0, DOOR[1]); g.userData.t = c.t; app.scene.add(g); this.crew.set(c.id, g); } const u = g.userData; if (busy) u.last = now;
+    // Between two chores they stay at their desk, so nobody walks up and down. On a break everybody has a place of their own, the same one for everybody who looks
+    const desk = busy || d === 'wait' && now - (u.last || -1e9) < 12000, s = SEATS[i], [sx, sz] = seatAt(s), b = BREAK[(i + Math.floor(w.w.min / REST)) % BREAK.length], [x, z, r, sit, mug] = desk ? [sx, sz, s.r + PI, 1, ''] : b, key = x + ',' + z;
+    if (u.key !== key) { u.key = key; u.way = way(g.position.x, g.position.z, x, z); } if (put) { g.position.set(x, 0, z); g.rotation.y = r; u.way = []; }
+    while (u.way.length > 1 && Math.hypot(u.way[0][0] - g.position.x, u.way[0][1] - g.position.z) < .15) u.way.shift(); const [tx, tz] = u.way[0] || [x, z], far = Math.hypot(tx - g.position.x, tz - g.position.z), there = u.way.length < 2 && far < .12; if (there) u.way = [];
+    u.yaw = there ? r : Math.atan2(tx - g.position.x, tz - g.position.z); u.sit = there && !!sit; if (there) u.to.set(x, sit && !desk ? .34 : 0, z); else { const k = Math.min(1, 2.2 * dt / far / (1 - Math.exp(-dt * 11))); u.to.set(g.position.x + (tx - g.position.x) * k, 0, g.position.z + (tz - g.position.z) * k); }
+    // A pack at the desk: it comes up, shakes, and tears. Then the best card of it, for a moment
+    if (c.t !== u.t) { u.t = c.t; u.got = now; } const took = now - (u.got || -1e9), all = w.sspeed(c) * 1000, show = d === 'rip' && there && c.b && took < Math.min(2500, all * .5); hold(g, !there ? '' : show ? 'card' : d === 'rip' ? 'rip' : d === 'cho' ? 'mail' : desk ? '' : mug); const q = d === 'rip' && there && !show ? Math.min(1, took / all) : 0; u.hold.rotation.z = q > .6 ? Math.sin(now / 45) * .16 : 0; u.hold.position.y = .72 + (show ? .1 : q * .05);
+    if (show) says(g, app.ui.name(c.b[0], c.b[1]), app.ui.usd(c.b[2]), true); else says(g, app.ui.crewState(c), app.ui.crewDay(c)); moveP(g, dt);
   }
   board() {
-    const { w, app } = this, T = app.t.crew, l = w.w.staff, sig = l.map((c) => c.n + c.job + (c.d || 0) + (c.b?.[2] || '')).join() + w.sopen() + w.left(); if (sig === this.bS) return; this.bS = sig; const c = this.bC.getContext('2d'), P = (x, px, py, z, col, al = 'left', ft = 'Bowlby One', mw = 460) => { c.font = `${ft === 'Figtree' ? 700 : 400} ${z}px ${ft},sans-serif`; c.fillStyle = col; c.textAlign = al; c.fillText(x, px, py, mw); }; c.fillStyle = '#0c1a12'; c.fillRect(0, 0, 1024, 384); P(T.board, 40, 66, 40, '#dfe88f'); P(w.sopen() ? f(T.left, { n: w.left() }) : T.closed, 984, 66, 34, '#cfe0c8', 'right', 'Figtree');
+    const { w, app } = this, T = app.t.crew, l = w.w.staff, sig = l.map((c) => c.n + c.job + (c.d || 0)).join() + w.sopen() + w.left(); if (sig === this.bS) return; this.bS = sig; const c = this.bC.getContext('2d'), P = (x, px, py, z, col, al = 'left', ft = 'Bowlby One', mw = 460) => { c.font = `${ft === 'Figtree' ? 700 : 400} ${z}px ${ft},sans-serif`; c.fillStyle = col; c.textAlign = al; c.fillText(x, px, py, mw); }; c.fillStyle = '#0c1a12'; c.fillRect(0, 0, 1024, 384); P(T.board, 40, 66, 40, '#dfe88f'); P(w.sopen() ? f(T.left, { n: w.left() }) : T.closed, 984, 66, 34, '#cfe0c8', 'right', 'Figtree');
     if (!l.length) P(T.nobody, 40, 190, 38, '#cfe0c8', 'left', 'Figtree', 940); l.forEach((x, i) => { const px = 40 + (i % 2) * 490, py = 142 + Math.floor(i / 2) * 82; P(NAMES[x.n], px, py, 36, '#fffdf2', 'left', 'Bowlby One', 190); P(x.job === 'rip' ? f(T.today, { n: x.d || 0 }) : T.jobs[x.job], px + 450, py, 30, '#8dff7a', 'right', 'Figtree', 240); }); this.bT.needsUpdate = true;
   }
 }

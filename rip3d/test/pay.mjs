@@ -10,10 +10,10 @@ const ev = (g, ...k) => g.events.splice(0).filter((e) => k.includes(e.e)), R = [
   const h = start({ shopf: 1 }); till(h, 17.5); h.act('lease'); h.events.length = 0; till(h, 17.2); assert.equal(ev(h, ...R).length, 0); till(h, 16.8); till(h, 17.1); assert.equal(ev(h, ...R).length, 1);
 }
 { // an employee
-  const g = start({ hall: 1 }); till(g, 9.2); const p = g.w.cv[0]; assert(!g.act('hire', { id: p.id }).no); assert.equal(g.s.cash >= 0, true); g.events.length = 0; till(g, 17.1); assert.equal(ev(g, 'spaid', 'sowe').length, 0, 'not a second time on the first day'); assert.equal(g.w.staff[0].d, 0, 'a new day starts at nought');
-  till(g, 16.8); till(g, 17.1); const l = ev(g, 'spaid'); assert.equal(l.length, 1); assert.equal(l[0].x, g.w.staff[0].pay);
+  const g = start({ hall: 1 }); till(g, 9.2); const p = g.w.cv[0]; assert(!g.act('hire', { id: p.id }).no); assert.equal(g.s.cash >= 0, true); g.events.length = 0; till(g, 22.1); assert.equal(ev(g, 'spaid', 'sowe').length, 0, 'not a second time on the first day'); g.w.staff[0].d = 9; till(g, 7.1); assert.equal(g.w.staff[0].d, 0, 'a new day starts at nought');
+  till(g, 21.8); assert.equal(ev(g, 'spaid').length, 0); till(g, 22.1); const l = ev(g, 'spaid'); assert.equal(l.length, 1); assert.equal(l[0].x, g.w.staff[0].pay);
 }
 { // a save from before, in the evening of a day that was paid: nothing twice, and the next day as always
-  const g = start({ hall: 1, shopf: 1 }); till(g, 9.2); g.act('hire', { id: g.w.cv[0].id }); g.act('lease'); till(g, 16.8); till(g, 17.5); const o = copy(g.s); delete o.w.rday; delete o.w.shop.pd; for (const c of o.w.staff) delete c.pd; const f = make(o, rnd); f.events.length = 0; f.s.cash = 5000; till(f, 19); assert.equal(ev(f, ...R, 'spaid').length, 0); till(f, 16.8); till(f, 17.1); assert.deepEqual(ev(f, ...R, 'spaid').map((e) => e.e).sort(), ['rent', 'spaid']);
+  const g = start({ hall: 1, shopf: 1 }); till(g, 9.2); g.act('hire', { id: g.w.cv[0].id }); g.act('lease'); till(g, 16.8); till(g, 17.5); const o = copy(g.s); delete o.w.rday; delete o.w.shop.pd; for (const c of o.w.staff) delete c.pd; const f = make(o, rnd); f.events.length = 0; f.s.cash = 5000; f.w.sday = f.day(); /* then the wages were paid at five */ till(f, 23); assert.equal(ev(f, ...R, 'spaid').length, 0); till(f, 16.8); till(f, 22.1); assert.deepEqual(ev(f, ...R, 'spaid').map((e) => e.e).sort(), ['rent', 'spaid']);
 }
 console.log('pay ok');

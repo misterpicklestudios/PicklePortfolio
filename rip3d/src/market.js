@@ -4,7 +4,7 @@
 const DAY = 1440, OPEN = 480, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), round = (x) => Math.round(x * 100) / 100;
 export const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 // [pieces in stock on a normal day, pieces for one customer a day]
-const STOCK = { pack: [17, 8], blister: [6, 2], tin: [4, 2], bundle: [4, 1], collection: [3, 1], etb: [3, 1], box: [3, 1], display: [1.4, 1], case: [1.2, 1] };
+const STOCK = { pack: [25, 12], blister: [8, 3], tin: [6, 3], bundle: [5, 2], collection: [4, 2], etb: [4, 2], box: [4, 2], display: [2, 1], case: [1.5, 1] };
 // Sold in one chain of shops only: here they come by in drops and at card shows
 const RARELY = /Pokemon Center|Ultra-Premium|Costco|Sam's Club/;
 export const mk0 = () => ({ s: Math.floor(Math.random() * 1e9), d: -1, b: {}, q: 0, c: 0, p: {}, dr: null, nx: 0, ln: [] });
@@ -29,7 +29,7 @@ export const Market = {
   mlimit(p) { const l = this.lv('regular'); return STOCK[p.kind][1] + (p.kind === 'pack' ? 3 * l : p.kind === 'case' || p.kind === 'display' ? Math.floor(l / 4) : Math.floor(l / 2)); },
   mleft(p) { return Math.max(0, Math.min(this.mstock(p), this.mlimit(p)) - (this.w.mk.b[p.key] || 0)); },
   // Everything together: so many packs a day come to one address. One big thing always fits when you bought nothing yet
-  mquota() { return 36 + 18 * this.lv('quota') + (this.lv('case') ? 180 : 0); },
+  mquota() { return 60 + 24 * this.lv('quota') + (this.lv('case') ? 180 : 0); },
   mroom() { return Math.max(0, this.mquota() - this.w.mk.q); },
   mfit(p, n) { const x = this.packsIn(p), m = this.mroom(); return this.w.mk.q || x <= m ? Math.min(n, Math.floor(m / x)) : Math.min(n, 1); },
   // The most you can still put with what is in the basket (l): stock, your share, the delivery and your money

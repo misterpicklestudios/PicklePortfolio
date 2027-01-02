@@ -9,7 +9,7 @@
     ['clip', 'stream', ['light'], 6, 140, 1.9, ['Clip editor', 'Clips van je hits'], ['Hits bring 25% more fans', 'Hits brengen 25% meer fans']],
     ['whale', 'stream', ['mic'], 5, 220, 2, ['Big tippers', 'Gulle kijkers'], ['0.4% chance that a pack gets you ten times the tips', '0,4% kans dat een pakje je tien keer zoveel fooi geeft']],
 
-    ['work', 'life', [], 6, 90, 2, ['Promotion at work', 'Promotie op je werk'], ['Your pay every morning grows by $8', 'Je loon elke ochtend stijgt met $8']],
+    ['work', 'life', [], 6, 90, 2, ['Promotion at work', 'Promotie op je werk'], ['Your pay every morning grows by $12', 'Je loon elke ochtend stijgt met $12']],
     ['hands', 'life', [], 6, 35, 1.8, ['Quick fingers', 'Vlugge vingers'], ['Cards go into the binder 25% faster', 'Kaarten gaan 25% sneller in de map']],
     ['ship', 'life', [], 4, 60, 2.1, ['Courier contract', 'Contract met de koerier'], ['Parcels arrive 20% sooner', 'Pakjes komen 20% sneller aan']],
     ['room', 'life', ['work'], 1, 240, 1, ['Second room', 'Tweede kamer'], ['Breaks through the wall: a whole extra room for your collection', 'Breekt de muur door: een hele extra kamer voor je verzameling']],
@@ -33,7 +33,7 @@
     ['cases', 'show', ['stand'], 5, 120, 1.9, ['Display cases', ''], ['Room for 6 more things on your stand', '']],
     ['circuit', 'show', ['stand'], 2, 900, 6, ['The show circuit', ''], ['Bigger shows: first the regional expo, then the grand convention. More tables, dearer cards, more customers', '']],
     ['shopf', 'show', ['cases', 'work'], 1, 2500, 1, ['Your own store', ''], ['A real store in town, open every day. You pay rent, and somebody has to be behind the counter', '']],
-    ['shelf', 'show', ['shopf'], 5, 600, 1.9, ['More shelves', ''], ['Room for 20 more things in the store. The rent goes up by $9', '']],
+    ['shelf', 'show', ['shopf'], 5, 600, 1.9, ['More shelves', ''], ['One more shelf unit in the store, and 90 more places in the backroom. The rent goes up by $9', '']],
     ['front', 'show', ['shopf'], 6, 500, 1.9, ['Nicer shop front', ''], ['14% more customers in the store', '']],
 
     ['trade', 'trade', ['store'], 1, 120, 1, ['Trade desk', ''], ['Shops send you orders. Fill them with your doubles and packs: every order makes your name bigger, and a bigger name gets bigger orders', '']],
@@ -46,7 +46,7 @@
     ['box', 'supply', ['etb'], 1, 380, 1, ['Pre-orders', 'Voorbestellen'], ['Booster boxes', 'Boosterdozen']],
     ['case', 'supply', ['box'], 1, 4000, 1, ['Loading dock', 'Laadkade'], ['Displays and sealed cases', 'Displays en verzegelde cases']],
     ['regular', 'supply', [], 8, 28, 1.75, ['Regular customer', ''], ['You may take more a day: 3 more packs of every kind, and with every second level one more of everything else. The shop also keeps 15% more for you', '']],
-    ['quota', 'supply', ['regular'], 8, 90, 1.8, ['Bigger deliveries', ''], ['18 more packs a day may come to your address', '']],
+    ['quota', 'supply', ['regular'], 8, 90, 1.8, ['Bigger deliveries', ''], ['24 more packs a day may come to your address', '']],
     ['alert', 'supply', ['tins'], 4, 70, 2, ['Drop alerts', ''], ['Drops stay open 45 minutes longer. With every second level you may take one more', '']],
     ['order', 'supply', ['quota'], 1, 400, 1, ['Shopping list', ''], ['Buys what is on your list every morning, as far as stock and money go', '']],
     ['whole', 'supply', ['etb'], 8, 220, 1.9, ['Distributor deal', 'Prijs van de verdeler'], ['Everything sealed 3% cheaper', 'Alles wat verzegeld is 3% goedkoper']],
